@@ -1,0 +1,15 @@
+# Cartelle di build (CMake, CLion, Visual Studio)
+build/
+cmake-build-*/
+out/
+CMakeUserPresets.json
+
+# Impostazioni degli editor
+.vscode/
+.idea/
+.vs/
+
+# File creati dai sistemi operativi
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
