@@ -1,0 +1,55 @@
+cmake_minimum_required(VERSION 3.28)
+# GLM dichiara una versione minima di CMake molto vecchia: con CMake 4 serve questa riga
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "Minimum policy version for all subprojects")
+
+project(ProgettoFinaleFCG LANGUAGES CXX)
+
+# tutti gli eseguibili delle tappe finiscono in build/bin
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+include(FetchContent)
+
+
+############################
+### Library dependencies ###
+############################
+
+FetchContent_Declare(SFML
+    GIT_REPOSITORY https://github.com/SFML/SFML.git
+    GIT_TAG 3.0.2
+    GIT_SHALLOW ON
+    EXCLUDE_FROM_ALL
+    SYSTEM)
+FetchContent_MakeAvailable(SFML)
+
+FetchContent_Declare(glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG 1.0.3
+    GIT_SHALLOW ON
+    SYSTEM)
+FetchContent_MakeAvailable(glm)
+
+find_package(OpenGL REQUIRED)
+
+
+##########################################
+### Impostazioni comuni a tutte le tappe ###
+##########################################
+
+add_library(common INTERFACE)
+target_compile_features(common INTERFACE cxx_std_20)
+target_compile_options(common INTERFACE
+    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>: -Wall -DGL_SILENCE_DEPRECATION>
+    $<$<CXX_COMPILER_ID:MSVC>: /W4>
+)
+# permette a tutte le tappe di scrivere #include "glad/gl.h"
+target_include_directories(common INTERFACE ${CMAKE_SOURCE_DIR})
+target_link_libraries(common INTERFACE SFML::Window OpenGL::GL glm::glm-header-only)
+
+
+##############
+### Tappe ###
+##############
+
+add_executable(Tappa01 Tappa01/main.cpp)
+target_link_libraries(Tappa01 PRIVATE common)
