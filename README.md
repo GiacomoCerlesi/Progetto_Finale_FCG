@@ -15,6 +15,7 @@ Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (gra
 Progetto_Finale_FCG/
 ├── CMakeLists.txt      un target per ogni tappa
 ├── README.md
+├── glad/               caricatore delle funzioni OpenGL 4.1 (libreria, come nei laboratori)
 ├── risorse/            shader e texture, comuni a tutte le tappe
 ├── Tappa01/            sorgenti della tappa 1
 ├── Tappa02/            sorgenti della tappa 2
@@ -67,7 +68,21 @@ cd build
 
 ## Comandi
 
-*Verranno completati tappa per tappa.*
+### Camera libera (dalla Tappa 01)
+
+| Comando | Azione |
+|---------|--------|
+| `W` / `S` | avanti / indietro |
+| `A` / `D` | sinistra / destra |
+| `E` / `Q` | sali / scendi |
+| `←` / `→` | gira a sinistra / destra |
+| `↑` / `↓` | alza / abbassa lo sguardo |
+| rotella del mouse | zoom avanti / indietro |
+| `1` / `2` / `3` | obiettivo grandangolo / normale / teleobiettivo |
+| `R` | riporta la camera alla posizione iniziale |
+| `Esc` | chiude il programma |
+
+I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
 ## Relazione
 

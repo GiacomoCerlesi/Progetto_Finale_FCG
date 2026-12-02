@@ -1,0 +1,218 @@
+// Progetto Finale FCG - Tappa 01: la tela
+//
+// Finestra con il cielo, un terreno piatto e una camera libera per muoversi sopra di esso.
+// È la base su cui verranno aggiunti, tappa dopo tappa, binari, treno e paesaggio.
+
+// glad: le funzioni OpenGL vanno definite una sola volta, qui.
+// La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h
+// e la parte di implementazione di glad non è protetta contro le inclusioni multiple.
+#define GLAD_GL_IMPLEMENTATION
+#include "glad/gl.h"
+#undef GLAD_GL_IMPLEMENTATION
+
+#include <SFML/Window.hpp>
+#include <glm/glm.hpp>
+
+#include <algorithm>
+#include <optional>
+#include <string>
+
+#include "matrices.hh"
+#include "shaders.hh"
+#include "setup.hh"
+#include "camera.hh"
+#include "mesh.hh"
+
+
+
+// le risorse si cercano relativamente alla cartella da cui si lancia il programma (build/)
+const std::string resources_dir = "../risorse/";
+
+
+
+///////////
+// Scena //
+///////////
+
+class Scene
+{
+public:
+    Camera camera;
+
+    const float ground_size = 200.0f;          // lato del terreno, in metri
+    const glm::vec3 sky_color = {0.53f, 0.75f, 0.92f};
+
+private:
+    GPUMesh ground;
+
+    GLint model_loc;
+    GLint vp_loc;
+
+public:
+    Scene (fcg::Shaders& shaders, unsigned int width, unsigned int height) :
+        camera (width, height),
+        ground (make_ground (ground_size))
+    {
+        locations (shaders);
+        glClearColor (sky_color.r, sky_color.g, sky_color.b, 1.0f);
+    }
+
+    void locations (fcg::Shaders& shaders)
+    {
+        model_loc = glGetUniformLocation (shaders.program, "model");
+        vp_loc = glGetUniformLocation (shaders.program, "vp");
+    }
+
+    void draw ()
+    {
+        // il colore di sfondo è il cielo
+        glClear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        // la matrice vista-proiezione è la stessa per tutta la scena
+        glUniformMatrix4fv (vp_loc, 1, GL_FALSE, &camera.vp[0][0]);
+
+        // il terreno è già nella sua posizione: matrice di modello identità
+        glm::mat4 mm = fcg::identity ();
+        glUniformMatrix4fv (model_loc, 1, GL_FALSE, &mm[0][0]);
+        ground.draw ();
+    }
+};
+
+
+
+////////////////////
+// SFML Callbacks //
+////////////////////
+
+// tasto di movimento -> comando della camera (nullptr se il tasto non muove la camera).
+// Si usano gli scancode, cioè la posizione fisica del tasto: W/A/S/D funzionano
+// allo stesso modo anche su tastiere con disposizione diversa.
+bool* motion_flag (Camera::Motion& motion, sf::Keyboard::Scancode code)
+{
+    switch (code) {
+    case sf::Keyboard::Scancode::W: return &motion.forward;
+    case sf::Keyboard::Scancode::S: return &motion.backward;
+    case sf::Keyboard::Scancode::A: return &motion.left;
+    case sf::Keyboard::Scancode::D: return &motion.right;
+    case sf::Keyboard::Scancode::E: return &motion.up;
+    case sf::Keyboard::Scancode::Q: return &motion.down;
+    case sf::Keyboard::Scancode::Left:  return &motion.turn_left;
+    case sf::Keyboard::Scancode::Right: return &motion.turn_right;
+    case sf::Keyboard::Scancode::Up:    return &motion.look_up;
+    case sf::Keyboard::Scancode::Down:  return &motion.look_down;
+    default:                        return nullptr;
+    }
+}
+
+void handle (const sf::Event::Resized& resized, Camera& camera)
+{
+    glViewport (0, 0, resized.size.x, resized.size.y);
+    camera.set_window_size (resized.size.x, resized.size.y);
+}
+
+void handle (const sf::Event::KeyPressed& key, Camera& camera, bool& running)
+{
+    if (bool* flag = motion_flag (camera.motion, key.scancode)) {
+        *flag = true;
+        return;
+    }
+
+    switch (key.scancode) {
+    case sf::Keyboard::Scancode::Escape:
+        running = false;
+        return;
+    case sf::Keyboard::Scancode::Num1:
+        camera.lens_wide ();
+        return;
+    case sf::Keyboard::Scancode::Num2:
+        camera.lens_normal ();
+        return;
+    case sf::Keyboard::Scancode::Num3:
+        camera.lens_tele ();
+        return;
+    case sf::Keyboard::Scancode::R:
+        camera.reset_position ();
+        return;
+    default:
+        return;
+    }
+}
+
+void handle (const sf::Event::KeyReleased& key, Camera& camera)
+{
+    if (bool* flag = motion_flag (camera.motion, key.scancode))
+        *flag = false;
+}
+
+void handle (const sf::Event::MouseWheelScrolled& wheel, Camera& camera)
+{
+    if (wheel.wheel == sf::Mouse::Wheel::Vertical)
+        camera.zoom (wheel.delta);
+}
+
+// quando la finestra perde il focus non arrivano più i rilasci dei tasti:
+// si fermano tutti i movimenti
+void handle (const sf::Event::FocusLost&, Camera& camera)
+{
+    camera.stop_all_motion ();
+}
+
+
+
+//////////
+// Main //
+//////////
+
+int main ()
+{
+    //// Startup ////
+
+    Setup setup;
+    sf::Window& window = *setup.window;
+
+    fcg::Shaders shaders (resources_dir + "shaders/ground_checker.vert",
+                          resources_dir + "shaders/ground_checker.frag");
+    shaders.use ();
+
+    sf::Vector2u size = window.getSize ();
+    glViewport (0, 0, size.x, size.y);
+    Scene scene (shaders, size.x, size.y);
+
+    glEnable (GL_CULL_FACE);
+    glCullFace (GL_BACK);
+    glEnable (GL_DEPTH_TEST);
+
+
+    //// Main Loop ////
+
+    sf::Clock clock;
+    bool running = true;
+    while (running)
+    {
+        while (const std::optional event = window.pollEvent ())
+        {
+            if (event->is<sf::Event::Closed> ())
+                running = false;
+            else if (const auto* resized = event->getIf<sf::Event::Resized> ())
+                handle (*resized, scene.camera);
+            else if (const auto* key_pressed = event->getIf<sf::Event::KeyPressed> ())
+                handle (*key_pressed, scene.camera, running);
+            else if (const auto* key_released = event->getIf<sf::Event::KeyReleased> ())
+                handle (*key_released, scene.camera);
+            else if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled> ())
+                handle (*wheel, scene.camera);
+            else if (const auto* focus_lost = event->getIf<sf::Event::FocusLost> ())
+                handle (*focus_lost, scene.camera);
+        }
+
+        // tempo trascorso dall'ultimo frame, limitato per evitare salti
+        // dopo una pausa (es. finestra trascinata)
+        float elapsed = std::min (clock.restart ().asSeconds (), 0.1f);
+        scene.camera.move (elapsed);
+
+        scene.draw ();
+        window.display ();
+    }
+
+    return 0;
+}
