@@ -53,3 +53,7 @@ target_link_libraries(common INTERFACE SFML::Window OpenGL::GL glm::glm-header-o
 
 add_executable(Tappa01 Tappa01/main.cpp)
 target_link_libraries(Tappa01 PRIVATE common)
+
+# dalla Tappa 02 serve anche il modulo Graphics di SFML, per leggere le immagini (sf::Image)
+add_executable(Tappa02 Tappa02/main.cpp)
+target_link_libraries(Tappa02 PRIVATE common SFML::Graphics)

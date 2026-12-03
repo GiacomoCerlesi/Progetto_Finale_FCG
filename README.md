@@ -84,6 +84,17 @@ cd build
 
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
+## Crediti delle risorse esterne
+
+### Texture del prato (dalla Tappa 02)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/grass004_color.jpg` |
+| Fonte | [Grass 004](https://ambientcg.com/view?id=Grass004) di ambientCG, mappa *Color* a 1K (1024×1024) |
+| Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
+| Uso | ricopre il terreno, ripetuta ogni 4 m |
+
 ## Relazione
 
 La relazione che descrive le tappe, i problemi incontrati e le soluzioni adottate (comprese
