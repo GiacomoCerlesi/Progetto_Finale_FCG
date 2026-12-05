@@ -9,12 +9,16 @@ camera libera oppure con una camera in terza persona che segue il treno.
 
 Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli).
 
+La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è in
+[RELAZIONE.md](RELAZIONE.md).
+
 ## Struttura del repository
 
 ```
 Progetto_Finale_FCG/
 ├── CMakeLists.txt      un target per ogni tappa
 ├── README.md
+├── RELAZIONE.md        relazione sulle tappe di sviluppo
 ├── glad/               caricatore delle funzioni OpenGL 4.1 (libreria, come nei laboratori)
 ├── risorse/            shader e texture, comuni a tutte le tappe
 ├── Tappa01/            sorgenti della tappa 1
@@ -75,6 +79,7 @@ cd build
 | `W` / `S` | avanti / indietro |
 | `A` / `D` | sinistra / destra |
 | `E` / `Q` | sali / scendi |
+| trascinamento con il tasto sinistro del mouse | ruota la vista (destra/sinistra, alto/basso) |
 | `←` / `→` | gira a sinistra / destra |
 | `↑` / `↓` | alza / abbassa lo sguardo |
 | rotella del mouse | zoom avanti / indietro |
@@ -97,6 +102,6 @@ I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
 ## Relazione
 
-La relazione che descrive le tappe, i problemi incontrati e le soluzioni adottate (comprese
-le risorse esterne e il codice scritto con l'aiuto di strumenti di AI) sarà aggiunta in questo
-repository.
+La relazione è nel file [RELAZIONE.md](RELAZIONE.md): descrive lo scopo del progetto, cosa
+aggiunge ogni tappa, i problemi incontrati, le soluzioni adottate e le risorse esterne usate
+(compreso il codice scritto con l'aiuto di strumenti di AI). Viene aggiornata a ogni tappa.

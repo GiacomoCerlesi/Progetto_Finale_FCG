@@ -144,6 +144,44 @@ void handle (const sf::Event::KeyReleased& key, Camera& camera)
         *flag = false;
 }
 
+// Rotazione della vista trascinando con il tasto sinistro del mouse.
+// Si usa il normale evento MouseMoved: la rotazione è la differenza tra la posizione
+// corrente del cursore e quella dell'evento precedente. Il cursore resta visibile e
+// libero, quindi non servono il blocco del cursore né l'input "grezzo" del mouse.
+struct MouseDrag
+{
+    bool active = false;
+    sf::Vector2i last;  // posizione del cursore all'evento precedente
+};
+
+void handle (const sf::Event::MouseButtonPressed& pressed, MouseDrag& drag)
+{
+    if (pressed.button == sf::Mouse::Button::Left) {
+        drag.active = true;
+        drag.last = pressed.position;
+    }
+}
+
+void handle (const sf::Event::MouseButtonReleased& released, MouseDrag& drag)
+{
+    if (released.button == sf::Mouse::Button::Left)
+        drag.active = false;
+}
+
+void handle (const sf::Event::MouseMoved& moved, Camera& camera, MouseDrag& drag)
+{
+    if (!drag.active)
+        return;
+    // il rilascio può andare perso se avviene fuori dalla finestra: si ricontrolla il tasto
+    if (!sf::Mouse::isButtonPressed (sf::Mouse::Button::Left)) {
+        drag.active = false;
+        return;
+    }
+    sf::Vector2i delta = moved.position - drag.last;
+    drag.last = moved.position;
+    camera.look ((float) delta.x, (float) delta.y);
+}
+
 void handle (const sf::Event::MouseWheelScrolled& wheel, Camera& camera)
 {
     if (wheel.wheel == sf::Mouse::Wheel::Vertical)
@@ -151,10 +189,11 @@ void handle (const sf::Event::MouseWheelScrolled& wheel, Camera& camera)
 }
 
 // quando la finestra perde il focus non arrivano più i rilasci dei tasti:
-// si fermano tutti i movimenti
-void handle (const sf::Event::FocusLost&, Camera& camera)
+// si fermano tutti i movimenti e il trascinamento
+void handle (const sf::Event::FocusLost&, Camera& camera, MouseDrag& drag)
 {
     camera.stop_all_motion ();
+    drag.active = false;
 }
 
 
@@ -186,6 +225,7 @@ int main ()
     //// Main Loop ////
 
     sf::Clock clock;
+    MouseDrag drag;
     bool running = true;
     while (running)
     {
@@ -199,10 +239,16 @@ int main ()
                 handle (*key_pressed, scene.camera, running);
             else if (const auto* key_released = event->getIf<sf::Event::KeyReleased> ())
                 handle (*key_released, scene.camera);
+            else if (const auto* button_pressed = event->getIf<sf::Event::MouseButtonPressed> ())
+                handle (*button_pressed, drag);
+            else if (const auto* button_released = event->getIf<sf::Event::MouseButtonReleased> ())
+                handle (*button_released, drag);
+            else if (const auto* mouse_moved = event->getIf<sf::Event::MouseMoved> ())
+                handle (*mouse_moved, scene.camera, drag);
             else if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled> ())
                 handle (*wheel, scene.camera);
             else if (const auto* focus_lost = event->getIf<sf::Event::FocusLost> ())
-                handle (*focus_lost, scene.camera);
+                handle (*focus_lost, scene.camera, drag);
         }
 
         // tempo trascorso dall'ultimo frame, limitato per evitare salti

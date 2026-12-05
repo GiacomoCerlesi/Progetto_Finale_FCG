@@ -8,7 +8,9 @@
 //   dall'origine: il mondo ora è grande e si deve vedere tutto da qualunque punto;
 // - movimento sul piano orizzontale con W/A/S/D e verticale con E/Q, come un osservatore
 //   che cammina sopra il plastico, invece del solo avanzamento lungo la direzione di vista;
-// - la vista si ruota con le frecce invece che con il mouse;
+// - la vista si ruota trascinando con il tasto sinistro del mouse (o con le frecce),
+//   invece che con il movimento "grezzo" del mouse a cursore bloccato del Lab07, che
+//   richiedeva CoreGraphics su macOS e non funzionava sotto WSL;
 // - lo zoom ha i suoi comandi (rotella) e non condivide più il flag "forward" del dolly;
 // - la camera non scende sotto il terreno;
 // - la camera non conosce gli shader: calcola solo le matrici, la scena le invia.
@@ -67,7 +69,8 @@ private:
 
     /** Movimento **/
     const float move_speed = 15.0f;   // metri al secondo
-    const float turn_speed = 60.0f;   // gradi al secondo
+    const float turn_speed = 60.0f;   // gradi al secondo (frecce)
+    const float mouse_sensitivity = 0.2f; // gradi per pixel di trascinamento
     const float min_height = 0.5f;    // altezza minima dal terreno
 
 public:
@@ -157,6 +160,18 @@ private:
     }
 
 public:
+    // ROTAZIONE CON IL MOUSE
+
+    // spostamento del cursore durante il trascinamento, in pixel:
+    // a destra si gira a destra, verso l'alto si alza lo sguardo
+    void look (float dx, float dy)
+    {
+        phi_deg = std::fmod (phi_deg + dx * mouse_sensitivity, 360.0f);
+        theta_deg = std::clamp (theta_deg + dy * mouse_sensitivity, -89.0f, 89.0f);
+        update_matrices ();
+    }
+
+
     // OBIETTIVI E ZOOM
 
     void lens_wide ()   { fd = wide_fd;   update_matrices (); }
