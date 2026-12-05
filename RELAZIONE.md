@@ -51,10 +51,6 @@ in prima persona, le funzioni per le matrici e la classe per le mesh sulla GPU. 
 scartate le parti legate agli esercizi del laboratorio (trackball, stanza con i tavoli, modelli
 `.off` scaricati da internet, tasti per cambiare shader).
 
-Poiché uno dei docenti usa un Mac, ogni tappa viene controllata anche rispetto ai vincoli di
-macOS: OpenGL non oltre la versione 4.1 core, shader `#version 410 core`, nessuna libreria di
-sistema specifica, `#include` sempre espliciti (Apple Clang è più severo di GCC) e funzioni
-definite negli header sempre `inline`.
 
 ---
 
