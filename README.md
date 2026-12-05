@@ -44,7 +44,7 @@ parte da una copia della precedente e aggiunge una funzionalità.
 
 ## Compilazione
 
-Requisiti: un compilatore C++17, **CMake ≥ 3.28** e git. SFML viene scaricata e compilata
+Requisiti: un compilatore C++20, **CMake ≥ 3.28** e git. SFML viene scaricata e compilata
 automaticamente da CMake al primo build.
 
 Dalla cartella principale del progetto, un solo comando compila **tutte le tappe**:
@@ -63,7 +63,7 @@ I programmi cercano le risorse nel percorso relativo `../risorse/`, quindi vanno
 
 ```bash
 cd build
-./bin/Tappa01        # su Windows: .\bin\Tappa01.exe
+./bin/Tappa01        # su Windows (Visual Studio): .\bin\Debug\Tappa01.exe
 ```
 
 ## Comandi
