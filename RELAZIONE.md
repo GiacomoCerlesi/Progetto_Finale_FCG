@@ -428,6 +428,75 @@ e luminosità), ma non si apprezzano né le ombreggiature né il riflesso. Per v
 che l'illuminazione sia corretta servono oggetti con facce orientate in modo diverso: è lo scopo
 della sottotappa 3/3.
 
+### Sottotappa 3/3 – Oggetti di prova
+
+<!-- screenshot: vista iniziale con il cubo e la sfera illuminati (lato in luce, lato in ombra, riflesso) -->
+
+#### Cosa aggiunge
+
+- Un **generatore di cubi** (`make_box` in `mesh.hh`).
+- Due **solidi di prova** appoggiati sul prato, davanti alla camera iniziale: un cubo di 3 m
+  ruotato di 30° e una sfera di raggio 1,5 m. Sono disegnati con lo shader generico della 3/2,
+  ognuno con il suo materiale.
+
+Sono oggetti **temporanei**: servono solo a verificare l'illuminazione e li toglierò quando la
+scena avrà oggetti veri (binari e treno).
+
+#### Perché proprio un cubo e una sfera
+
+Ho scelto i due solidi perché mostrano aspetti diversi della luce:
+
+- il **cubo** ha facce piane, ognuna con una sola normale: ogni faccia ha un colore uniforme, e
+  facce diverse ricevono quantità di luce diverse. L'ho ruotato di 30° attorno all'asse verticale
+  così le due facce laterali visibili ricevono la luce con angoli diversi, e una resta in ombra
+  (solo luce ambiente). Con il cubo allineato agli assi due facce sarebbero state illuminate in
+  modo troppo simile;
+- la **sfera** ha la normale che cambia con continuità: mostra la sfumatura dalla parte
+  illuminata a quella in ombra e il riflesso speculare, che si sposta muovendo la camera.
+
+I materiali sono scelti per confrontare riflessi diversi:
+
+| | Colore base | Speculare | Lucentezza | Effetto |
+|---|---|---|---|---|
+| Prato | texture | 0,05 | 8 | quasi opaco: l'erba non luccica |
+| Cubo | rosso mattone | 0,2 | 16 | riflesso ampio e debole |
+| Sfera | blu | 0,6 | 64 | riflesso piccolo e netto, superficie lucida |
+
+Con un esponente di lucentezza alto la funzione `pow` cala molto in fretta appena R e V si
+allontanano: il riflesso diventa una piccola macchia, come su una superficie liscia.
+
+#### Come ho costruito il cubo
+
+Il cubo ha **24 vertici, non 8**. In uno spigolo si incontrano tre facce con normali diverse, e
+ogni vertice può avere una sola normale: ogni faccia ha quindi i suoi quattro vertici. Se avessi
+condiviso i vertici tra le facce, la normale di ogni vertice sarebbe stata una media delle tre, e
+la luce sarebbe stata sfumata sugli spigoli come su una superficie arrotondata.
+
+Invece di scrivere a mano i 24 vertici, le facce sono generate da un ciclo: per ogni faccia
+indico la normale **n** e un asse **u** sul piano della faccia, e ricavo il secondo asse come
+**v = n × u**. Così i vertici, presi nell'ordine (−u−v), (+u−v), (+u+v), (−u+v), sono sempre in
+senso antiorario visti da fuori, come richiede il back-face culling, senza dover controllare ogni
+faccia a mano.
+
+#### Cosa ho verificato
+
+Dalla vista iniziale, con il sole alle spalle e a destra della camera:
+
+- la faccia del cubo rivolta verso la camera e quella superiore sono illuminate, con intensità
+  diverse perché formano angoli diversi con la direzione del sole;
+- la faccia sinistra del cubo è in ombra: riceve solo la luce ambiente, ma non è nera;
+- la sfera passa con continuità dalla parte illuminata a quella in ombra e mostra un piccolo
+  riflesso bianco;
+- muovendo la camera il riflesso sulla sfera si sposta, mentre la parte illuminata resta ferma:
+  la componente diffusa dipende solo dalla luce, quella speculare anche dall'osservatore.
+
+#### Limiti consapevoli
+
+- **Nessuna ombra proiettata.** Gli oggetti hanno un lato in ombra ma non proiettano ombra sul
+  terreno. Le ombre proiettate richiedono tecniche come lo *shadow mapping* (una seconda passata
+  di disegno dal punto di vista della luce), che vanno oltre il programma del corso.
+- **Il cielo è un colore uniforme**, non una sfumatura verso l'orizzonte.
+
 ---
 
 ## 6. Risorse esterne e codice non sviluppato autonomamente
@@ -452,7 +521,7 @@ iniziale.
 | `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang |
 | `matrices.hh` | `matrices.hh` | funzioni `inline`, `rotation_z` corretta |
 | `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima, posizione dell'occhio (Tappa 03) |
-| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatore della sfera (Tappa 03) |
+| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03) |
 | `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 | `risorse/shaders/lit.*` | `shader_phong.vert` / `shader_phong.frag` | luce direzionale invece che puntiforme, colore di base da texture o da colore fisso (Tappa 03) |
 

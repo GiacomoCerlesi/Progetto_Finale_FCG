@@ -4,6 +4,8 @@
 // Sottotappa 3/2: il sole diventa la sorgente di luce della scena. Luce direzionale con il
 // modello di Phong (ambiente + diffusa + speculare), calcolato per ogni pixel da uno shader
 // generico che useranno tutti gli oggetti opachi.
+// Sottotappa 3/3: un cubo e una sfera di prova mostrano lato illuminato, lato in ombra
+// e riflesso, per verificare che l'illuminazione sia corretta.
 //
 // Da questa tappa il codice è diviso per responsabilità:
 //   main.cpp  avvio e ciclo principale
