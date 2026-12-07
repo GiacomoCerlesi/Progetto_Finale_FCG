@@ -9,7 +9,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 2. [Organizzazione del lavoro](#2-organizzazione-del-lavoro)
 3. [Tappa 01 – La tela](#3-tappa-01--la-tela)
 4. [Tappa 02 – Il prato](#4-tappa-02--il-prato)
-5. [Risorse esterne e codice non sviluppato autonomamente](#5-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+5. [Tappa 03 – La luce](#5-tappa-03--la-luce)
+6. [Risorse esterne e codice non sviluppato autonomamente](#6-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -44,6 +45,26 @@ Il progetto segue la struttura "a cartelle" indicata nelle regole d'esame:
   con il percorso relativo `../risorse/`;
 - un solo `CMakeLists.txt`, ricavato da quello dei laboratori, compila tutte le tappe con un
   unico comando; gli eseguibili finiscono in `build/bin/`.
+
+Due regole, decise durante lo sviluppo, tengono coerenti le tappe tra loro:
+
+- **Uno shader già usato da una tappa non si modifica più.** Le tappe sono copie separate, ma
+  la cartella `risorse/` è condivisa: modificare uno shader per una tappa nuova cambierebbe
+  anche l'aspetto delle tappe precedenti, o le romperebbe. Quando serve uno shader diverso si
+  crea un file nuovo (per esempio `ground_textured` nella Tappa 02, `sun` nella Tappa 03) e
+  quello vecchio resta per le tappe che lo usano.
+- **Codice diviso per responsabilità** (dalla Tappa 03). Nelle prime due tappe tutto il
+  programma stava in `main.cpp`; con l'arrivo del sole, e poi della luce e di altri oggetti,
+  il file sarebbe cresciuto troppo. Ogni tappa resta formata da un solo file `.cpp` (`main.cpp`) e da
+  header `.hh`, come nei laboratori:
+
+  | File | Contenuto |
+  |---|---|
+  | `main.cpp` | avvio e ciclo principale |
+  | `scene.hh` | cosa c'è nel mondo e come si disegna |
+  | `input.hh` | tastiera e mouse → comandi della camera |
+  | `camera.hh`, `mesh.hh`, `texture.hh`, `shaders.hh`, `setup.hh`, `matrices.hh` | componenti di base |
+  | `sun.hh`, … | moduli introdotti dalle singole tappe |
 
 Il codice di partenza è quello del **Laboratorio 07** (programma `05_raw_mouse_input`): da lì
 vengono la creazione della finestra e del contesto OpenGL, il caricamento degli shader, la camera
@@ -160,7 +181,7 @@ texture d'erba.
 - Classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - **Coordinate texture (uv)** nei vertici delle mesh.
 - Shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- Texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 5).
+- Texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 6).
 
 ### Soluzioni tecniche
 
@@ -188,7 +209,122 @@ texture d'erba.
 
 ---
 
-## 5. Risorse esterne e codice non sviluppato autonomamente
+## 5. Tappa 03 – La luce
+
+### Obiettivo
+
+Illuminare il plastico con un **sole**: una sorgente di luce che dia volume agli oggetti e che
+sia anche visibile nel cielo, come una sfera luminosa dai contorni non del tutto netti.
+
+La tappa è divisa in tre sottotappe, ognuna salvata con un proprio commit:
+
+| Sottotappa | Contenuto |
+|---|---|
+| 3/1 | il sole compare nel cielo, ma non illumina ancora la scena |
+| 3/2 | il sole diventa la sorgente di luce della scena |
+| 3/3 | oggetti temporanei per verificare che l'illuminazione funzioni |
+
+### Sottotappa 3/1 – Il sole nel cielo
+
+<!-- screenshot: il sole nel cielo, con il disco sfumato e l'alone -->
+
+#### Cosa aggiunge
+
+- **Il sole** (`sun.hh`, shader `sun.vert` / `sun.frag`): una sfera luminosa nel cielo, con il
+  bordo sfumato e un alone. Il prato è disegnato come nella Tappa 02: il sole non lo illumina
+  ancora.
+- **Generatore di sfere** (`make_sphere` in `mesh.hh`).
+- Codice diviso in più file (vedi la sezione 2).
+
+I comandi non cambiano rispetto alla Tappa 02. Il sole si trova girandosi verso destra e
+alzando lo sguardo.
+
+#### Dove sta il sole
+
+La posizione del sole nel cielo è data da una **direzione**, ricavata da due angoli come si fa
+in astronomia:
+
+- **elevazione** = 35° sopra l'orizzonte;
+- **azimut** = 60°, misurato sul piano del terreno a partire dall'asse +z verso +x.
+
+```
+verso_il_sole = ( cos(elev)·sin(az),  sin(elev),  cos(elev)·cos(az) )
+```
+
+Questa stessa direzione, nella sottotappa 3/2, diventerà la direzione della luce.
+
+**Sempre alla stessa distanza dalla camera.** Il sole vero è così lontano da sembrare
+all'infinito. Se la sfera avesse una posizione fissa nel mondo, camminando sul plastico ci si
+avvicinerebbe o allontanerebbe, e la si vedrebbe spostarsi nel cielo. Il sole viene invece
+disegnato a ogni frame in
+
+```
+centro_del_sole = posizione_camera + verso_il_sole · 600 m
+```
+
+Muovendo la camera il sole la segue e resta sempre nello stesso punto del cielo, come quello
+vero. Per questo la camera fornisce la propria posizione (`Camera::eye()`). La distanza di 600 m
+è scelta per stare dentro il piano di ritaglio lontano (1000 m), alone compreso. Il raggio si
+ricava dalla dimensione apparente voluta, `raggio = distanza · tan(2,5°)`. Il sole vero appare
+molto più piccolo (circa 0,27°), ma sullo schermo sarebbe un puntino di pochi pixel.
+
+#### Soluzioni tecniche
+
+**La sfera.** È costruita come una griglia di paralleli e meridiani (coordinate sferiche).
+Sulla sfera unitaria la normale in un punto coincide con il vettore posizione. Il meridiano di
+partenza è duplicato, così le coordinate uv non saltano da 1 a 0 dentro un triangolo. I
+triangoli sono in senso antiorario visti da fuori, come richiede il back-face culling.
+
+**Una sfera emissiva.** Il sole non è illuminato da nessuno: la luce la emette lui. Ha quindi
+uno shader a parte, che gli dà un colore proprio senza calcoli di luce.
+
+**Bordo sfumato e alone.** Per un contorno non netto si sfrutta la geometria della sfera: il
+coseno tra la normale e la direzione verso l'osservatore vale 1 al centro del disco visto dalla
+camera e scende a 0 sul contorno. L'opacità del sole è funzione di questo coseno:
+
+```
+alpha = intensità · smoothstep(0, morbidezza, N·V)
+```
+
+La stessa sfera viene disegnata due volte con parametri diversi:
+
+| | Raggio | Intensità | Morbidezza | Risultato |
+|---|---|---|---|---|
+| Alone | 3,5 × disco | 0,6 | 1,0 | velo chiaro che sfuma con continuità fino al bordo |
+| Disco | 1 | 1,0 | 0,6 | pieno al centro, bordo sfumato |
+
+`smoothstep` passa da 0 a 1 con pendenza nulla agli estremi, quindi i bordi non mostrano uno
+scalino.
+
+**Trasparenza e ordine di disegno.** Il sole è semitrasparente, quindi:
+
+1. si disegna **dopo** gli oggetti opachi (per ora il prato), che hanno già scritto colore e
+   profondità;
+2. si attiva il **blending** (`GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA`): il colore del sole si
+   mescola con quello già presente (il cielo) in proporzione ad alpha;
+3. si disattiva la **scrittura della profondità**: l'alone, disegnato per primo, altrimenti
+   farebbe scartare il disco che sta "dietro" la sua superficie. Il **test** di profondità
+   invece resta attivo, così un oggetto davanti al sole lo nasconde correttamente.
+
+#### Problemi riscontrati e soluzioni
+
+**Il colore dell'alone.** La prima versione sommava il colore del sole a quello del cielo
+(blending additivo, `GL_ONE`). Il risultato era un alone azzurro-ciano invece che caldo: il
+cielo ha già molto verde e blu, e sommandoci un giallo i canali verde e blu arrivano a
+saturazione prima del rosso. La seconda versione mescolava i colori (blending classico) con un
+alone giallo, ma la media tra giallo e azzurro dava un grigio-verde spento. La soluzione finale
+usa il blending classico con un alone quasi bianco, appena caldo: mescolato con il cielo
+produce un azzurro sempre più chiaro verso il sole, come avviene nel cielo vero.
+
+**Bordo del disco troppo netto.** Nella prima versione l'opacità era una potenza del coseno
+(`pow(N·V, esponente)`). Con un esponente basso il disco restava pieno ma il bordo, visto da
+lontano, appariva netto. Con `smoothstep` e un solo parametro di morbidezza si controlla
+direttamente quanta parte del raggio è sfumata, e lo stesso parametro descrive sia il disco sia
+l'alone.
+
+---
+
+## 6. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -210,7 +346,8 @@ iniziale.
 | `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang |
 | `matrices.hh` | `matrices.hh` | funzioni `inline`, `rotation_z` corretta |
 | `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima |
-| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv |
+| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatore della sfera (Tappa 03) |
+| `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 
 ### Risorse grafiche
 
