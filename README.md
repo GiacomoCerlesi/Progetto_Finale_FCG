@@ -1,5 +1,7 @@
 # Progetto Finale FCG – Simulatore di modellino di treno
 
+![Anteprima](docs/img/tappa03_1.png)
+
 Progetto finale del corso di **Fondamenti di Computer Graphics** (UniGe, a.a. 2025/26).
 
 Applicazione di grafica 3D in C++ che simula un modellino di treno: un plastico piatto con un
@@ -8,6 +10,19 @@ stazione e alcuni alberi e case come punti di riferimento. La scena si può osse
 camera libera oppure con una camera in terza persona che segue il treno.
 
 Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli).
+
+## Funzionalità principali
+
+Obiettivo finale del progetto (lo stato di avanzamento è nella tabella delle tappe):
+
+- **Scena 3D:** plastico piatto ricoperto di prato, cielo con il sole, alberi, case e una stazione.
+- **Illuminazione:** il sole è una luce direzionale; modello di Phong calcolato per ogni pixel,
+  con un unico shader e materiali diversi per ogni oggetto.
+- **Binari:** tracciato chiuso a forma di fagiolo, con rotaie e traversine generate lungo la curva.
+- **Treno:** locomotiva e due carrozze costruite da primitive generate nel codice, guidate
+  dall'utente con accelerazione, frenata e inerzia.
+- **Camere:** camera libera per muoversi sopra il plastico e camera in terza persona che segue
+  il treno.
 
 La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è in
 [RELAZIONE.md](RELAZIONE.md).
@@ -19,6 +34,7 @@ Progetto_Finale_FCG/
 ├── CMakeLists.txt      un target per ogni tappa
 ├── README.md
 ├── RELAZIONE.md        relazione sulle tappe di sviluppo
+├── docs/img/           immagini usate da README e relazione
 ├── glad/               caricatore delle funzioni OpenGL 4.1 (libreria, come nei laboratori)
 ├── risorse/            shader e texture, comuni a tutte le tappe
 ├── Tappa01/            sorgenti della tappa 1
@@ -27,7 +43,9 @@ Progetto_Finale_FCG/
 ```
 
 Ogni cartella `TappaXX` contiene una versione completa e autonoma del progetto; ogni tappa
-parte da una copia della precedente e aggiunge una funzionalità.
+parte da una copia della precedente e aggiunge una funzionalità. Alcune tappe sono divise in
+sottotappe (per esempio 3/1, 3/2, 3/3): sono passi successivi nella stessa cartella, salvati
+ciascuno con un proprio commit.
 
 ## Tappe di sviluppo
 
@@ -35,7 +53,7 @@ parte da una copia della precedente e aggiunge una funzionalità.
 |-------|--------|---------------|
 | 01 | La tela | finestra, cielo, terreno piatto, camera libera |
 | 02 | Il prato | texture sul terreno |
-| 03 | La luce | luce direzionale (sole) |
+| 03 | La luce | sole nel cielo (3/1), luce direzionale con Phong (3/2), solidi di prova (3/3) |
 | 04 | Il tracciato | curva chiusa a fagiolo (linea guida) |
 | 05 | I binari | rotaie e traversine lungo la curva |
 | 06 | La locomotiva | modello da primitive + texture, ferma |
@@ -59,6 +77,12 @@ cmake --build build
 ```
 
 Gli eseguibili si trovano in `build/bin/`.
+
+Per compilare una sola tappa (per esempio la 03):
+
+```bash
+cmake --build build --target Tappa03
+```
 
 ## Esecuzione
 

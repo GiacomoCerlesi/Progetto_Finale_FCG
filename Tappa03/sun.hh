@@ -1,17 +1,18 @@
 #ifndef SUN_HH
 #define SUN_HH
 
-// Il sole nel cielo (dalla Tappa 03).
+// Il sole (dalla Tappa 03): è insieme un oggetto visibile nel cielo (sottotappa 3/1) e la
+// sorgente di luce della scena (sottotappa 3/2).
 //
-// È una sfera emissiva (ha un colore proprio, non è illuminata da nulla) dai bordi
-// sfumati, circondata da un alone. Per ora è solo un oggetto visibile: non illumina
-// ancora la scena.
+// Come oggetto è una sfera emissiva (ha un colore proprio, non è illuminata da nulla) dai
+// bordi sfumati, circondata da un alone. La sua posizione nel cielo è data da una
+// direzione, ricavata da due angoli come in astronomia: l'elevazione sopra l'orizzonte e
+// l'azimut. Il sole vero è così lontano da sembrare all'infinito: per imitarlo la sfera
+// viene disegnata sempre alla stessa distanza dalla camera, in quella direzione.
 //
-// La sua posizione nel cielo è data da una direzione, ricavata da due angoli come in
-// astronomia: l'elevazione sopra l'orizzonte e l'azimut.
-// Il sole vero è così lontano da sembrare all'infinito: per imitarlo la sfera viene
-// disegnata sempre alla stessa distanza dalla camera, in quella direzione. Camminando non
-// ci si avvicina mai e lo si vede sempre nello stesso punto del cielo.
+// Come sorgente è una luce direzionale: per la stessa ragione i suoi raggi arrivano
+// paralleli, e la direzione della luce è la stessa in ogni punto del plastico. È la stessa
+// direzione in cui si vede il sole, così luce e sfera sono sempre coerenti.
 
 #include "glad/gl.h"
 
@@ -19,6 +20,7 @@
 
 #include <cmath>
 
+#include "lit.hh"
 #include "matrices.hh"
 #include "mesh.hh"
 #include "setup.hh"
@@ -32,6 +34,10 @@ public:
     /** Posizione nel cielo **/
     const float elevation_deg = 35.0f; // altezza sopra l'orizzonte
     const float azimuth_deg = 60.0f;   // 0° = verso +z, 90° = verso +x
+
+    /** Sorgente di luce (dalla sottotappa 3/2) **/
+    const glm::vec3 light_color = {1.00f, 0.96f, 0.88f};   // luce diretta, leggermente calda
+    const glm::vec3 ambient_color = {0.32f, 0.36f, 0.42f}; // luce del cielo, leggermente azzurra
 
     /** Aspetto **/
     const float distance = 600.0f;         // dalla camera, in metri (entro il piano lontano di 1000 m)
@@ -73,6 +79,12 @@ public:
         return {std::cos (el) * std::sin (az),
                 std::sin (el),
                 std::cos (el) * std::cos (az)};
+    }
+
+    // il sole come sorgente di luce direzionale
+    DirectionalLight light () const
+    {
+        return {direction (), light_color, ambient_color};
     }
 
     // Da disegnare DOPO gli oggetti opachi, perché è semitrasparente.

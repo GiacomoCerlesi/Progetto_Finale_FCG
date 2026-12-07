@@ -81,6 +81,7 @@ public:
     }
 
     // posizione dell'occhio nel mondo: serve per disegnare il sole attorno alla camera
+    // e, dalla sottotappa 3/2, per il riflesso speculare della luce
     glm::vec3 eye () const
     {
         return position;
