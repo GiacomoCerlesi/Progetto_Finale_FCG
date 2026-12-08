@@ -7,7 +7,9 @@
 // - il prato, illuminato dal sole (Tappa 03);
 // - il sole nel cielo, che è anche la sorgente di luce (Tappa 03);
 // - dalla sottotappa 4/1, il tracciato: la curva a fagiolo disegnata come linea guida sul
-//   prato, e i suoi punti di controllo segnati da piccole sfere.
+//   prato, e i suoi punti di controllo segnati da piccole sfere;
+// - dalla sottotappa 4/2, la massicciata di pietrisco lungo la curva. Linea guida e punti
+//   di controllo diventano "guide" che si mostrano e nascondono con il tasto G.
 // I solidi di prova della sottotappa 3/3 sono stati tolti: avevano solo il compito di
 // verificare l'illuminazione.
 
@@ -39,6 +41,9 @@ public:
     const glm::vec3 track_line_color = {1.00f, 0.95f, 0.20f}; // giallo: ben visibile sul verde
     const float marker_radius = 0.8f;                         // sfere sui punti di controllo
 
+    // guide del tracciato (linea e punti di controllo): nascoste all'avvio, tasto G
+    bool show_guides = false;
+
 private:
     LitProgram lit;
     FlatProgram flat;
@@ -48,19 +53,27 @@ private:
     GPUMesh ground;
 
     Track track;
+    BallastProfile ballast_profile;
+    GPUMesh ballast;
+    Texture rocks;
     GPUMesh track_line;
     GPUMesh marker;
 
     // il prato riflette pochissimo: l'erba è un materiale opaco
     Material grass_material;
     Material marker_material;
+    // pietrisco: opaco, con un riflesso appena accennato
+    Material ballast_material;
 
 public:
     Scene (unsigned int width, unsigned int height) :
         camera (width, height),
         grass (resources_dir + "textures/grass004_color.jpg"),
         ground (make_ground (ground_size, grass_tile_size)),
-        track_line (make_track_line (track)),
+        ballast (make_ballast (track, ballast_profile)),
+        rocks (resources_dir + "textures/rocks006_color.jpg"),
+        // la linea guida corre appena sopra la cima della massicciata
+        track_line (make_track_line (track, 0.5f, ballast_profile.height + 0.05f)),
         marker (make_sphere ())
     {
         grass_material.texture = &grass;
@@ -70,6 +83,10 @@ public:
         marker_material.color = {0.90f, 0.45f, 0.10f}; // arancione
         marker_material.specular = {0.30f, 0.30f, 0.30f};
         marker_material.shininess = 32.0f;
+
+        ballast_material.texture = &rocks;
+        ballast_material.specular = {0.08f, 0.08f, 0.08f};
+        ballast_material.shininess = 16.0f;
 
         glClearColor (sky_color.r, sky_color.g, sky_color.b, 1.0f);
     }
@@ -87,16 +104,23 @@ public:
         // il terreno è già nella sua posizione: matrice di modello identità
         lit.draw (ground, fcg::identity (), grass_material);
 
-        // una sfera appoggiata sul prato per ogni punto di controllo del tracciato
-        for (const glm::vec2& p : track.control_points ()) {
-            glm::mat4 model = fcg::translation (p.x, marker_radius, p.y)
-                            * fcg::scaling (marker_radius);
-            lit.draw (marker, model, marker_material);
+        // la massicciata: i suoi vertici sono già nel mondo
+        lit.draw (ballast, fcg::identity (), ballast_material);
+
+        if (show_guides) {
+            // una sfera appoggiata sulla massicciata per ogni punto di controllo
+            for (const glm::vec2& p : track.control_points ()) {
+                glm::mat4 model = fcg::translation (p.x, ballast_profile.height + marker_radius, p.y)
+                                * fcg::scaling (marker_radius);
+                lit.draw (marker, model, marker_material);
+            }
         }
 
-        // 2) la linea guida del tracciato, a tinta unita (i suoi vertici sono già nel mondo)
-        flat.begin (camera.vp);
-        flat.draw (track_line, fcg::identity (), track_line_color);
+        // 2) la linea guida del tracciato, a tinta unita
+        if (show_guides) {
+            flat.begin (camera.vp);
+            flat.draw (track_line, fcg::identity (), track_line_color);
+        }
 
         // 3) il sole, per ultimo perché è semitrasparente
         sun.draw (camera.vp, eye);

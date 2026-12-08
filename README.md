@@ -7,7 +7,7 @@ Progetto finale del corso di **Fondamenti di Computer Graphics** (UniGe, a.a. 20
 Applicazione di grafica 3D in C++ che simula un modellino di treno: un plastico piatto con un
 tracciato chiuso a forma di fagiolo, una locomotiva con due carrozze guidata dall'utente, una
 stazione e alcuni alberi e case come punti di riferimento. La scena si può osservare con una
-camera libera oppure con una camera in terza persona che segue il treno.
+camera libera oppure dal punto di vista del treno.
 
 Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli).
 
@@ -21,8 +21,8 @@ Obiettivo finale del progetto (lo stato di avanzamento è nella tabella delle ta
 - **Binari:** tracciato chiuso a forma di fagiolo, con rotaie e traversine generate lungo la curva.
 - **Treno:** locomotiva e due carrozze costruite da primitive generate nel codice, guidate
   dall'utente con accelerazione, frenata e inerzia.
-- **Camere:** camera libera per muoversi sopra il plastico e camera in terza persona che segue
-  il treno.
+- **Camere:** camera libera per muoversi sopra il plastico e camera dal punto di vista del
+  treno, alternabili con un tasto.
 
 La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è in
 [RELAZIONE.md](RELAZIONE.md).
@@ -31,6 +31,7 @@ La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è 
 
 ```
 Progetto_Finale_FCG/
+├── .github/workflows/  compilazione automatica su Linux, macOS e Windows
 ├── CMakeLists.txt      un target per ogni tappa
 ├── README.md
 ├── RELAZIONE.md        relazione sulle tappe di sviluppo
@@ -60,7 +61,7 @@ ciascuno con un proprio commit.
 | 07 | Il movimento | la locomotiva percorre il tracciato |
 | 08 | La guida | accelera, frena, retromarcia con inerzia |
 | 09 | Le carrozze | due carrozze agganciate |
-| 10 | Camera in terza persona | camera che segue il treno + tasto per cambiare camera |
+| 10 | La camera del treno | camera dal punto di vista del treno, alternata alla camera libera con un tasto |
 | 11 | La stazione | abitazione + banchina |
 | 12 | Il paesaggio | alberi e case sparsi + rifiniture |
 
@@ -68,6 +69,18 @@ ciascuno con un proprio commit.
 
 Requisiti: un compilatore C++20, **CMake ≥ 3.28** e git. SFML viene scaricata e compilata
 automaticamente da CMake al primo build.
+
+Su Linux servono in più le librerie di sistema usate da SFML; su Ubuntu/Debian:
+
+```bash
+sudo apt install libxrandr-dev libxcursor-dev libxi-dev libudev-dev libfreetype-dev \
+  libflac-dev libvorbis-dev libgl1-mesa-dev libegl1-mesa-dev
+```
+
+### Compilazione verificata su Linux, macOS e Windows
+
+A ogni push, GitHub compila automaticamente tutte le tappe sui tre sistemi
+(file `.github/workflows/build.yml`). L'esito è nella scheda **Actions** del repository.
 
 Dalla cartella principale del progetto, un solo comando compila **tutte le tappe**:
 
@@ -111,6 +124,14 @@ cd build
 | `R` | riporta la camera alla posizione iniziale |
 | `Esc` | chiude il programma |
 
+### Guide del tracciato (dalla Tappa 04)
+
+| Comando | Azione |
+|---------|--------|
+| `G` | mostra / nasconde la linea guida del tracciato e i suoi punti di controllo |
+
+Nella sottotappa 4/1 le guide sono sempre visibili; dalla 4/2 sono nascoste all'avvio.
+
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
 ## Crediti delle risorse esterne
@@ -123,6 +144,15 @@ I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 | Fonte | [Grass 004](https://ambientcg.com/view?id=Grass004) di ambientCG, mappa *Color* a 1K (1024×1024) |
 | Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
 | Uso | ricopre il terreno, ripetuta ogni 4 m |
+
+### Texture della massicciata (dalla Tappa 04)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/rocks006_color.jpg` |
+| Fonte | [Rocks 006](https://ambientcg.com/view?id=Rocks006) di ambientCG, mappa *Color* a 1K (1024×1024) |
+| Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
+| Uso | ricopre la massicciata del tracciato, ripetuta circa ogni 1,5 m |
 
 ## Relazione
 

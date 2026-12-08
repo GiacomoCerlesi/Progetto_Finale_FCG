@@ -32,7 +32,7 @@ Il progetto che ho concordato prevede:
   rivestite di texture;
 - la **guida manuale** del treno (accelerare, frenare, retromarcia) con inerzia;
 - una **stazione** (piccolo edificio e banchina);
-- una **camera libera** e una **camera in terza persona** che segue il treno.
+- una **camera libera** e una **camera dal punto di vista del treno**, alternabili con un tasto.
 
 Il mio obiettivo non è il realismo fotografico, ma una scena chiara e curata, costruita per
 passi.
@@ -328,8 +328,6 @@ l'alone.
 
 ### Sottotappa 3/2 – Il sole illumina la scena
 
-<!-- screenshot: il prato illuminato, confrontato con la sottotappa 3/1 -->
-
 #### Cosa aggiunge
 
 - L'**illuminazione di Phong** (luce ambiente + diffusa + speculare), calcolata per ogni pixel.
@@ -514,7 +512,7 @@ Rotaie e traversine arriveranno nella Tappa 05.
 
 ### Sottotappa 4/1 – La curva
 
-<!-- screenshot: vista iniziale con la linea gialla del tracciato e le sfere arancioni dei punti di controllo -->
+![Sottotappa 4/1](docs/img/tappa04_1.png)
 
 #### Cosa aggiunge
 
@@ -648,6 +646,132 @@ Il programma di prova verifica anche che:
 La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a passi uguali di
 *s* sono davvero equidistanti.
 
+### Sottotappa 4/2 – La massicciata
+
+![Sottotappa 4/2](docs/img/tappa04_2.png)
+
+#### Cosa aggiunge
+
+- La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
+  rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
+  `track.hh`).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 7).
+- Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
+  sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
+
+#### Il ragionamento
+
+Nella 4/1 il tracciato era solo una linea matematica. Per farlo diventare un oggetto della
+scena ho seguito l'ordine in cui si costruisce una ferrovia vera: prima il **rilevato di
+pietrisco** (la massicciata), poi traversine e rotaie appoggiate sopra. Le misure sono
+ispirate a quelle reali di un binario singolo:
+
+| | Misura |
+|---|---|
+| larghezza in cima | 3,4 m (le traversine, lunghe circa 2,6 m, ci staranno sopra con un po' di margine) |
+| larghezza alla base | 4,8 m |
+| altezza sopra il prato | 0,35 m |
+
+Per realizzarla ho valutato tre strade:
+
+1. **una striscia piatta appoggiata sul prato**, con la texture della ghiaia: la più semplice,
+   ma senza spessore; da vicino sembrerebbe "dipinta" sul prato, e la striscia avrebbe la
+   stessa profondità del terreno (*z-fighting*);
+2. **"dipingere" la ghiaia direttamente nella texture del prato**, mescolando le due texture
+   vicino alla curva: stesso problema, nessun volume;
+3. **un solido estruso lungo la curva**: una sezione trasversale a trapezio viene fatta
+   scorrere lungo il tracciato.
+
+Ho scelto la terza. Il solido ha un volume vero: le due scarpate sono inclinate in modo
+diverso rispetto al sole e quindi ricevono luce diversa (sfruttando l'illuminazione della
+Tappa 03), e la massicciata si vede in rilievo anche di profilo. In più lo stesso procedimento,
+"una sezione fatta scorrere lungo la curva", mi servirà di nuovo nella Tappa 05 per le rotaie,
+che sono anch'esse un profilo estruso.
+
+#### Come ho costruito il solido
+
+**Il sistema di riferimento locale.** In ogni punto della curva mi servono tre direzioni:
+
+- la **tangente** *t*, cioè la direzione di marcia (dalla classe `Track` della 4/1);
+- l'**alto**, sempre (0, 1, 0) perché il plastico è piatto;
+- la **destra**, orizzontale e perpendicolare alla marcia: è la tangente ruotata di 90° sul piano
+  del terreno, `destra = (−t.z, 0, t.x)`.
+
+Un punto della sezione con spostamento laterale *x* e quota *y* finisce nel mondo in
+`punto_della_curva + x · destra + y · alto`.
+
+**Le sezioni.** Prendo una sezione ogni 0,5 m di lunghezza d'arco (circa 640 sezioni) e unisco
+ogni sezione con la successiva con due triangoli per faccia. Grazie alla lunghezza d'arco le
+sezioni sono equidistanti in tutti i tratti, anche nelle curve.
+
+**Tre facce, ognuna con le sue normali.** La sezione ha tre lati visibili: scarpata sinistra,
+cima, scarpata destra (il fondo è sotto il prato e non serve). Come per il cubo della 3/3, ogni
+faccia ha i suoi vertici: lungo uno spigolo tra cima e scarpata la normale cambia di colpo, e un
+vertice condiviso avrebbe una normale "media" che arrotonderebbe lo spigolo. La normale di una
+faccia, nel piano della sezione, è il lato della sezione ruotato di 90° verso l'esterno; poi la
+porto nel mondo con la stessa combinazione di *destra* e *alto*.
+
+**Il verso dei triangoli.** Per il back-face culling i triangoli devono essere antiorari visti
+da fuori. Ho verificato il verso con il prodotto vettoriale: per i vertici A e B di un lato della
+sezione e le sezioni consecutive *k* e *k+1*, il triangolo (A<sub>k</sub>, B<sub>k</sub>,
+B<sub>k+1</sub>) ha normale proporzionale a (B − A) × *t*. Per la cima, (B − A) punta a destra, e
+destra × tangente dà proprio l'alto; per le scarpate dà la direzione obliqua verso l'esterno.
+Quindi l'ordine scelto è corretto per tutte le facce, in qualunque punto della curva.
+
+**La base sotto il prato.** La base della massicciata parte 5 cm sotto il prato invece che
+esattamente a quota zero: così non resta nessuna fessura tra massicciata e terreno, e lungo il
+bordo non si crea *z-fighting* tra le due superfici.
+
+#### La texture
+
+**La scelta.** Ho confrontato tre texture CC0 di ambientCG:
+
+| Texture | Aspetto | Scelta |
+|---|---|---|
+| Gravel 040 | grana molto fine e scura | no: da lontano sembra asfalto |
+| Gravel 022 | ciottoli arrotondati di fiume | no: la massicciata è fatta di pietre spigolose |
+| **Rocks 006** | pietrisco spigoloso grigio e marrone | **sì**: è il materiale tipico della massicciata |
+
+**Le coordinate texture.**
+
+- *Attraverso* la sezione, la coordinata u è la distanza percorsa lungo il contorno della
+  sezione (scarpata, cima, scarpata): così la texture continua senza salti da una faccia
+  all'altra.
+- *Lungo* il tracciato, la coordinata v è la lunghezza d'arco divisa per il lato di una copia
+  della texture (circa 1,5 m, così ogni pietra misura pochi centimetri).
+
+**Il punto di chiusura.** Nel punto in cui il tracciato si chiude, la coordinata v passerebbe
+dal valore finale (lunghezza / 1,5 ≈ 212,9) a 0: la texture farebbe un salto visibile, perché
+212,9 non è un numero intero di copie. Per evitarlo ritocco il lato della texture in modo che nel
+giro ci stia un numero intero di copie: 319,4 m / 213 copie ≈ 1,4994 m. Inoltre l'ultima sezione
+è un **duplicato della prima** con v = 213 invece di 0: ha la stessa posizione, ma permette
+all'ultimo tratto di avere coordinate texture crescenti come tutti gli altri.
+
+**Un limite consapevole.** La coordinata v è misurata sull'asse del tracciato. Nelle curve il
+bordo interno è più corto dell'asse e quello esterno più lungo: nella curva più stretta (raggio
+20 m) il bordo interno, a 2,4 m dall'asse, è più corto di circa il 12 %, quindi lì le pietre
+risultano un po' "schiacciate" e sul bordo esterno un po' "allungate". Su un pietrisco
+irregolare la differenza non si nota, e ho preferito non complicare il calcolo.
+
+#### Le guide del tracciato
+
+Con la massicciata la linea guida e le sfere della 4/1 non servono più per vedere il tracciato,
+ma restano utili per verificare la geometria: nella Tappa 05 mi permetteranno di controllare che
+le rotaie siano centrate sulla curva. Invece di cancellarle le ho rese **guide** che si mostrano
+e nascondono con il tasto `G` (nascoste all'avvio). Ho dovuto alzare la linea guida sopra la cima
+della massicciata (35 cm + 5 cm): alla quota della 4/1 sarebbe finita dentro il solido e non si
+sarebbe più vista. Per lo stesso motivo le sfere ora sono appoggiate sulla massicciata.
+
+#### Problemi riscontrati e soluzioni
+
+**Un commento che "mangiava" la riga successiva.** Nel codice ho disegnato la sezione della
+massicciata con un piccolo schema in caratteri. Il compilatore ha segnalato un avviso
+(`multi-line comment`): una riga dello schema terminava con il carattere `\`, che in C++ unisce
+la riga alla successiva, quindi anche la riga dopo diventava parte del commento. In questo caso
+la riga successiva era anch'essa un commento e non c'erano effetti, ma avrebbe potuto
+"nascondere" una riga di codice. Ho ridisegnato lo schema in modo che nessuna riga finisca con
+`\`.
+
 ---
 
 ## 7. Risorse esterne e codice non sviluppato autonomamente
@@ -681,6 +805,7 @@ iniziale.
 | Risorsa | Fonte | Licenza |
 |---|---|---|
 | `risorse/textures/grass004_color.jpg` | [Grass 004](https://ambientcg.com/view?id=Grass004) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/textures/rocks006_color.jpg` | [Rocks 006](https://ambientcg.com/view?id=Rocks006) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 
 ### Strumenti di intelligenza artificiale
 

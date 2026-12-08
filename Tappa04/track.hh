@@ -222,4 +222,99 @@ inline GPUMesh make_track_line (const Track& track, float step = 0.5f, float hei
     return GPUMesh (vertices, indices, GL_LINE_LOOP);
 }
 
+// La massicciata (dalla sottotappa 4/2): il letto di pietrisco su cui poggeranno traversine
+// e rotaie. È un "estruso": una sezione trasversale a forma di trapezio viene fatta scorrere
+// lungo la curva, e le sezioni consecutive vengono unite da triangoli.
+//
+//   sezione trasversale (vista nella direzione di marcia):
+//
+//               +----------+----------+        <- cima, y = height (larga 2 * top_half_width)
+//              /           |           \ scarpata
+//             /            | asse       \ scarpata
+//   ---------+-------------+-------------+---  <- prato, y = 0 (base larga 2 * bottom_half_width)
+//
+// La base parte poco sotto il prato (y = -bury), così tra massicciata e prato non resta
+// nessuna fessura.
+struct BallastProfile
+{
+    float top_half_width = 1.7f;    // metà della larghezza in cima (3,4 m in tutto)
+    float bottom_half_width = 2.4f; // metà della larghezza alla base (4,8 m in tutto)
+    float height = 0.35f;           // altezza sopra il prato
+    float bury = 0.05f;             // quanto la base scende sotto il prato
+};
+
+// "step": distanza tra due sezioni consecutive, in metri di lunghezza d'arco.
+// "tile": lato (circa) coperto da una copia della texture, in metri.
+inline GPUMesh make_ballast (const Track& track, const BallastProfile& profile = BallastProfile (),
+                             float step = 0.5f, float tile = 1.5f)
+{
+    // la sezione, da sinistra a destra: (spostamento laterale, quota)
+    const glm::vec2 section[4] = {
+        {-profile.bottom_half_width, -profile.bury},
+        {-profile.top_half_width,     profile.height},
+        { profile.top_half_width,     profile.height},
+        { profile.bottom_half_width, -profile.bury},
+    };
+
+    // coordinata u di ogni punto della sezione: distanza percorsa lungo il contorno,
+    // così la texture continua senza salti da una faccia all'altra
+    float section_u[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    for (int j = 1; j < 4; ++j)
+        section_u[j] = section_u[j - 1] + glm::length (section[j] - section[j - 1]);
+
+    // Lungo il tracciato la coordinata v vale s / tile. Alla fine del giro v deve essere un
+    // numero intero, altrimenti nel punto in cui il tracciato si chiude la texture farebbe
+    // un salto: si ritocca "tile" in modo che nel giro ci stia un numero intero di copie.
+    const float length = track.length ();
+    const float copies = std::max (1.0f, std::round (length / tile));
+    const float v_tile = length / copies;
+
+    const int rings = std::max (3, (int) std::ceil (length / step));
+
+    std::vector<float> vertices;
+    std::vector<unsigned int> indices;
+
+    // tre facce: scarpata sinistra, cima, scarpata destra
+    for (int face = 0; face < 3; ++face) {
+        glm::vec2 a = section[face];
+        glm::vec2 b = section[face + 1];
+
+        // normale della faccia nel piano della sezione: il lato a->b ruotato di 90 gradi
+        // verso l'esterno
+        glm::vec2 e = b - a;
+        glm::vec2 n_local = glm::normalize (glm::vec2 (-e.y, e.x));
+
+        unsigned int first = (unsigned int) (vertices.size () / 8);
+
+        // l'ultima sezione (k = rings) coincide con la prima, ma ha v = copies: è un
+        // vertice duplicato che serve solo a chiudere la texture senza salti
+        for (int k = 0; k <= rings; ++k) {
+            float s = length * (float) k / (float) rings;
+            glm::vec3 p = track.position (s);
+            glm::vec3 t = track.tangent (s);
+            glm::vec3 right = {-t.z, 0.0f, t.x};   // orizzontale, perpendicolare alla marcia
+            glm::vec3 up = {0.0f, 1.0f, 0.0f};
+            glm::vec3 n = n_local.x * right + n_local.y * up;
+            float v = s / v_tile;
+
+            for (const glm::vec2& q : {a, b}) {
+                glm::vec3 w = p + q.x * right + q.y * up;
+                float u = ((q == a) ? section_u[face] : section_u[face + 1]) / v_tile;
+                vertices.insert (vertices.end (), {w.x, w.y, w.z, n.x, n.y, n.z, u, v});
+            }
+        }
+
+        // tra la sezione k e la k+1 due triangoli, antiorari visti da fuori
+        // (A = punto a, B = punto b della sezione)
+        for (int k = 0; k < rings; ++k) {
+            unsigned int a0 = first + 2 * (unsigned int) k;
+            unsigned int b0 = a0 + 1;
+            unsigned int a1 = a0 + 2;
+            unsigned int b1 = a0 + 3;
+            indices.insert (indices.end (), {a0, b0, b1, a0, b1, a1});
+        }
+    }
+    return GPUMesh (vertices, indices);
+}
+
 #endif
