@@ -54,7 +54,7 @@ ciascuno con un proprio commit.
 | 01 | La tela | finestra, cielo, terreno piatto, camera libera |
 | 02 | Il prato | texture sul terreno |
 | 03 | La luce | sole nel cielo (3/1), luce direzionale con Phong (3/2), solidi di prova (3/3) |
-| 04 | Il tracciato | curva chiusa a fagiolo (linea guida) |
+| 04 | Il tracciato | curva chiusa a fagiolo come linea guida (4/1), massicciata lungo la curva (4/2) |
 | 05 | I binari | rotaie e traversine lungo la curva |
 | 06 | La locomotiva | modello da primitive + texture, ferma |
 | 07 | Il movimento | la locomotiva percorre il tracciato |

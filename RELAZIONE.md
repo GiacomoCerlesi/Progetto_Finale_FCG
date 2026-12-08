@@ -10,7 +10,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 3. [Tappa 01 – La tela](#3-tappa-01--la-tela)
 4. [Tappa 02 – Il prato](#4-tappa-02--il-prato)
 5. [Tappa 03 – La luce](#5-tappa-03--la-luce)
-6. [Risorse esterne e codice non sviluppato autonomamente](#6-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+6. [Tappa 04 – Il tracciato](#6-tappa-04--il-tracciato)
+7. [Risorse esterne e codice non sviluppato autonomamente](#7-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -63,7 +64,7 @@ Durante lo sviluppo mi sono dato due regole per tenere coerenti le tappe tra lor
   la cartella `risorse/` è condivisa: se modificassi uno shader per una tappa nuova
   cambierei anche l'aspetto delle tappe precedenti, o le romperei. Quando mi serve uno shader
   diverso ne creo uno nuovo (per esempio `ground_textured` nella Tappa 02, `sun` e `lit` nella
-  Tappa 03) e quello vecchio resta per le tappe che lo usano.
+  Tappa 03, `flat` nella Tappa 04) e quello vecchio resta per le tappe che lo usano.
 - **Codice diviso per responsabilità** (dalla Tappa 03). Nelle prime due tappe tutto il
   programma stava in `main.cpp`; con l'arrivo del sole, della luce e poi di altri oggetti il
   file sarebbe cresciuto troppo. Ogni tappa resta formata da un solo file `.cpp` (`main.cpp`) e
@@ -75,7 +76,7 @@ Durante lo sviluppo mi sono dato due regole per tenere coerenti le tappe tra lor
   | `scene.hh` | cosa c'è nel mondo e come si disegna |
   | `input.hh` | tastiera e mouse → comandi della camera |
   | `camera.hh`, `mesh.hh`, `texture.hh`, `shaders.hh`, `setup.hh`, `matrices.hh` | componenti di base |
-  | `sun.hh`, `lit.hh`, … | moduli introdotti dalle singole tappe |
+  | `sun.hh`, `lit.hh`, `track.hh`, `flat.hh`, … | moduli introdotti dalle singole tappe |
 
 ---
 
@@ -181,7 +182,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 6).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 7).
 
 ### Le scelte che ho fatto
 
@@ -430,7 +431,7 @@ della sottotappa 3/3.
 
 ### Sottotappa 3/3 – Oggetti di prova
 
-<!-- screenshot: vista iniziale con il cubo e la sfera illuminati (lato in luce, lato in ombra, riflesso) -->
+![Sottotappa 3/3](docs/img/tappa03_3.png)
 
 #### Cosa aggiunge
 
@@ -499,7 +500,157 @@ Dalla vista iniziale, con il sole alle spalle e a destra della camera:
 
 ---
 
-## 6. Risorse esterne e codice non sviluppato autonomamente
+## 6. Tappa 04 – Il tracciato
+
+L'obiettivo della tappa è il **tracciato** su cui correrà il treno: una curva chiusa a forma di
+fagiolo, prima come semplice linea guida e poi come elemento fisico della scena.
+
+| Sottotappa | Contenuto |
+|---|---|
+| 4/1 | la curva a fagiolo, disegnata come linea guida sul prato con i suoi punti di controllo |
+| 4/2 | la massicciata: una striscia di ghiaia che segue la curva |
+
+Rotaie e traversine arriveranno nella Tappa 05.
+
+### Sottotappa 4/1 – La curva
+
+<!-- screenshot: vista iniziale con la linea gialla del tracciato e le sfere arancioni dei punti di controllo -->
+
+#### Cosa aggiunge
+
+- La classe **`Track`** (`track.hh`): la curva chiusa del tracciato, interrogabile per
+  lunghezza d'arco (posizione e direzione dopo *s* metri percorsi).
+- La **linea guida** gialla del tracciato, appena sopra il prato, e una **sfera arancione** su
+  ogni punto di controllo.
+- Lo shader **`flat`** (`flat.hh`, `flat.vert` / `flat.frag`), a tinta unita, per gli elementi di
+  aiuto come la linea.
+- `GPUMesh` ora può disegnare anche linee, non solo triangoli.
+- La camera parte più in alto e più indietro, guardando verso il basso, così all'avvio si vede
+  tutto il tracciato.
+- Ho tolto il cubo e la sfera della 3/3: avevano solo il compito di verificare la luce.
+
+I comandi non cambiano.
+
+#### Importare un modello o generare la curva nel codice?
+
+Per realizzare il tracciato avevo due strade:
+
+- **importare un modello 3D** già fatto (per esempio un file `.obj` o `.off`);
+- **generare il tracciato nel codice** a partire da una curva matematica.
+
+Ho scelto la seconda. Il motivo principale è che al treno, dalla Tappa 07, servirà comunque
+una descrizione matematica del percorso: dove si trova dopo *s* metri e in che direzione è
+rivolto. Con un modello importato avrei avuto solo dei triangoli, e la curva avrei dovuto
+ricavarla a parte: lavoro doppio, con il rischio che treno e binari non coincidano. In più il
+caricatore del Lab07 legge solo file `.off` senza coordinate texture, e avrei dovuto trovare un
+modello con licenza libera della forma giusta. Generando tutto da un'unica curva, invece, la
+linea di questa sottotappa, la massicciata, i binari e il movimento del treno useranno tutti la
+stessa geometria.
+
+#### Che curva ho usato
+
+Volevo una curva chiusa e liscia, che potessi controllare scegliendo pochi punti. Ho valutato
+tre tipi di curve viste a lezione:
+
+- le **curve di Bézier** passano solo per il primo e l'ultimo punto: per gli altri bisogna
+  scegliere a mano delle "maniglie", e per avere una curva liscia le maniglie vicine vanno
+  allineate;
+- le **B-spline** sono molto lisce, ma non passano per i punti di controllo: è più difficile
+  prevedere dove andrà il tracciato;
+- le **spline di Catmull-Rom** passano esattamente per ogni punto di controllo e sono lisce
+  (tangente continua) senza dover scegliere maniglie: la tangente in un punto è data dai due
+  punti vicini.
+
+Ho scelto **Catmull-Rom**. Tra due punti consecutivi P1 e P2 la curva è un polinomio di terzo
+grado che dipende anche dai punti precedente (P0) e successivo (P3):
+
+```
+P(t) = ½ [ 2·P1 + (P2 − P0)·t + (2·P0 − 5·P1 + 4·P2 − P3)·t² + (−P0 + 3·P1 − 3·P2 + P3)·t³ ],   t ∈ [0, 1]
+```
+
+Per renderla **chiusa** gli indici dei punti "girano": dopo l'ultimo punto viene il primo
+(indice modulo il numero di punti). La direzione di marcia è la derivata rispetto a *t*,
+normalizzata.
+
+#### Lunghezza d'arco
+
+Il parametro *t* della spline non corrisponde ai metri percorsi: i segmenti tra i punti hanno
+lunghezze diverse, e anche dentro un segmento, a passi uguali di *t*, la curva avanza di
+distanze diverse. Se facessi avanzare il treno di un passo fisso di *t* a ogni frame, andrebbe
+più veloce in certi tratti e più piano in altri.
+
+Per questo interrogo la curva con la **lunghezza d'arco** *s*, cioè i metri percorsi
+dall'inizio del tracciato. All'avvio costruisco una tabella: percorro la curva a piccoli passi
+(200 per segmento, circa 6 cm l'uno), sommo le lunghezze dei segmentini e memorizzo per ogni
+passo la coppia (parametro, metri percorsi). Quando mi serve il punto a *s* metri cerco nella
+tabella i due campioni vicini con una ricerca binaria e interpolo linearmente tra loro. Poiché
+il tracciato è chiuso, *s* viene riportato nell'intervallo [0, lunghezza) con il modulo: si può
+continuare a girare all'infinito, anche all'indietro.
+
+La stessa funzione mi serve già ora: la linea guida è fatta di punti presi **ogni 0,5 m di
+lunghezza d'arco**, quindi è ugualmente fitta in tutti i tratti.
+
+#### Disegnare la linea
+
+- Uso la primitiva **`GL_LINE_LOOP`**, che unisce i punti in ordine e chiude da sola l'ultimo con
+  il primo. Per questo ho aggiunto a `GPUMesh` il tipo di primitiva come parametro (i triangoli
+  restano il valore predefinito).
+- La linea è spessa un solo pixel. Avrei potuto ingrandirla con `glLineWidth`, ma nel profilo
+  *core* di OpenGL le linee più spesse di 1 pixel non sono garantite, e su macOS non sono
+  supportate affatto: ho preferito un colore molto visibile sul verde (giallo).
+- La linea è **sollevata di 10 cm** sopra il prato. Se stesse esattamente a quota zero, linea e
+  terreno avrebbero la stessa profondità e i loro pixel si alternerebbero in modo instabile
+  (*z-fighting*).
+- Una linea non ha una superficie, quindi non ha una normale con cui calcolare la luce: la
+  disegno con un nuovo shader **a tinta unita** (`flat`), senza illuminazione. Le sfere sui punti
+  di controllo, invece, sono oggetti solidi e usano lo shader con la luce della Tappa 03.
+
+#### Problemi riscontrati e soluzioni
+
+**Curve troppo strette.** La prima versione della forma l'avevo disegnata a mano con 11 punti,
+con un solo punto al centro della rientranza. Prima di proseguire ho scritto un piccolo
+programma di prova (non incluso nelle tappe) che percorre la curva e misura il **raggio di
+curvatura** in ogni punto, cioè il raggio del cerchio che approssima la curva lì. Il risultato:
+nella rientranza il raggio scendeva a **7,4 m**. Per un treno con carrozze lunghe una decina di
+metri è una curva impossibile.
+
+Spostando i punti a mano il problema si spostava da un'altra parte: allargando la rientranza
+diventavano troppo strette le estremità del fagiolo. Il motivo è che Catmull-Rom, con punti a
+distanze molto diverse tra loro, crea delle "pieghe" dove i punti sono fitti o radi.
+
+Ho quindi cambiato metodo:
+
+1. ho descritto la forma con una curva geometrica di cui conosco la curvatura: un'**ellisse**
+   di semiassi 62 m e 40 m (alle estremità il raggio è 40²/62 ≈ 26 m), con una **rientranza
+   dolce** sul lato nord ottenuta sottraendo una "campana" (gaussiana) larga una sessantina di
+   metri;
+2. ho preso su questa forma **26 punti a distanze uguali**;
+3. ho usato questi punti come punti di controllo della spline.
+
+Ho anche scoperto che arrotondare le coordinate dei punti al metro intero creava di nuovo
+piccole pieghe: le ho tenute con un decimale.
+
+C'è un compromesso tra rientranza e curvatura: una rientranza più profonda rende più "a
+fagiolo" la forma ma stringe le curve ai suoi lati. Ho provato diverse combinazioni e ho scelto
+una rientranza di circa 6,5 m, ben visibile dalla vista iniziale, con un raggio minimo di
+**20,3 m**.
+
+Il programma di prova verifica anche che:
+
+| Verifica | Risultato |
+|---|---|
+| lunghezza totale del tracciato | 319,4 m |
+| raggio di curvatura minimo | 20,3 m |
+| ingombro massimo | 62 m dal centro (il prato arriva a 100 m) |
+| distanza tra punti presi ogni 0,25 m di lunghezza d'arco | tra 0,2500 e 0,2501 m |
+| distanza tra l'inizio e la fine del giro | 0 m (la curva è chiusa) |
+
+La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a passi uguali di
+*s* sono davvero equidistanti.
+
+---
+
+## 7. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -521,7 +672,7 @@ iniziale.
 | `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang |
 | `matrices.hh` | `matrices.hh` | funzioni `inline`, `rotation_z` corretta |
 | `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima, posizione dell'occhio (Tappa 03) |
-| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03) |
+| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04) |
 | `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 | `risorse/shaders/lit.*` | `shader_phong.vert` / `shader_phong.frag` | luce direzionale invece che puntiforme, colore di base da texture o da colore fisso (Tappa 03) |
 
