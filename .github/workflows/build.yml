@@ -1,0 +1,38 @@
+# Compilazione automatica di tutte le tappe su Linux, macOS e Windows.
+# Parte a ogni push e a ogni pull request; il risultato si vede nella scheda "Actions"
+# del repository su GitHub (spunta verde = tutte le tappe compilano su quel sistema).
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:   # permette anche di avviarla a mano dalla scheda "Actions"
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false   # se un sistema fallisce, gli altri vanno comunque fino in fondo
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      # Solo su Linux: le librerie di sistema che servono per compilare SFML
+      # (finestre X11, input, OpenGL)
+      - name: Dipendenze di SFML (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxrandr-dev libxcursor-dev libxi-dev libudev-dev \
+            libfreetype-dev libflac-dev libvorbis-dev libgl1-mesa-dev libegl1-mesa-dev
+
+      - name: Configurazione con CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      # lo stesso comando unico indicato nel README, che compila tutte le tappe insieme
+      - name: Compilazione di tutte le tappe
+        run: cmake --build build --config Release --parallel
