@@ -42,38 +42,32 @@ private:
 public:
     Track ()
     {
-        // Forma a fagiolo: i 26 punti sono presi a distanze uguali lungo un'ellisse di
-        // semiassi 62 m (x) e 40 m (z), con una rientranza dolce sul lato nord (circa 6,5 m
-        // rispetto ai "fianchi", larga una sessantina di metri). Il lato sud è poco curvo
-        // (raggio di circa 96 m): lì andrà la stazione. Con questi punti il raggio di
-        // curvatura minimo è di circa 20 m.
+        // Forma a fagiolo allungato (revisione: la prima versione era più corta, 319 m, e
+        // senza rettilineo). I 48 punti sono presi a distanze uguali (circa 8,3 m) lungo una
+        // forma disegnata come una linea ferroviaria vera:
+        // - due rettilinei di 83 m, a sud e a nord; quello a sud resta dritto per circa 68 m
+        //   e lì andrà la stazione;
+        // - alle estremità, curve di raggio 30 m precedute e seguite da curve di raccordo
+        //   (clotoidi) lunghe 22 m, in cui la curvatura cresce gradualmente da zero: senza
+        //   raccordo, nel punto in cui il rettilineo diventa curva la spline si "stringe";
+        // - sul rettilineo nord, una rientranza dolce di 5 m larga 80 m, che dà la forma a
+        //   fagiolo.
+        // Il tracciato è lungo 399,3 m e il raggio di curvatura minimo della spline è di
+        // circa 23,6 m. Le coordinate hanno due decimali: arrotondate di più creerebbero
+        // piccole pieghe.
         control = {
-            {  62.0f,    0.0f},
-            {  59.1f,   11.8f},
-            {  51.6f,   21.4f},
-            {  41.0f,   27.4f},
-            {  28.8f,   28.3f},
-            {  16.9f,   25.4f},
-            {   5.0f,   22.4f},
-            {  -7.2f,   22.7f},
-            { -19.1f,   26.1f},
-            { -31.1f,   28.5f},
-            { -43.1f,   26.6f},
-            { -53.3f,   19.9f},
-            { -60.1f,    9.7f},
-            { -61.9f,   -2.3f},
-            { -58.1f,  -13.9f},
-            { -50.4f,  -23.3f},
-            { -40.3f,  -30.4f},
-            { -29.1f,  -35.3f},
-            { -17.2f,  -38.4f},
-            {  -5.0f,  -39.9f},
-            {   7.3f,  -39.7f},
-            {  19.4f,  -38.0f},
-            {  31.2f,  -34.6f},
-            {  42.3f,  -29.2f},
-            {  52.0f,  -21.8f},
-            {  59.2f,  -11.9f},
+            {  82.46f,    0.00f},  {  81.32f,    8.21f},  {  77.97f,   15.79f},  {  72.67f,   22.17f},
+            {  65.83f,   26.86f},  {  57.97f,   29.53f},  {  49.72f,   30.53f},  {  41.41f,   30.67f},
+            {  33.10f,   30.31f},  {  24.87f,   29.10f},  {  16.70f,   27.53f},  {   8.49f,   26.20f},
+            {   0.20f,   25.67f},  {  -8.10f,   26.16f},  { -16.32f,   27.46f},  { -24.49f,   29.03f},
+            { -32.71f,   30.27f},  { -41.02f,   30.67f},  { -49.33f,   30.55f},  { -57.59f,   29.61f},
+            { -65.48f,   27.03f},  { -72.38f,   22.43f},  { -77.76f,   16.13f},  { -81.21f,    8.58f},
+            { -82.46f,    0.39f},  { -81.42f,   -7.84f},  { -78.17f,  -15.47f},  { -72.95f,  -21.91f},
+            { -66.17f,  -26.69f},  { -58.35f,  -29.45f},  { -50.11f,  -30.51f},  { -41.79f,  -30.67f},
+            { -33.47f,  -30.67f},  { -25.15f,  -30.67f},  { -16.83f,  -30.67f},  {  -8.51f,  -30.67f},
+            {  -0.20f,  -30.67f},  {   8.12f,  -30.67f},  {  16.44f,  -30.67f},  {  24.76f,  -30.67f},
+            {  33.08f,  -30.67f},  {  41.40f,  -30.67f},  {  49.72f,  -30.53f},  {  57.97f,  -29.53f},
+            {  65.82f,  -26.86f},  {  72.66f,  -22.18f},  {  77.96f,  -15.80f},  {  81.31f,   -8.22f},
         };
         build_arc_length_table ();
     }

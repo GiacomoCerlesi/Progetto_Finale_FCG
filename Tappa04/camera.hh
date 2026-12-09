@@ -62,9 +62,9 @@ private:
     /** Parametri estrinseci **/
     // dalla Tappa 04 la camera parte più in alto e più indietro, guardando verso il basso,
     // così all'avvio si vede tutto il tracciato
-    const glm::vec3 start_position = {0.0f, 35.0f, 110.0f};
+    const glm::vec3 start_position = {0.0f, 45.0f, 140.0f}; // tutto il tracciato nel quadro
     const float start_phi_deg = 0.0f;
-    const float start_theta_deg = 22.0f;
+    const float start_theta_deg = 18.0f;
     glm::vec3 position = start_position;
     float phi_deg = start_phi_deg;     // rotazione attorno all'asse verticale (destra/sinistra)
     float theta_deg = start_theta_deg; // inclinazione (positiva = sguardo verso il basso)
