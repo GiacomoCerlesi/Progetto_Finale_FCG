@@ -1244,18 +1244,19 @@ sia il treno: così `main.cpp` non deve sapere cosa contiene la scena.
 ## 10. Tappa 08 – La guida
 
 Il treno ora è **guidato dall'utente**: parte fermo in stazione, accelera, frena, va per
-inerzia e può invertire il verso di marcia. In rettilineo il limite è 90 km/h, in curva 50 km/h,
-e prima di una curva il treno frena da solo se va troppo veloce.
+inerzia e può invertire il verso di marcia. Il limite è 75 km/h in rettilineo, 50 km/h nelle
+curve della rientranza a nord e 35 km/h nelle due grandi curve alle estremità; prima di un
+tratto più lento il treno frena da solo se va troppo veloce.
 
-<!-- immagine: docs/img/tappa08.gif -->
+![Tappa 08: la guida](docs/img/tappa08.gif)
 
 ### Cosa aggiunge
 
 | Elemento | Dove |
 |---|---|
 | stato di guida: velocità, verso di marcia, comandi attivi, freno di emergenza | `train.hh` |
-| fisica: trazione, frenatura, resistenza, limite in curva con frenata anticipata | `Train::update`, `limit_ahead` |
-| tabella delle curve, calcolata una volta all'avvio | costruttore di `Train` |
+| fisica: trazione, frenatura, resistenza, limiti in curva con frenata anticipata | `Train::update`, `limit_ahead` |
+| tabella dei limiti di velocità, un valore per metro, calcolata una volta all'avvio | costruttore di `Train` |
 | tasti di guida | `input.hh` (`drive_flag`, come `motion_flag` della camera) |
 
 | Tasto | Azione |
@@ -1304,38 +1305,43 @@ s = s + verso · v · dt
 ```
 
 - La **resistenza** ha un termine costante (attrito di rotolamento) e uno che cresce con *v²*
-  (aria). Lasciando i comandi a 90 km/h, il treno scende a 82 km/h in 10 secondi: l'inerzia si
+  (aria). Lasciando i comandi a 75 km/h, il treno scende a 69 km/h in 10 secondi: l'inerzia si
   sente, ma il treno non si ferma da solo in pochi metri.
-- **Trazione** 1 m/s², **frenatura** 1,5 m/s², **emergenza** 3 m/s²: valori vicini a quelli di
-  un'automotrice reale. Con il freno di emergenza il treno si ferma da 90 km/h in 8,1 s e 99 m.
+- **Trazione** 1,2 m/s², **frenatura** 2 m/s², **emergenza** 3 m/s²: un po' più vivaci di
+  un'automotrice reale, per le distanze ridotte del plastico (vedi i problemi riscontrati). Con
+  il freno di emergenza il treno si ferma da 75 km/h in 6,7 s e 69 m.
 - Il `max(0, …)` fa sì che la frenata fermi il treno senza mai invertirne il moto.
 
-### Il limite in curva con frenata anticipata
+### I limiti in curva con frenata anticipata
 
-Per il limite di 50 km/h in curva ho considerato tre comportamenti:
+Per i limiti in curva ho considerato tre comportamenti:
 
 | Comportamento | Problema |
 |---|---|
-| limitare solo l'acceleratore | entrando in curva a 90 km/h si resta a 90 |
+| limitare solo l'acceleratore | entrando in curva a 75 km/h si resta a 75 |
 | frenare appena il treno è in curva | il treno entra veloce e rallenta dentro la curva, in modo brusco |
 | **frenare prima della curva** | nessuno: è ciò che fanno i sistemi di sicurezza dei treni |
 
-Ho scelto la **frenata anticipata**. La distanza per scendere da *v* a *v*<sub>curva</sub> con
-il freno di servizio *b* è
+Ho scelto la **frenata anticipata**. Con il freno di servizio *b*, un limite *v*<sub>lim</sub>
+che si trova *d* metri davanti al muso si rispetta ancora se la velocità attuale non supera
 
 ```
-d = (v² − v_curva²) / (2 · b)
+v_consentita = √(v_lim² + 2 · b · d)
 ```
 
-A ogni frame il treno controlla il tracciato dalla propria coda fino a *d* metri oltre il muso:
-se in quel tratto c'è una curva, il limite è già 50 km/h e, se va più veloce, frena da solo.
-Man mano che rallenta *d* si accorcia, e il treno arriva all'inizio della curva a 50 km/h.
-Conta anche la coda: il limite resta finché l'ultimo metro del treno non è uscito dalla curva.
+(è la distanza di frenata d = (v² − v_lim²) / (2b) letta al contrario). A ogni frame il treno
+prende il minimo di questi valori lungo il tracciato davanti a sé, fino alla distanza che gli
+serve per scendere al limite più basso, e anche il limite dei metri che occupa, dalla coda al
+muso. Se va più veloce del minimo, frena da solo. Il risultato è una **curva di frenata**: il
+treno rallenta in modo graduale e arriva all'inizio di ogni tratto alla velocità giusta, e il
+limite resta finché anche la coda non è uscita dalla curva.
 
-Per sapere dove il tracciato è in curva uso una **tabella**, un valore per ogni metro, calcolata
-una volta all'avvio. Così a ogni frame il controllo è una semplice lettura. Un punto è "in
-curva" se il raggio è sotto i 150 m, cioè se la tangente gira di più di 10 / 150 radianti in
-10 m.
+Il limite di ogni punto dipende dal **raggio**: 35 km/h sotto i 55 m (le due grandi curve hanno
+raggio 50 m), 50 km/h sotto i 150 m (le curve della rientranza a nord hanno raggio di almeno
+64 m), 75 km/h altrove. I raccordi a clotoide, dove il raggio cala gradualmente, passano da 75 a
+50 e poi a 35 km/h. Per non ricalcolare i raggi a ogni frame uso una **tabella** con un limite
+per ogni metro del tracciato, calcolata una volta all'avvio: a ogni frame il controllo è una
+semplice lettura.
 
 ### Problemi riscontrati e soluzioni
 
@@ -1343,18 +1349,35 @@ curva" se il raggio è sotto i 150 m, cioè se la tangente gira di più di 10 / 
 tangente in **1 m**. Una simulazione della guida, senza grafica e con la stessa logica di
 `update`, ha mostrato che lungo la rientranza a nord il raggio oscilla intorno alla soglia, e
 la tabella alternava curve e rettilinei di 1–4 m: il treno avrebbe frenato e accelerato a
-scatti. Misurando la curvatura come **media su 10 m** le oscillazioni spariscono e i tratti
+scatti. Misurando il raggio come **media su 10 m** le oscillazioni spariscono e i tratti
 diventano pochi e netti: la curva est, cinque tratti della rientranza (curve di raggio fino a
 64 m e brevi rettilinei), la curva ovest e il rettilineo sud di 226 m.
 
+**La velocità massima non si raggiungeva.** La prima versione aveva 90 km/h in rettilineo e
+50 km/h in curva, con trazione 1 m/s² e frenatura 1,5 m/s². La simulazione ha mostrato che il
+treno non superava mai i 73 km/h: per accelerare da 50 a 90 km/h servono 216 m e per frenare di
+nuovo a 50 altri 144 m, mentre il rettilineo più lungo misura 226 m. Ho abbassato il massimo a
+75 km/h e il limite delle due grandi curve a 35 km/h, ma partendo da 35 km/h il treno arrivava
+solo a 69 km/h. Ho quindi provato diverse coppie di trazione e frenatura:
+
+| Trazione | Frenatura | Velocità massima raggiunta |
+|---|---|---|
+| 1,0 m/s² | 1,5 m/s² | 69,3 km/h |
+| 1,2 m/s² | 1,5 m/s² | 72,6 km/h |
+| 1,0 m/s² | 2,0 m/s² | 71,9 km/h |
+| **1,2 m/s²** | **2,0 m/s²** | **75,0 km/h** |
+
+Con la coppia scelta il treno accelera da 35 a 75 km/h in 141 m e frena di nuovo a 35 km/h in
+85 m, e il limite viene raggiunto in fondo al rettilineo sud. Nella stessa simulazione la
+velocità massima con il treno nelle grandi curve è 35,8 km/h e nelle curve della rientranza
+50,5 km/h.
+
 ### Limiti consapevoli
 
-- **I 90 km/h non si raggiungono.** Il rettilineo più lungo, quello sud, misura 226 m. Per
-  accelerare da 50 a 90 km/h servono 216 m e per frenare di nuovo a 50 altri 144 m. La
-  simulazione dà un massimo di **73 km/h** in fondo al rettilineo. Il limite di 90 resta come
-  valore di sicurezza.
-- Il limite in curva può essere superato di circa 0,5 km/h, perché la tabella delle curve ha un
-  passo di 1 m.
+- I limiti in curva possono essere superati di circa 0,5–1 km/h, perché la tabella ha un passo
+  di 1 m.
+- Trazione e frenatura sono più forti di quelle di un'automotrice reale, per far stare
+  accelerazione e frenata nei rettilinei corti del plastico.
 - Il tracciato è piatto: non ci sono salite né discese che cambino la resistenza.
 
 ---

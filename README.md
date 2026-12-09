@@ -60,7 +60,7 @@ ciascuno con un proprio commit.
 | 05 | I binari | traversine di legno e rotaie d'acciaio sulla massicciata |
 | 06 | Il treno | automotrice diesel da un modello glTF scaricato, ferma sul binario |
 | 07 | Il movimento | il treno percorre il tracciato a velocità costante; la cassa poggia sui carrelli, che seguono le curve, e le ruote girano |
-| 08 | La guida | accelera, frena, retromarcia con inerzia |
+| 08 | La guida | guida "a pedali" con inerzia, invertitore di marcia, 75 km/h in rettilineo, 50 e 35 in curva con frenata automatica anticipata |
 | 09 | La camera del treno | camera dal punto di vista del treno, alternata alla camera libera con un tasto |
 | 10 | La stazione | abitazione + banchina |
 | 11 | Il paesaggio | alberi e case sparsi + rifiniture |
@@ -131,6 +131,19 @@ cd build
 | `G` | mostra / nasconde la linea guida del tracciato e i suoi punti di controllo |
 
 Nella sottotappa 4/1 le guide sono sempre visibili; dalla 4/2 sono nascoste all'avvio.
+
+### Guida del treno (dalla Tappa 08)
+
+| Comando | Azione |
+|---------|--------|
+| `I` (tenuto) | accelera |
+| `K` (tenuto) | frena |
+| `Spazio` | freno di emergenza, attivo fino all'arresto |
+| `V` | inverte il verso di marcia (solo a treno fermo) |
+
+Lasciando `I` e `K` il treno va per inerzia. Il limite è 75 km/h in rettilineo, 50 km/h nelle
+curve della rientranza a nord e 35 km/h nelle due grandi curve alle estremità: prima di un
+tratto più lento il treno frena da solo se va troppo veloce.
 
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
