@@ -810,15 +810,17 @@ bordo non si crea *z-fighting* tra le due superfici.
   della texture (circa 1,5 m, così ogni pietra misura pochi centimetri).
 
 **Il punto di chiusura.** Nel punto in cui il tracciato si chiude, la coordinata v passerebbe
-dal valore finale (lunghezza / 1,5 ≈ 266,2) a 0: la texture farebbe un salto visibile, perché
-266,2 non è un numero intero di copie. Per evitarlo ritocco il lato della texture in modo che nel
-giro ci stia un numero intero di copie: 399,3 m / 266 copie ≈ 1,501 m. Inoltre l'ultima sezione
-è un **duplicato della prima** con v = 266 invece di 0: ha la stessa posizione, ma permette
+dal valore finale (lunghezza / 1,5) a 0: se quel valore non è un numero intero di copie, la
+texture fa un salto visibile. Per evitarlo ritocco il lato della texture in modo che nel giro ci
+stia un numero intero di copie. Con il tracciato attuale il caso è fortunato: 798,0 m / 1,5 ≈
+531,99, quindi 532 copie da circa 1,49997 m, un ritocco di pochi centesimi di millimetro; ma con
+una lunghezza qualunque lo scarto può arrivare a mezza copia, e il calcolo resta necessario.
+Inoltre l'ultima sezione è un **duplicato della prima** con v = 532 invece di 0: ha la stessa posizione, ma permette
 all'ultimo tratto di avere coordinate texture crescenti come tutti gli altri.
 
 **Un limite consapevole.** La coordinata v è misurata sull'asse del tracciato. Nelle curve il
 bordo interno è più corto dell'asse e quello esterno più lungo: nella curva più stretta (raggio
-circa 24 m) il bordo interno, a 2,4 m dall'asse, è più corto di circa il 10 %, quindi lì le pietre
+circa 43 m) il bordo interno, a 2,4 m dall'asse, è più corto di circa il 6 %, quindi lì le pietre
 risultano un po' "schiacciate" e sul bordo esterno un po' "allungate". Su un pietrisco
 irregolare la differenza non si nota, e ho preferito non complicare il calcolo.
 

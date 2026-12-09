@@ -4,6 +4,9 @@
 // di Catmull-Rom chiusa, interrogata per lunghezza d'arco (metri percorsi), disegnata come
 // linea guida gialla sul prato; i suoi punti di controllo sono segnati da sfere arancioni.
 // I solidi di prova della Tappa 03 sono stati tolti.
+// Sottotappa 4/2: la massicciata, un letto di pietrisco a sezione trapezoidale che segue la
+// curva, con una texture di ghiaia. Linea guida e punti di controllo diventano guide che si
+// mostrano e nascondono con il tasto G.
 
 // Dalla Tappa 03 il codice è diviso per responsabilità:
 //   main.cpp  avvio e ciclo principale
@@ -56,7 +59,7 @@ int main ()
     while (running)
     {
         while (const std::optional event = window.pollEvent ())
-            handle_event (*event, scene.camera, drag, running);
+            handle_event (*event, scene.camera, drag, scene.show_guides, running);
 
         // tempo trascorso dall'ultimo frame, limitato per evitare salti
         // dopo una pausa (es. finestra trascinata)
