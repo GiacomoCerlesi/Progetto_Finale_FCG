@@ -29,6 +29,15 @@ FetchContent_Declare(glm
     SYSTEM)
 FetchContent_MakeAvailable(glm)
 
+# cgltf (dalla Tappa 06): lettore di file glTF 2.0 in un solo header, licenza MIT.
+# Non ha un CMakeLists.txt da usare: basta scaricarlo e aggiungerne la cartella agli include.
+FetchContent_Declare(cgltf
+    GIT_REPOSITORY https://github.com/jkuhlmann/cgltf.git
+    GIT_TAG v1.15
+    GIT_SHALLOW ON
+)
+FetchContent_MakeAvailable(cgltf)
+
 find_package(OpenGL REQUIRED)
 
 
@@ -66,3 +75,8 @@ target_link_libraries(Tappa04 PRIVATE common SFML::Graphics)
 
 add_executable(Tappa05 Tappa05/main.cpp)
 target_link_libraries(Tappa05 PRIVATE common SFML::Graphics)
+
+# dalla Tappa 06 serve anche cgltf, per leggere i modelli 3D (SYSTEM: niente avvisi dal suo codice)
+add_executable(Tappa06 Tappa06/main.cpp)
+target_link_libraries(Tappa06 PRIVATE common SFML::Graphics)
+target_include_directories(Tappa06 SYSTEM PRIVATE ${cgltf_SOURCE_DIR})

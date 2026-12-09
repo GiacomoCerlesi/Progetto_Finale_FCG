@@ -1,0 +1,11 @@
+Model Information:
+* title:	Simple Italian Train 3D model
+* source:	https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b
+* author:	pasticcia (https://sketchfab.com/pasticciona)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Simple Italian Train 3D model" (https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) by pasticcia (https://sketchfab.com/pasticciona) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

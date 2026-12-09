@@ -12,7 +12,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 5. [Tappa 03 – La luce](#5-tappa-03--la-luce)
 6. [Tappa 04 – Il tracciato](#6-tappa-04--il-tracciato)
 7. [Tappa 05 – I binari](#7-tappa-05--i-binari)
-8. [Risorse esterne e codice non sviluppato autonomamente](#8-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+8. [Tappa 06 – Il treno](#8-tappa-06--il-treno)
+9. [Risorse esterne e codice non sviluppato autonomamente](#9-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -30,7 +31,8 @@ Il progetto che ho concordato prevede:
 - un plastico **piatto**, ricoperto di prato, con alcuni alberi e case come punti di riferimento;
 - un **tracciato chiuso a forma di fagiolo**, senza scambi;
 - una **locomotiva con due carrozze**, costruite da primitive geometriche generate nel codice e
-  rivestite di texture;
+  rivestite di texture (dalla Tappa 06, su consiglio dei docenti, un'automotrice da un modello 3D
+  scaricato: vedi la sezione 8);
 - la **guida manuale** del treno (accelerare, frenare, retromarcia) con inerzia;
 - una **stazione** (piccolo edificio e banchina);
 - una **camera libera** e una **camera dal punto di vista del treno**, alternabili con un tasto.
@@ -77,7 +79,7 @@ Durante lo sviluppo mi sono dato due regole per tenere coerenti le tappe tra lor
   | `scene.hh` | cosa c'è nel mondo e come si disegna |
   | `input.hh` | tastiera e mouse → comandi della camera |
   | `camera.hh`, `mesh.hh`, `texture.hh`, `shaders.hh`, `setup.hh`, `matrices.hh` | componenti di base |
-  | `sun.hh`, `lit.hh`, `track.hh`, `flat.hh`, `railway.hh`, … | moduli introdotti dalle singole tappe |
+  | `sun.hh`, `lit.hh`, `track.hh`, `flat.hh`, `railway.hh`, `model.hh`, … | moduli introdotti dalle singole tappe |
 
 ---
 
@@ -194,7 +196,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 8).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 9).
 
 ### Le scelte che ho fatto
 
@@ -724,7 +726,7 @@ La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a pa
 - La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
   rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
   `track.hh`).
-- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 8).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 9).
 - Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
   sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
 
@@ -847,7 +849,7 @@ la riga successiva era anch'essa un commento e non c'erano effetti, ma avrebbe p
 
 ## 7. Tappa 05 – I binari
 
-<!-- immagine: docs/img/tappa05.png -->
+![Tappa 05](docs/img/tappa05.png)
 
 L'obiettivo della tappa è completare il binario sopra la massicciata della Tappa 04: le
 **traversine** di legno e le due **rotaie** d'acciaio. Ho cercato di farlo con poco codice
@@ -856,7 +858,7 @@ nuovo, riusando il più possibile quello che avevo già, senza perdere efficienz
 ### Cosa aggiunge
 
 - **1330 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
-  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 8).
+  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 9).
 - **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
 - Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
   traversine e rotaie.
@@ -989,7 +991,116 @@ una scritta in fondo alla riga, così il carattere `\` non è più l'ultimo.
 
 ---
 
-## 8. Risorse esterne e codice non sviluppato autonomamente
+## 8. Tappa 06 – Il treno
+
+L'obiettivo della tappa è il **treno**, ancora fermo: dalla Tappa 07 percorrerà il tracciato.
+È un'automotrice diesel ispirata all'**ALn 663**, letta da un modello 3D scaricato, ferma a
+metà del rettilineo sud, dove andrà la stazione. La camera parte a pochi metri da lei.
+
+<!-- immagine: docs/img/tappa06.png -->
+
+### Cosa aggiunge
+
+- Il modello **`risorse/models/aln663/`**: file `scene.gltf` e `scene.bin`, più le texture.
+- La classe **`Model`** (`model.hh`), che legge un file glTF con la libreria **cgltf** e lo
+  converte nelle strutture del progetto: `GPUMesh`, `Material` e `Texture`.
+- **`track_frame`** in `track.hh`: il sistema di riferimento del binario in un punto, che prima
+  era calcolato dentro `make_sleepers`. Ora lo usano sia le traversine sia il treno.
+- cgltf in `CMakeLists.txt`, scaricata da CMake come SFML e GLM.
+
+### Modello costruito o scaricato?
+
+L'idea è che, seguendo anche il consiglio dei professori, per evitare di perdere tempo nella costruzione dell'oggetto tramite le primitive ho cercato un modello che mi potesse piacere
+
+Il **grafo della scena** non va perso, perché il glTF ne contiene già uno: ogni nodo ha una
+matrice relativa al padre. Nel modello scelto i carrelli, le ruote, le porte e i tergicristalli
+sono nodi separati, quindi nella Tappa 07 potrò far girare le ruote e ruotare i carrelli
+cambiando solo la matrice del nodo giusto.
+
+### La scelta del modello
+
+Avrei voluto una diesel italiana: la mia prima idea era la **D.445** nella livrea verde e
+bianca. Non ho trovato però nessun modello della D.445, né di altre diesel FS, scaricabile
+gratuitamente. Allargando la ricerca alle **automotrici** della famiglia ALn 668 ho trovato
+*Simple Italian Train 3D model* di pasticcia su Sketchfab, ispirato all'ALn 663 e con la livrea
+regionale verde, bianca e blu. Ha tre vantaggi:
+
+| | |
+|---|---|
+| licenza | CC BY 4.0: si può usare liberamente citando l'autore |
+| dimensioni | circa 24 500 triangoli, 45 mesh e 9 materiali, misure reali in metri (lungo 22,6 m) |
+| struttura | carrelli, ruote e porte sono nodi separati |
+
+Un'automotrice viaggia da sola: per questo le **carrozze** escono dal piano delle tappe, che
+ora ne conta 11 invece di 12.
+
+### Il formato: glTF invece di OBJ
+
+Il professore aveva citato il formato **OBJ** come esempio di formato comune. Ho scelto
+**glTF 2.0** perché nel mio caso era più comodo:
+
+| | OBJ + tinyobjloader | **glTF + cgltf** |
+|---|---|---|
+| disponibilità su Sketchfab | solo se l'autore l'ha caricato; altrimenti serve una conversione (Blender o uno script) | **sempre**, Sketchfab converte ogni modello in glTF |
+| pezzi del modello | gruppi senza gerarchia: le ruote non sanno di appartenere a un carrello | **grafo della scena** con matrici relative al padre |
+| vertici | indici separati per posizione, normale e uv: vanno riuniti e re-indicizzati | **già indicizzati** come vuole OpenGL (un indice per vertice) |
+| materiali | file `.mtl` a parte, modello di Phong | nel file stesso, modello PBR |
+
+L'unico punto a favore dell'OBJ è il modello di Phong dei materiali, lo stesso del progetto. Con
+il glTF i materiali vanno convertiti, ma la conversione è di poche righe (vedi sotto). Con l'OBJ
+avrei invece dovuto convertire il file prima di usarlo e avrei perso la gerarchia dei pezzi.
+
+cgltf è un parser in **un solo header** con licenza MIT: legge il file e i buffer binari, ma
+non carica le immagini e non crea nulla in OpenGL. Tutto il resto lo fa `model.hh`.
+
+### La conversione in `model.hh`
+
+- **Vertici:** nel glTF ogni attributo (posizioni, normali, uv) sta in un *accessor* separato.
+  Li riunisco vertice per vertice negli 8 float del progetto, e ogni *primitive* (una mesh
+  con un solo materiale) diventa una `GPUMesh`.
+- **Coordinate texture:** nel glTF v = 0 è il bordo **superiore** dell'immagine, mentre
+  `Texture` ribalta le immagini perché v = 0 sia quello inferiore, come vuole OpenGL. Per questo
+  uso 1 − v.
+- **Materiali:** il glTF usa il modello PBR (metallicità e ruvidità *r*), il progetto Phong. Il
+  colore viene dalla texture *baseColor*. Per il riflesso uso la corrispondenza classica tra
+  l'esponente di Phong e la ruvidità, *n* = 2 / *r*⁴ − 2, limitata tra 4 e 256; l'intensità è
+  0,5 · (1 − *r*). La carrozzeria (*r* = 0,5) ha *n* = 30, i vetri (*r* = 0,05) *n* = 256.
+- **Grafo della scena:** salvo i nodi in un vettore in cui ogni padre viene prima dei figli. Così
+  la matrice nel mondo di ogni nodo, cioè quella del padre per quella del nodo, si calcola con un
+  solo passaggio.
+- **Appoggio sul binario:** nel modello la cabina anteriore guarda verso −z e le ruote stanno a
+  quota −1,888 m. La matrice del treno è quindi
+  `track_frame · T(0; 1,888; 0) · R_y(180°)`: lo giro verso la direzione di marcia e lo alzo
+  finché le ruote toccano la cima delle rotaie. La quota minima la calcola il programma durante
+  il caricamento, non è scritta a mano.
+
+Non uso le **normal map** del modello (servirebbe uno shader nuovo con le tangenti) e non le ho
+messe nel repository, risparmiando circa 9 MB. Restano solo le texture del colore.
+
+### Problemi riscontrati e soluzioni
+
+**Facce visibili da un solo lato.** Il progetto elimina le facce posteriori (`GL_CULL_FACE`),
+mentre tutti i materiali del modello sono *double sided*: alcune parti sottili, come porte e
+tergicristalli, sono una sola superficie che deve vedersi da entrambi i lati. Disegno quindi il
+treno con l'eliminazione spenta e la riaccendo subito dopo.
+
+**I vetri trasparenti.** I vetri hanno una texture bianca con opacità circa 0,25 in ogni
+punto, ma lo shader del progetto restituisce sempre opacità 1, e gli shader già pubblicati non
+li modifico. Invece di scrivere un nuovo shader ho usato il **blending** con una costante:
+`glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA)` con `glBlendColor` ad alfa 0,25.
+Ho tenuto conto di due cose:
+
+- i vetri vanno disegnati **per ultimi**, quando dietro di loro c'è già tutto il resto;
+- non scrivono nel depth buffer (`glDepthMask(GL_FALSE)`): così un vetro non nasconde quello
+  sul lato opposto del treno.
+
+**Il linker non trovava le funzioni di cgltf.** cgltf è un *single header*: le funzioni sono
+compilate solo dove è definita la macro `CGLTF_IMPLEMENTATION`, e alla prima compilazione non
+l'avevo definita. Ora la definisco in `model.hh`, che ogni tappa include in un solo file `.cpp`.
+
+---
+
+## 9. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -998,6 +1109,7 @@ una scritta in fondo alla riga, così il carattere `\` non è più l'ultimo.
 | SFML 3.0.2 | finestra, contesto OpenGL, input; lettura delle immagini (`sf::Image`) |
 | glad | caricamento delle funzioni OpenGL 4.1 (file `glad/gl.h`, lo stesso dei laboratori) |
 | GLM 1.0.3 | vettori e matrici |
+| cgltf 1.15 | lettura dei modelli 3D in formato glTF 2.0 (Tappa 06); un solo header, licenza MIT |
 
 ### Codice dei laboratori del corso
 
@@ -1022,6 +1134,7 @@ iniziale.
 | `risorse/textures/grass004_color.jpg` | [Grass 004](https://ambientcg.com/view?id=Grass004) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/rocks006_color.jpg` | [Rocks 006](https://ambientcg.com/view?id=Rocks006) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/wood062_color.jpg` | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/models/aln663/` | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), Sketchfab; senza le *normal map* | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 ### Strumenti di intelligenza artificiale
 

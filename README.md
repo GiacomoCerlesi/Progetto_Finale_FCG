@@ -5,11 +5,12 @@
 Progetto finale del corso di **Fondamenti di Computer Graphics** (UniGe, a.a. 2025/26).
 
 Applicazione di grafica 3D in C++ che simula un modellino di treno: un plastico piatto con un
-tracciato chiuso a forma di fagiolo, una locomotiva con due carrozze guidata dall'utente, una
+tracciato chiuso a forma di fagiolo, un'automotrice diesel guidata dall'utente, una
 stazione e alcuni alberi e case come punti di riferimento. La scena si può osservare con una
 camera libera oppure dal punto di vista del treno.
 
-Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli).
+Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli),
+**cgltf** (lettura dei modelli 3D in formato glTF).
 
 ## Funzionalità principali
 
@@ -19,8 +20,8 @@ Obiettivo finale del progetto (lo stato di avanzamento è nella tabella delle ta
 - **Illuminazione:** il sole è una luce direzionale; modello di Phong calcolato per ogni pixel,
   con un unico shader e materiali diversi per ogni oggetto.
 - **Binari:** tracciato chiuso a forma di fagiolo, con rotaie e traversine generate lungo la curva.
-- **Treno:** locomotiva e due carrozze costruite da primitive generate nel codice, guidate
-  dall'utente con accelerazione, frenata e inerzia.
+- **Treno:** un'automotrice diesel ispirata all'ALn 663, da un modello 3D scaricato (glTF),
+  guidata dall'utente con accelerazione, frenata e inerzia.
 - **Camere:** camera libera per muoversi sopra il plastico e camera dal punto di vista del
   treno, alternabili con un tasto.
 
@@ -37,7 +38,7 @@ Progetto_Finale_FCG/
 ├── RELAZIONE.md        relazione sulle tappe di sviluppo
 ├── docs/img/           immagini usate da README e relazione
 ├── glad/               caricatore delle funzioni OpenGL 4.1 (libreria, come nei laboratori)
-├── risorse/            shader e texture, comuni a tutte le tappe
+├── risorse/            shader, texture e modelli 3D, comuni a tutte le tappe
 ├── Tappa01/            sorgenti della tappa 1
 ├── Tappa02/            sorgenti della tappa 2
 └── ...
@@ -57,17 +58,16 @@ ciascuno con un proprio commit.
 | 03 | La luce | sole nel cielo (3/1), luce direzionale con Phong (3/2), solidi di prova (3/3) |
 | 04 | Il tracciato | curva chiusa a fagiolo come linea guida (4/1), massicciata lungo la curva (4/2) |
 | 05 | I binari | traversine di legno e rotaie d'acciaio sulla massicciata |
-| 06 | La locomotiva | modello da primitive + texture, ferma |
-| 07 | Il movimento | la locomotiva percorre il tracciato |
+| 06 | Il treno | automotrice diesel da un modello glTF scaricato, ferma sul binario |
+| 07 | Il movimento | il treno percorre il tracciato, con carrelli e ruote che seguono il binario |
 | 08 | La guida | accelera, frena, retromarcia con inerzia |
-| 09 | Le carrozze | due carrozze agganciate |
-| 10 | La camera del treno | camera dal punto di vista del treno, alternata alla camera libera con un tasto |
-| 11 | La stazione | abitazione + banchina |
-| 12 | Il paesaggio | alberi e case sparsi + rifiniture |
+| 09 | La camera del treno | camera dal punto di vista del treno, alternata alla camera libera con un tasto |
+| 10 | La stazione | abitazione + banchina |
+| 11 | Il paesaggio | alberi e case sparsi + rifiniture |
 
 ## Compilazione
 
-Requisiti: un compilatore C++20, **CMake ≥ 3.28** e git. SFML viene scaricata e compilata
+Requisiti: un compilatore C++20, **CMake ≥ 3.28** e git. SFML, GLM e cgltf vengono scaricate
 automaticamente da CMake al primo build.
 
 Su Linux servono in più le librerie di sistema usate da SFML; su Ubuntu/Debian:
@@ -162,6 +162,21 @@ I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 | Fonte | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* a 1K (1024×1024) |
 | Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
 | Uso | ricopre le traversine; una copia è lunga quanto una traversina (2,6 m) |
+
+### Modello del treno (dalla Tappa 06)
+
+| Voce | Dettaglio |
+|------|-----------|
+| Cartella | `risorse/models/aln663/` (`scene.gltf`, `scene.bin`, texture del colore di base, `license.txt`) |
+| Fonte | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), su Sketchfab |
+| Licenza | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/): uso libero citando l'autore |
+| Uso | il treno: un'automotrice diesel ispirata all'ALn 663 |
+| Modifiche | nessuna al modello; le *normal map* non sono incluse nel repository perché il progetto non le usa |
+
+This work is based on "Simple Italian Train 3D model"
+(https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b)
+by pasticcia (https://sketchfab.com/pasticciona) licensed under CC-BY-4.0
+(http://creativecommons.org/licenses/by/4.0/).
 
 ## Relazione
 

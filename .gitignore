@@ -13,3 +13,7 @@ CMakeUserPresets.json
 *:Zone.Identifier
 .DS_Store
 Thumbs.db
+
+# Normal map del modello del treno: il progetto non le usa (solo il colore di base),
+# quindi non vengono pubblicate (circa 9 MB)
+risorse/models/aln663/textures/*_normal.png
