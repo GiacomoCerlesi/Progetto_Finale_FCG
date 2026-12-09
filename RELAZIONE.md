@@ -1258,6 +1258,7 @@ tratto più lento il treno frena da solo se va troppo veloce.
 | fisica: trazione, frenatura, resistenza, limiti in curva con frenata anticipata | `Train::update`, `limit_ahead` |
 | tabella dei limiti di velocità, un valore per metro, calcolata una volta all'avvio | costruttore di `Train` |
 | tasti di guida | `input.hh` (`drive_flag`, come `motion_flag` della camera) |
+| scritta della velocità con stb_easy_font | `Scene::draw_speed` |
 
 | Tasto | Azione |
 |---|---|
@@ -1343,6 +1344,31 @@ raggio 50 m), 50 km/h sotto i 150 m (le curve della rientranza a nord hanno ragg
 per ogni metro del tracciato, calcolata una volta all'avvio: a ogni frame il controllo è una
 semplice lettura.
 
+### La velocità a schermo
+
+In basso a sinistra una scritta mostra velocità, velocità consentita e verso di marcia, per
+esempio «62 km/h   limite 75   AVANTI». Il limite mostrato è quello della curva di frenata:
+avvicinandosi a una curva scende gradualmente, e si vede perché il treno sta frenando da solo.
+
+Il testo di SFML (`sf::Text`) richiede il contesto OpenGL di compatibilità e non funziona con il
+core profile 4.1, quindi su macOS non partirebbe. Ho valutato anche uno **sprite** di tachimetro
+già pronto: su OpenGameArt ce ne sono con licenza CC0, ma con scale non adatte (0–280 km/h)
+oppure senza numeri, e avrebbero richiesto uno shader nuovo per le texture trasparenti in 2D.
+Ho scelto **stb_easy_font**, un header di pubblico dominio scaricato da CMake come cgltf: data
+una stringa, restituisce i rettangolini che disegnano le lettere, senza file di font né texture.
+
+- Ogni rettangolo diventa due triangoli, perché nel core profile `GL_QUADS` non esiste più.
+- Li disegno con lo shader **`flat`** già esistente e una **proiezione ortografica** in pixel,
+  costruita con le funzioni di `matrices.hh`: `T(−1, 1, 0) · S(2/larghezza, −2/altezza, 1)`
+  porta x da [0, larghezza] a [−1, 1] e y da [0, altezza] a [1, −1], con l'origine in alto a
+  sinistra come in stb.
+- Il ribaltamento della y rende orari i rettangoli di stb: ne inverto l'ordine dei vertici,
+  altrimenti l'eliminazione delle facce posteriori li nasconderebbe.
+- La scritta si disegna per ultima con il **depth test spento**, così sta sopra la scena.
+- La mesh si ricostruisce solo quando il testo cambia, non a ogni frame.
+
+![Tappa 08: la velocità a schermo, con il treno in curva a 33 km/h e il limite a 35](docs/img/tappa08_2.png)
+
 ### Problemi riscontrati e soluzioni
 
 **Il limite sfarfallava sul lato nord.** Nella prima versione misuravo di quanto gira la
@@ -1392,6 +1418,7 @@ velocità massima con il treno nelle grandi curve è 35,8 km/h e nelle curve del
 | glad | caricamento delle funzioni OpenGL 4.1 (file `glad/gl.h`, lo stesso dei laboratori) |
 | GLM 1.0.3 | vettori e matrici |
 | cgltf 1.15 | lettura dei modelli 3D in formato glTF 2.0 (Tappa 06); un solo header, licenza MIT |
+| stb_easy_font 1.2 | scritta della velocità a schermo (Tappa 08); un solo header, pubblico dominio o MIT |
 
 ### Codice dei laboratori del corso
 

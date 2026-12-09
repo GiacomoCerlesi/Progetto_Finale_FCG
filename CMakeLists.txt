@@ -38,6 +38,14 @@ FetchContent_Declare(cgltf
 )
 FetchContent_MakeAvailable(cgltf)
 
+# stb_easy_font (dalla Tappa 08): scritte a schermo senza file di font né texture, un solo
+# header di pubblico dominio. stb non ha versioni numerate: si fissa un commit preciso.
+FetchContent_Declare(stb
+    GIT_REPOSITORY https://github.com/nothings/stb.git
+    GIT_TAG 6b5799bae8a1fe3792691ef4b72ae26434c3e799
+)
+FetchContent_MakeAvailable(stb)
+
 find_package(OpenGL REQUIRED)
 
 
@@ -87,4 +95,4 @@ target_include_directories(Tappa07 SYSTEM PRIVATE ${cgltf_SOURCE_DIR})
 
 add_executable(Tappa08 Tappa08/main.cpp)
 target_link_libraries(Tappa08 PRIVATE common SFML::Graphics)
-target_include_directories(Tappa08 SYSTEM PRIVATE ${cgltf_SOURCE_DIR})
+target_include_directories(Tappa08 SYSTEM PRIVATE ${cgltf_SOURCE_DIR} ${stb_SOURCE_DIR})

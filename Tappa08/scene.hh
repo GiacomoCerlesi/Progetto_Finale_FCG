@@ -15,13 +15,23 @@
 // - dalla Tappa 06, il treno: un'automotrice diesel ispirata all'ALn 663, letta da un
 //   modello glTF scaricato (model.hh);
 // - dalla Tappa 07, il treno percorre il tracciato (train.hh), partendo da metà del
-//   rettilineo sud, dove andrà la stazione; dalla Tappa 08 è guidato dall'utente.
+//   rettilineo sud, dove andrà la stazione; dalla Tappa 08 è guidato dall'utente, con la
+//   velocità scritta in basso a sinistra (stb_easy_font).
 // I solidi di prova della sottotappa 3/3 sono stati tolti: avevano solo il compito di
 // verificare l'illuminazione.
 
 #include "glad/gl.h"
 
+#include <stb_easy_font.h>
+
 #include <glm/glm.hpp>
+
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <memory>
+#include <string>
+#include <vector>
 
 #include "camera.hh"
 #include "flat.hh"
@@ -70,6 +80,11 @@ public:
 private:
     GPUMesh track_line;
     GPUMesh marker;
+
+    // scritta della velocità: si ricostruisce solo quando il testo cambia
+    std::string speed_text;
+    std::unique_ptr<GPUMesh> speed_mesh;
+    const glm::vec3 speed_text_color = {1.0f, 1.0f, 1.0f};
 
     // il prato riflette pochissimo: l'erba è un materiale opaco
     Material grass_material;
@@ -168,6 +183,55 @@ public:
 
         // 3) il sole, per ultimo perché è semitrasparente
         sun.draw (camera.vp, eye);
+
+        // 4) la velocità, sopra a tutto
+        draw_speed ();
+    }
+
+private:
+    // Scritta in basso a sinistra, per esempio "62 km/h   limite 75   AVANTI".
+    // stb_easy_font trasforma il testo in rettangolini (4 vertici ciascuno, in pixel, con la
+    // y verso il basso), che diventano due triangoli e si disegnano con lo shader flat.
+    void draw_speed ()
+    {
+        char text[64];
+        std::snprintf (text, sizeof text, "%d km/h   limite %d   %s",
+                       (int) std::lround (train.speed * 3.6f), (int) std::lround (train.limit * 3.6f),
+                       train.direction > 0.0f ? "AVANTI" : "INDIETRO");
+
+        if (text != speed_text) {
+            speed_text = text;
+            std::vector<char> buffer (64 * 270); // circa 270 byte per carattere (stb)
+            int quads = stb_easy_font_print (0.0f, 0.0f, text, nullptr, buffer.data (), (int) buffer.size ());
+            std::vector<float> vertices;
+            std::vector<unsigned int> indices;
+            for (int v = 0; v < 4 * quads; ++v) {
+                float p[2];
+                std::memcpy (p, &buffer[16 * v], sizeof p); // x, y; poi z e il colore, non usati
+                vertices.insert (vertices.end (), {p[0], p[1], 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f});
+            }
+            // con la y verso il basso i rettangoli di stb sono orari: si invertono, così
+            // restano visibili con l'eliminazione delle facce posteriori
+            for (unsigned int q = 0; q < (unsigned int) quads; ++q)
+                indices.insert (indices.end (), {4 * q, 4 * q + 2, 4 * q + 1, 4 * q, 4 * q + 3, 4 * q + 2});
+            speed_mesh = std::make_unique<GPUMesh> (vertices, indices);
+        }
+
+        // proiezione ortografica in pixel, con l'origine in alto a sinistra come stb:
+        // x da [0, larghezza] a [-1, 1], y da [0, altezza] a [1, -1]
+        GLint viewport[4];
+        glGetIntegerv (GL_VIEWPORT, viewport);
+        float width = (float) viewport[2], height = (float) viewport[3];
+        glm::mat4 pixels = fcg::translation (-1.0f, 1.0f, 0.0f) * fcg::scaling (2.0f / width, -2.0f / height, 1.0f);
+
+        const float scale = 3.0f, margin = 20.0f; // un "pixel" di stb diventa 3 pixel
+        glm::mat4 model = fcg::translation (margin, height - margin - scale * stb_easy_font_height (text), 0.0f)
+                        * fcg::scaling (scale);
+
+        glDisable (GL_DEPTH_TEST); // la scritta sta sopra la scena
+        flat.begin (pixels);
+        flat.draw (*speed_mesh, model, speed_text_color);
+        glEnable (GL_DEPTH_TEST);
     }
 };
 

@@ -45,6 +45,7 @@ public:
     float s = 0.0f;      // posizione del centro della cassa sul tracciato, in metri
     float speed = 0.0f;  // modulo della velocità, in m/s: il treno parte fermo
     float direction = 1.0f; // verso di marcia: +1 avanti, -1 indietro
+    float limit = 0.0f;     // velocità consentita in questo momento (vedi limit_ahead)
 
     // comandi attivi (true finché il tasto è premuto), come Camera::Motion
     struct Controls
@@ -119,7 +120,7 @@ public:
     // ricavassi da "s", a ogni giro del tracciato farebbe un salto.
     void update (float dt, const Track& track)
     {
-        float limit = limit_ahead ();
+        limit = limit_ahead ();
         float a = -(rolling_resistance + air_resistance * speed * speed);
         if (emergency)
             a -= emergency_brake;

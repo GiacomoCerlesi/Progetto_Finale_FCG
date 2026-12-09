@@ -10,7 +10,7 @@ stazione e alcuni alberi e case come punti di riferimento. La scena si può osse
 camera libera oppure dal punto di vista del treno.
 
 Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli),
-**cgltf** (lettura dei modelli 3D in formato glTF).
+**cgltf** (lettura dei modelli 3D in formato glTF), **stb_easy_font** (scritte a schermo).
 
 ## Funzionalità principali
 
@@ -67,7 +67,7 @@ ciascuno con un proprio commit.
 
 ## Compilazione
 
-Requisiti: un compilatore C++20, **CMake ≥ 3.28** e git. SFML, GLM e cgltf vengono scaricate
+Requisiti: un compilatore C++20, **CMake ≥ 3.28** e git. SFML, GLM, cgltf e stb vengono scaricate
 automaticamente da CMake al primo build.
 
 Su Linux servono in più le librerie di sistema usate da SFML; su Ubuntu/Debian:
@@ -143,7 +143,8 @@ Nella sottotappa 4/1 le guide sono sempre visibili; dalla 4/2 sono nascoste all'
 
 Lasciando `I` e `K` il treno va per inerzia. Il limite è 75 km/h in rettilineo, 50 km/h nelle
 curve della rientranza a nord e 35 km/h nelle due grandi curve alle estremità: prima di un
-tratto più lento il treno frena da solo se va troppo veloce.
+tratto più lento il treno frena da solo se va troppo veloce. In basso a sinistra sono scritti
+velocità, velocità consentita e verso di marcia.
 
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
