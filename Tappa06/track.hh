@@ -212,15 +212,19 @@ private:
 
 // Il sistema di riferimento del binario dopo "s" metri, alla quota "height" (dalla Tappa 06;
 // nella Tappa 05 il calcolo stava dentro make_sleepers). È una matrice di rotazione +
-// traslazione le cui colonne sono gli assi locali: x = destra, y = alto, z = direzione di
+// traslazione le cui colonne sono gli assi locali: x = sinistra, y = alto, z = direzione di
 // marcia, e come origine il punto del tracciato alla quota data. Porta nel mondo qualunque
 // oggetto descritto in quel sistema: una traversina, il treno.
+// x = sinistra e non destra: con le colonne (destra, alto, avanti) il determinante sarebbe
+// -1, cioè una riflessione (destra x alto = indietro), che specchia gli oggetti e inverte
+// l'ordine dei loro vertici. Con (sinistra, alto, avanti) la terna è destrorsa:
+// sinistra x alto = avanti.
 inline glm::mat4 track_frame (const Track& track, float s, float height)
 {
     glm::vec3 p = track.position (s);
     glm::vec3 t = track.tangent (s);
-    glm::vec3 right = {-t.z, 0.0f, t.x};
-    return glm::mat4 (glm::vec4 (right, 0.0f),
+    glm::vec3 left = {t.z, 0.0f, -t.x};
+    return glm::mat4 (glm::vec4 (left, 0.0f),
                       glm::vec4 (0.0f, 1.0f, 0.0f, 0.0f),
                       glm::vec4 (t, 0.0f),
                       glm::vec4 (p.x, height, p.z, 1.0f));

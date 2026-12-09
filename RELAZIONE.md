@@ -13,7 +13,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 6. [Tappa 04 – Il tracciato](#6-tappa-04--il-tracciato)
 7. [Tappa 05 – I binari](#7-tappa-05--i-binari)
 8. [Tappa 06 – Il treno](#8-tappa-06--il-treno)
-9. [Risorse esterne e codice non sviluppato autonomamente](#9-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+9. [Tappa 07 – Il movimento](#9-tappa-07--il-movimento)
+10. [Risorse esterne e codice non sviluppato autonomamente](#10-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -79,7 +80,7 @@ Durante lo sviluppo mi sono dato due regole per tenere coerenti le tappe tra lor
   | `scene.hh` | cosa c'è nel mondo e come si disegna |
   | `input.hh` | tastiera e mouse → comandi della camera |
   | `camera.hh`, `mesh.hh`, `texture.hh`, `shaders.hh`, `setup.hh`, `matrices.hh` | componenti di base |
-  | `sun.hh`, `lit.hh`, `track.hh`, `flat.hh`, `railway.hh`, `model.hh`, … | moduli introdotti dalle singole tappe |
+  | `sun.hh`, `lit.hh`, `track.hh`, `flat.hh`, `railway.hh`, `model.hh`, `train.hh`, … | moduli introdotti dalle singole tappe |
 
 ---
 
@@ -196,7 +197,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 9).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 10).
 
 ### Le scelte che ho fatto
 
@@ -726,7 +727,7 @@ La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a pa
 - La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
   rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
   `track.hh`).
-- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 9).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 10).
 - Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
   sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
 
@@ -858,7 +859,7 @@ nuovo, riusando il più possibile quello che avevo già, senza perdere efficienz
 ### Cosa aggiunge
 
 - **1330 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
-  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 9).
+  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 10).
 - **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
 - Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
   traversine e rotaie.
@@ -931,8 +932,10 @@ coordinate del mondo e li metto in un'unica mesh, che si disegna con una sola ch
 L'*instancing* costerebbe uguale nel disegno, ma con più codice e uno shader nuovo.
 
 **La matrice di ogni traversina.** In ogni punto del tracciato ho già il sistema di
-riferimento locale della 4/2: destra, alto e direzione di marcia. Messi come colonne di una
-matrice, con il centro della traversina come ultima colonna, danno una **rotazione seguita da
+riferimento locale della 4/2: sinistra, alto e direzione di marcia. Messi come colonne di una
+matrice (nella prima versione la prima colonna era la *destra*: la matrice risultava una
+riflessione invece di una rotazione, e le traversine erano disegnate "rovesciate"; corretto
+durante la Tappa 07, dove racconto il problema), con il centro della traversina come ultima colonna, danno una **rotazione seguita da
 una traslazione** che porta il parallelepipedo al suo posto. È la costruzione di una rotazione
 a partire dagli assi vista a lezione. Siccome la matrice non contiene scale, le normali si
 trasformano con la sua stessa parte 3×3: per una rotazione l'inversa trasposta (la matrice
@@ -1100,7 +1103,144 @@ l'avevo definita. Ora la definisco in `model.hh`, che ogni tappa include in un s
 
 ---
 
-## 9. Risorse esterne e codice non sviluppato autonomamente
+## 9. Tappa 07 – Il movimento
+
+Il treno **percorre il tracciato** a velocità costante, 10 m/s (36 km/h): un giro dura circa
+80 secondi. In curva la cassa poggia sui due carrelli, che ruotano per seguire il binario, e le
+ruote girano attorno al loro asse. La guida da parte dell'utente arriva nella Tappa 08.
+
+<!-- immagine: docs/img/tappa07.png -->
+
+### Cosa aggiunge
+
+| Elemento | Dove |
+|---|---|
+| classe `Train`: posizione, velocità, carrelli e ruote | `train.hh` (nuovo) |
+| `frame_at`: sistema di riferimento da un punto e una direzione qualsiasi | `track.hh` (`track_frame` ora la usa) |
+| `Scene::update`: avanzamento di camera e treno a ogni frame | `scene.hh`, `main.cpp` |
+
+L'obiettivo che mi ero dato era il meccanismo **più semplice ed efficiente** possibile: tutto il
+movimento sta in circa 50 righe di codice in `train.hh`, e a ogni frame costa quattro ricerche
+binarie nella tabella del tracciato (posizione e tangente sotto ciascuno dei due perni).
+
+### Scelta 1 – Lo stato del treno è un solo numero
+
+La posizione del treno è **s**, i metri percorsi lungo il tracciato dal suo inizio. A ogni frame:
+
+```
+s = (s + velocità · dt) mod lunghezza
+```
+
+Ho scartato due alternative:
+
+| Alternativa | Problema |
+|---|---|
+| far avanzare il parametro *u* della spline | la velocità cambierebbe da un tratto all'altro, perché i punti di controllo non sono equidistanti lungo la curva |
+| integrare posizione e velocità nello spazio (fisica 3D) | il treno andrebbe tenuto sul binario con vincoli, molto più codice per lo stesso risultato |
+
+Con *s* il treno non può uscire dal binario per costruzione, e la velocità è esattamente quella
+voluta in ogni tratto. Il merito è della **tabella della lunghezza d'arco** costruita nella
+Tappa 04, che converte *s* nel parametro della spline con una ricerca binaria. Nella Tappa 04
+serviva a distribuire uniformemente traversine e texture; qui diventa la base del movimento.
+
+Moltiplicare per **dt**, il tempo trascorso dall'ultimo frame (lo stesso già usato per la
+camera), rende la velocità indipendente dal numero di frame al secondo: su un computer lento il
+treno si muove a scatti più grandi, ma alla stessa velocità. Il resto della divisione
+(`fmod`) tiene *s* sotto la lunghezza del giro: un numero che crescesse senza limite perderebbe
+precisione dopo molti giri.
+
+### Scelta 2 – La cassa poggia sui carrelli
+
+Il modo più semplice di orientare il treno sarebbe usare la **tangente** nel punto *s*, come per
+le traversine. Per un oggetto lungo 22,6 m però non funziona: in curva il treno resta dritto e
+le sue estremità escono dal binario. Ho calcolato lo spostamento dei carrelli, che stanno a
+8,3 m dal centro: è la *freccia* d² / (2R), cioè **0,69 m** nelle curve di raggio 50 m e
+**0,81 m** dove il raggio scende a 43 m, più di metà dello scartamento.
+
+Ho quindi fatto come nei treni veri: la cassa poggia su due **perni**, uno per carrello, e ogni
+perno sta sull'asse del binario.
+
+- I perni sono i punti del tracciato a **s + d** e **s − d**, con *d* = 8,3 m.
+- La **cassa** è la corda tra i due perni: centro nel punto medio, direzione da un perno
+  all'altro. In curva il centro della cassa sta quindi un po' all'interno, come si vede nei
+  treni reali.
+- Ogni **carrello** ruota attorno al suo perno fino ad allinearsi con la tangente del binario
+  sotto di lui. L'angolo con segno tra la direzione della cassa **c** e la tangente **t** è
+  `atan2((c × t)·y, c · t)`: il prodotto vettoriale dà il seno con il verso, quello scalare il
+  coseno. Nelle curve di raggio 50 m vale circa 9,6°.
+
+Per costruire la matrice della cassa da un punto e una direzione ho generalizzato `track_frame`
+della Tappa 06 in **`frame_at`**: le colonne sono sinistra, alto e direzione, più l'origine.
+`track_frame` ora è una riga che la chiama con il punto e la tangente del tracciato.
+
+La distanza *d* non è scritta nel codice: la leggo dalla matrice del nodo del carrello nel
+modello. Anche i nodi da muovere li trovo dal **nome** ("bogie…", "wheel…"), quindi il codice
+non dipende dalla numerazione interna del file.
+
+### Scelta 3 – Le ruote girano nel grafo della scena
+
+Le ruote sono figlie dei carrelli nel grafo della scena del glTF. Per farle girare basta
+moltiplicare la loro matrice originale per una rotazione attorno al loro asse (x):
+
+```
+locale_ruota = originale · R_x(−θ)
+```
+
+Il carrello porta la ruota con sé quando ruota in curva, e la cassa porta il carrello: è
+l'esempio dell'auto e delle ruote delle slide, applicato a un modello scaricato.
+
+L'angolo segue il **rotolamento senza strisciare**: se il treno avanza di Δs, la ruota di
+raggio *r* = 0,43 m gira di Δs / *r* radianti. Il segno è negativo perché nel modello il
+treno avanza verso −z.
+
+L'angolo **θ** lo accumulo a parte, invece di ricavarlo da *s*. Il motivo è che *s* torna a
+zero a ogni giro, mentre 798 m / 0,43 m non è un multiplo di 2π: ricavando θ da *s*, a ogni
+giro le ruote farebbero un salto di 2,24 radianti. Anche θ è limitato con `fmod` a un giro.
+
+### Problemi riscontrati e soluzioni
+
+**I carrelli ruotavano nel verso sbagliato.** Alla prima prova, in curva i carrelli ruotavano
+ma restavano visibilmente storti rispetto al binario. Il calcolo dell'angolo era giusto; l'errore
+era nella matrice del sistema di riferimento, usata dalla Tappa 05. Le sue colonne erano
+**destra**, alto e direzione di marcia, ma destra × alto = *indietro*: il determinante valeva
+−1, quindi la matrice non era una rotazione ma una **riflessione**. Il treno era disegnato
+specchiato, e in uno specchio una rotazione attorno all'asse verticale cambia verso: i carrelli
+ruotavano di 9,6° dalla parte opposta.
+
+Ho verificato il difetto con un programma di prova, che ripete la catena di matrici di
+`train.hh` senza disegnare e misura gli assi delle ruote lungo tutto il tracciato:
+
+| | Errore di direzione dei carrelli | Scostamento massimo degli assi dal binario |
+|---|---|---|
+| matrice con la destra (riflessione) | 19,4° | 43,5 cm |
+| **matrice con la sinistra** (rotazione) | **0,03°** | **2,5 cm** |
+
+La correzione è una riga: la prima colonna è la **sinistra**, (t.z, 0, −t.x), così sinistra ×
+alto = avanti e la terna è destrorsa. È anche la convenzione del glTF: davanti +z, sinistra +x.
+Il difetto c'era già prima, solo che non si notava: nella **Tappa 05** le traversine specchiate
+avevano i triangoli in senso orario, quindi l'eliminazione delle facce posteriori scartava
+quelle esterne e mostrava quelle interne, più scure; nella **Tappa 06** il treno, quasi
+simmetrico, era specchiato senza che si vedesse. Ho corretto la riga anche in quelle tappe.
+
+La lezione per me: una matrice costruita "dagli assi" è una rotazione solo se la terna è
+destrorsa, e conviene controllarlo con il determinante.
+
+**Treno e tracciato non accessibili da `main.cpp`.** Il ciclo principale aggiornava
+direttamente la camera della scena, ma il treno e il tracciato sono privati in `Scene`. Invece
+di renderli pubblici ho aggiunto un metodo `Scene::update(dt)`, che fa avanzare sia la camera
+sia il treno: così `main.cpp` non deve sapere cosa contiene la scena.
+
+### Limiti consapevoli
+
+- In curva la corda tra i perni è un po' più corta dell'arco di binario tra loro, quindi i perni
+  risultano spostati di circa **4–5 cm** lungo il binario rispetto al punto esatto. È
+  invisibile, e correggerlo richiederebbe di cercare numericamente due punti del tracciato a
+  distanza esatta 2*d* a ogni frame.
+- Non c'è **sopraelevazione** in curva: il tracciato è piatto, quindi la cassa non si inclina.
+
+---
+
+## 10. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 

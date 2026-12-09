@@ -116,8 +116,12 @@ inline std::vector<glm::vec2> rail_section (const RailwayProfile& p, float cente
 // Le traversine: un parallelepipedo ogni "sleeper_spacing" metri, perpendicolare alla
 // direzione di marcia, tutti riuniti in un'unica mesh.
 // Per ogni traversina la matrice "place" ha come colonne gli assi del sistema locale del
-// tracciato in quel punto (destra, alto, direzione di marcia) e come ultima colonna il
+// tracciato in quel punto (sinistra, alto, direzione di marcia) e come ultima colonna il
 // centro della traversina: è una rotazione seguita da una traslazione.
+// x = sinistra e non destra: con le colonne (destra, alto, avanti) il determinante sarebbe
+// -1, cioè una riflessione (destra x alto = indietro), che specchia gli oggetti e inverte
+// l'ordine dei loro vertici. Con (sinistra, alto, avanti) la terna è destrorsa:
+// sinistra x alto = avanti.
 // Come per la texture della massicciata, il passo è ritoccato perché nel giro ci stia un
 // numero intero di traversine: altrimenti nel punto di chiusura due traversine sarebbero
 // troppo vicine o troppo lontane.
@@ -134,8 +138,8 @@ inline GPUMesh make_sleepers (const Track& track, const RailwayProfile& p, float
         float s = length * (float) k / (float) count;
         glm::vec3 c = track.position (s);
         glm::vec3 t = track.tangent (s);
-        glm::vec3 right = {-t.z, 0.0f, t.x};
-        glm::mat4 place (glm::vec4 (right, 0.0f),
+        glm::vec3 left = {t.z, 0.0f, -t.x};
+        glm::mat4 place (glm::vec4 (left, 0.0f),
                          glm::vec4 (0.0f, 1.0f, 0.0f, 0.0f),
                          glm::vec4 (t, 0.0f),
                          glm::vec4 (c.x, center_y, c.z, 1.0f));

@@ -116,7 +116,7 @@ inline std::vector<glm::vec2> rail_section (const RailwayProfile& p, float cente
 // Le traversine: un parallelepipedo ogni "sleeper_spacing" metri, perpendicolare alla
 // direzione di marcia, tutti riuniti in un'unica mesh.
 // Per ogni traversina la matrice "place" ha come colonne gli assi del sistema locale del
-// tracciato in quel punto (destra, alto, direzione di marcia) e come ultima colonna il
+// tracciato in quel punto (sinistra, alto, direzione di marcia) e come ultima colonna il
 // centro della traversina (track_frame, in track.hh): è una rotazione seguita da una
 // traslazione.
 // Come per la texture della massicciata, il passo è ritoccato perché nel giro ci stia un
