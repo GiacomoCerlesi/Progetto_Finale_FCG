@@ -615,9 +615,10 @@ lunghezza d'arco**, quindi è ugualmente fitta in tutti i tratti.
 
 #### Disegnare la linea
 
-- Uso la primitiva **`GL_LINE_LOOP`**, che unisce i punti in ordine e chiude da sola l'ultimo con
-  il primo. Per questo ho aggiunto a `GPUMesh` il tipo di primitiva come parametro (i triangoli
-  restano il valore predefinito).
+- Uso la primitiva **`GL_LINE_STRIP`**, che unisce i punti in ordine, e per chiudere il giro
+  ripeto il primo punto in fondo agli indici (più sotto spiego perché non `GL_LINE_LOOP`). Per
+  questo ho aggiunto a `GPUMesh` il tipo di primitiva come parametro (i triangoli restano il
+  valore predefinito).
 - La linea è spessa un solo pixel. Avrei potuto ingrandirla con `glLineWidth`, ma nel profilo
   *core* di OpenGL le linee più spesse di 1 pixel non sono garantite, e su macOS non sono
   supportate affatto: ho preferito un colore molto visibile sul verde (giallo).
@@ -657,40 +658,58 @@ C'è un compromesso tra rientranza e curvatura: una rientranza più profonda ren
 fagiolo" la forma ma stringe le curve ai suoi lati. In questa prima versione avevo scelto una
 rientranza di circa 6,5 m, con un raggio minimo di 20,3 m e un tracciato lungo 319,4 m.
 
-**La revisione: un rettilineo per la stazione e un tracciato più lungo.** Arrivato ai binari
-(Tappa 05) ho rivisto la forma, insieme al terreno (vedi la Tappa 01): il tracciato sembrava
-compresso e mancava un tratto **dritto** dove fermare il treno in stazione (Tappa 11). Ho
-riprogettato la forma con lo stesso metodo (una curva di cui conosco la curvatura, poi punti a
-distanze uguali), ma disegnandola come una linea ferroviaria vera:
+**Un segmento giallo di troppo.** All'inizio disegnavo la linea con `GL_LINE_LOOP`, che chiude
+da sola l'ultimo punto con il primo. Dopo la revisione del tracciato (vedi sotto), con la linea
+passata da circa 640 a circa 1600 punti, è comparso un segmento giallo dritto che partiva da
+metà della curva est, proprio dal primo punto della linea, e finiva su un punto del rettilineo.
+Ho verificato con il programma di prova che i punti erano corretti, senza salti tra un punto e
+il successivo: il difetto stava quindi nel disegno. Sviluppo sotto WSL, dove OpenGL viene
+tradotto in DirectX, che non ha una primitiva "loop" e la simula; con molti vertici la
+simulazione chiude in modo sbagliato un pezzo della linea. Ho sostituito il loop con una
+`GL_LINE_STRIP` in cui il primo punto è ripetuto in fondo: il disegno è identico, ma la chiusura
+la faccio io e non dipende più dal driver.
 
-1. due **rettilinei** di 83 m, a sud e a nord;
-2. alle estremità, **curve di raggio 30 m**;
-3. tra rettilineo e curva, **curve di raccordo** (clotoidi) lunghe 22 m, in cui la curvatura
+**La revisione: un tracciato più lungo, curve più ampie e un rettilineo per la stazione.**
+Arrivato ai binari (Tappa 05) ho rivisto la forma, insieme al terreno (vedi la Tappa 01): il
+tracciato sembrava compresso, le curve erano strette e mancava un tratto **dritto** dove fermare
+il treno in stazione (Tappa 11). Ho riprogettato la forma con lo stesso metodo (una curva di cui
+conosco la curvatura, poi punti a distanze uguali), ma disegnandola come una linea ferroviaria
+vera:
+
+1. due **rettilinei** di 200 m, a sud e a nord;
+2. alle estremità, **curve di raggio 50 m**;
+3. tra rettilineo e curva, **curve di raccordo** (clotoidi) lunghe 40 m, in cui la curvatura
    cresce gradualmente da zero;
-4. sul rettilineo nord, una rientranza dolce di 5 m, larga 80 m, che mantiene la forma a
+4. sul rettilineo nord, una rientranza dolce di 16 m, larga 200 m, che mantiene la forma a
    fagiolo.
 
-Il raccordo non è un vezzo: la mia prima prova, con semicerchi attaccati direttamente ai
-rettilinei, faceva scendere il raggio della spline a circa 21 m proprio nel punto di
-attacco, più stretto delle curve stesse. Dove la curvatura salta da zero a 1/30, Catmull-Rom
-non riesce a seguirla e "strozza" la curva; con la curvatura che cresce gradualmente il problema
+Il raccordo non è un vezzo. In una prima prova, con semicerchi attaccati direttamente ai
+rettilinei, il raggio della spline scendeva proprio nel punto di attacco a un valore più
+piccolo di quello delle curve stesse: dove la curvatura salta da zero a 1/R, Catmull-Rom non
+riesce a seguirla e "strozza" la curva; con la curvatura che cresce gradualmente il problema
 sparisce. È lo stesso motivo per cui le ferrovie vere usano le clotoidi: un treno che entrasse
-in curva di colpo subirebbe uno strappo laterale.
+in curva di colpo subirebbe uno strappo laterale. Per la stessa ragione la rientranza non è una
+semplice "campana" a coseno, che ai bordi ha un salto di curvatura, ma il quadrato di una
+campana, che si raccorda al rettilineo con curvatura nulla.
 
-Ho preso 48 punti a distanze uguali (circa 8,3 m): con meno punti la spline segue peggio le
+Ho preso 100 punti a distanze uguali (circa 8 m): con meno punti la spline segue peggio le
 curve. Le coordinate hanno due decimali, perché arrotondate al decimetro creavano di nuovo
-piccole pieghe. La lunghezza è cresciuta del 25 %, e del rettilineo sud circa 68 m sono
-perfettamente dritti: c'è posto per una banchina lunga quanto il treno.
+piccole pieghe. Del rettilineo sud quasi 200 m sono perfettamente dritti: c'è posto per una
+banchina lunga quanto il treno, e anche di più.
+
+Con il tracciato così grande ho spostato più indietro e più in alto anche la posizione iniziale
+della camera, (0, 80, 260) con lo sguardo inclinato di 17° verso il basso, così all'avvio il
+grandangolo inquadra tutto il percorso.
 
 Il programma di prova verifica anche che:
 
 | Verifica | Prima versione | Versione rivista |
 |---|---|---|
-| lunghezza totale del tracciato | 319,4 m | 399,3 m |
-| raggio di curvatura minimo | 20,3 m | circa 23,6 m |
-| rettilineo (lato sud) | nessuno | circa 68 m |
-| ingombro massimo | 62 m dal centro | 82,5 m dal centro (il prato arriva a 300 m) |
-| distanza tra punti presi ogni 0,25 m di lunghezza d'arco | tra 0,2500 e 0,2501 m | tra 0,2499 e 0,2501 m |
+| lunghezza totale del tracciato | 319,4 m | 798,0 m |
+| raggio di curvatura minimo | 20,3 m | circa 43 m |
+| rettilineo (lato sud) | nessuno | quasi 200 m |
+| ingombro massimo | 62 m dal centro | 170 m dal centro (il prato arriva a 300 m) |
+| distanza tra punti presi ogni 0,25 m di lunghezza d'arco | tra 0,2500 e 0,2501 m | tra 0,2498 e 0,2502 m |
 | distanza tra l'inizio e la fine del giro | 0 m (la curva è chiusa) | 0 m |
 
 La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a passi uguali di

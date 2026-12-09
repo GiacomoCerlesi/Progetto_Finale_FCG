@@ -38,7 +38,7 @@ inline void handle (const sf::Event::Resized& resized, Camera& camera)
     camera.set_window_size (resized.size.x, resized.size.y);
 }
 
-inline void handle (const sf::Event::KeyPressed& key, Camera& camera, bool& show_guides, bool& running)
+inline void handle (const sf::Event::KeyPressed& key, Camera& camera, bool& running)
 {
     if (bool* flag = motion_flag (camera.motion, key.scancode)) {
         *flag = true;
@@ -60,9 +60,6 @@ inline void handle (const sf::Event::KeyPressed& key, Camera& camera, bool& show
         return;
     case sf::Keyboard::Scancode::R:
         camera.reset_position ();
-        return;
-    case sf::Keyboard::Scancode::G:   // dalla Tappa 04: guide del tracciato
-        show_guides = !show_guides;
         return;
     default:
         return;
@@ -130,15 +127,14 @@ inline void handle (const sf::Event::FocusLost&, Camera& camera, MouseDrag& drag
 
 
 // smista un evento di SFML al gestore corrispondente
-inline void handle_event (const sf::Event& event, Camera& camera, MouseDrag& drag,
-                          bool& show_guides, bool& running)
+inline void handle_event (const sf::Event& event, Camera& camera, MouseDrag& drag, bool& running)
 {
     if (event.is<sf::Event::Closed> ())
         running = false;
     else if (const auto* resized = event.getIf<sf::Event::Resized> ())
         handle (*resized, camera);
     else if (const auto* key_pressed = event.getIf<sf::Event::KeyPressed> ())
-        handle (*key_pressed, camera, show_guides, running);
+        handle (*key_pressed, camera, running);
     else if (const auto* key_released = event.getIf<sf::Event::KeyReleased> ())
         handle (*key_released, camera);
     else if (const auto* button_pressed = event.getIf<sf::Event::MouseButtonPressed> ())

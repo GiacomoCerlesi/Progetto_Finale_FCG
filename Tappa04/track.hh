@@ -42,32 +42,45 @@ private:
 public:
     Track ()
     {
-        // Forma a fagiolo allungato (revisione: la prima versione era più corta, 319 m, e
-        // senza rettilineo). I 48 punti sono presi a distanze uguali (circa 8,3 m) lungo una
-        // forma disegnata come una linea ferroviaria vera:
-        // - due rettilinei di 83 m, a sud e a nord; quello a sud resta dritto per circa 68 m
-        //   e lì andrà la stazione;
-        // - alle estremità, curve di raggio 30 m precedute e seguite da curve di raccordo
-        //   (clotoidi) lunghe 22 m, in cui la curvatura cresce gradualmente da zero: senza
+        // Forma a fagiolo allungato (riprogettata: la prima versione era lunga 319 m, senza
+        // rettilineo e con curve strette). I 100 punti sono presi a distanze uguali (circa
+        // 8 m) lungo una forma disegnata come una linea ferroviaria vera:
+        // - due rettilinei di 200 m, a sud e a nord; quello a sud resta dritto per quasi
+        //   200 m e lì andrà la stazione;
+        // - alle estremità, curve di raggio 50 m precedute e seguite da curve di raccordo
+        //   (clotoidi) lunghe 40 m, in cui la curvatura cresce gradualmente da zero: senza
         //   raccordo, nel punto in cui il rettilineo diventa curva la spline si "stringe";
-        // - sul rettilineo nord, una rientranza dolce di 5 m larga 80 m, che dà la forma a
-        //   fagiolo.
-        // Il tracciato è lungo 399,3 m e il raggio di curvatura minimo della spline è di
-        // circa 23,6 m. Le coordinate hanno due decimali: arrotondate di più creerebbero
+        // - sul rettilineo nord, una rientranza dolce di 16 m larga 200 m, che dà la forma
+        //   a fagiolo.
+        // Il tracciato è lungo circa 798 m e il raggio di curvatura minimo della spline è di
+        // circa 43 m. Le coordinate hanno due decimali: arrotondate di più creerebbero
         // piccole pieghe.
         control = {
-            {  82.46f,    0.00f},  {  81.32f,    8.21f},  {  77.97f,   15.79f},  {  72.67f,   22.17f},
-            {  65.83f,   26.86f},  {  57.97f,   29.53f},  {  49.72f,   30.53f},  {  41.41f,   30.67f},
-            {  33.10f,   30.31f},  {  24.87f,   29.10f},  {  16.70f,   27.53f},  {   8.49f,   26.20f},
-            {   0.20f,   25.67f},  {  -8.10f,   26.16f},  { -16.32f,   27.46f},  { -24.49f,   29.03f},
-            { -32.71f,   30.27f},  { -41.02f,   30.67f},  { -49.33f,   30.55f},  { -57.59f,   29.61f},
-            { -65.48f,   27.03f},  { -72.38f,   22.43f},  { -77.76f,   16.13f},  { -81.21f,    8.58f},
-            { -82.46f,    0.39f},  { -81.42f,   -7.84f},  { -78.17f,  -15.47f},  { -72.95f,  -21.91f},
-            { -66.17f,  -26.69f},  { -58.35f,  -29.45f},  { -50.11f,  -30.51f},  { -41.79f,  -30.67f},
-            { -33.47f,  -30.67f},  { -25.15f,  -30.67f},  { -16.83f,  -30.67f},  {  -8.51f,  -30.67f},
-            {  -0.20f,  -30.67f},  {   8.12f,  -30.67f},  {  16.44f,  -30.67f},  {  24.76f,  -30.67f},
-            {  33.08f,  -30.67f},  {  41.40f,  -30.67f},  {  49.72f,  -30.53f},  {  57.97f,  -29.53f},
-            {  65.82f,  -26.86f},  {  72.66f,  -22.18f},  {  77.96f,  -15.80f},  {  81.31f,   -8.22f},
+            {  169.90f,    0.00f},  {  169.27f,    7.95f},  {  167.38f,   15.69f},  {  164.28f,   23.04f},
+            {  160.05f,   29.80f},  {  154.81f,   35.80f},  {  148.67f,   40.89f},  {  141.81f,   44.95f},
+            {  134.39f,   47.87f},  {  126.64f,   49.74f},  {  118.73f,   50.78f},  {  110.76f,   51.22f},
+            {  102.78f,   51.32f},  {   94.80f,   51.33f},  {   86.82f,   51.30f},  {   78.84f,   51.14f},
+            {   70.87f,   50.72f},  {   62.94f,   49.86f},  {   55.08f,   48.50f},  {   47.32f,   46.62f},
+            {   39.67f,   44.37f},  {   32.07f,   41.91f},  {   24.46f,   39.51f},  {   16.76f,   37.42f},
+            {    8.92f,   35.94f},  {    0.97f,   35.33f},  {   -7.00f,   35.71f},  {  -14.87f,   36.99f},
+            {  -22.60f,   38.96f},  {  -30.23f,   41.32f},  {  -37.82f,   43.78f},  {  -45.45f,   46.11f},
+            {  -53.18f,   48.08f},  {  -61.02f,   49.58f},  {  -68.94f,   50.55f},  {  -76.91f,   51.07f},
+            {  -84.88f,   51.28f},  {  -92.86f,   51.32f},  { -100.84f,   51.33f},  { -108.82f,   51.27f},
+            { -116.80f,   50.93f},  { -124.73f,   50.06f},  { -132.53f,   48.41f},  { -140.05f,   45.76f},
+            { -147.07f,   41.98f},  { -153.40f,   37.13f},  { -158.87f,   31.33f},  { -163.35f,   24.74f},
+            { -166.73f,   17.52f},  { -168.92f,    9.85f},  { -169.87f,    1.94f},  { -169.54f,   -6.03f},
+            { -167.95f,  -13.84f},  { -165.14f,  -21.30f},  { -161.18f,  -28.22f},  { -156.17f,  -34.42f},
+            { -150.24f,  -39.75f},  { -143.53f,  -44.06f},  { -136.23f,  -47.26f},  { -128.54f,  -49.37f},
+            { -120.66f,  -50.59f},  { -112.70f,  -51.16f},  { -104.72f,  -51.32f},  {  -96.74f,  -51.33f},
+            {  -88.76f,  -51.33f},  {  -80.78f,  -51.33f},  {  -72.79f,  -51.33f},  {  -64.81f,  -51.33f},
+            {  -56.83f,  -51.33f},  {  -48.85f,  -51.33f},  {  -40.87f,  -51.33f},  {  -32.89f,  -51.33f},
+            {  -24.91f,  -51.33f},  {  -16.93f,  -51.33f},  {   -8.95f,  -51.33f},  {   -0.97f,  -51.33f},
+            {    7.01f,  -51.33f},  {   14.99f,  -51.33f},  {   22.97f,  -51.33f},  {   30.95f,  -51.33f},
+            {   38.94f,  -51.33f},  {   46.92f,  -51.33f},  {   54.90f,  -51.33f},  {   62.88f,  -51.33f},
+            {   70.86f,  -51.33f},  {   78.84f,  -51.33f},  {   86.82f,  -51.33f},  {   94.80f,  -51.33f},
+            {  102.78f,  -51.32f},  {  110.76f,  -51.22f},  {  118.73f,  -50.78f},  {  126.64f,  -49.74f},
+            {  134.39f,  -47.87f},  {  141.81f,  -44.95f},  {  148.67f,  -40.89f},  {  154.81f,  -35.80f},
+            {  160.05f,  -29.80f},  {  164.28f,  -23.04f},  {  167.38f,  -15.69f},  {  169.27f,   -7.95f},
         };
         build_arc_length_table ();
     }
@@ -198,7 +211,11 @@ private:
 
 
 // La linea guida del tracciato: punti presi ogni "step" metri lungo la curva, uniti da
-// segmenti (GL_LINE_LOOP chiude da solo l'ultimo punto con il primo).
+// segmenti. Per chiudere il giro il primo punto è ripetuto in fondo agli indici e si
+// disegna una spezzata (GL_LINE_STRIP). In origine usavo GL_LINE_LOOP, che chiude da solo
+// l'ultimo punto con il primo, ma su alcuni driver (OpenGL tradotto in DirectX sotto WSL)
+// con molti vertici il loop viene simulato male e compare un segmento spurio che parte dal
+// primo punto: con la chiusura esplicita il risultato non dipende più dal driver.
 // La linea è sollevata di "height" metri sopra il prato, altrimenti linea e terreno
 // avrebbero la stessa profondità e si contenderebbero i pixel (z-fighting).
 inline GPUMesh make_track_line (const Track& track, float step = 0.5f, float height = 0.1f)
@@ -213,102 +230,8 @@ inline GPUMesh make_track_line (const Track& track, float step = 0.5f, float hei
         vertices.insert (vertices.end (), {p.x, height, p.z, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f});
         indices.push_back ((unsigned int) k);
     }
-    return GPUMesh (vertices, indices, GL_LINE_LOOP);
-}
-
-// La massicciata (dalla sottotappa 4/2): il letto di pietrisco su cui poggeranno traversine
-// e rotaie. È un "estruso": una sezione trasversale a forma di trapezio viene fatta scorrere
-// lungo la curva, e le sezioni consecutive vengono unite da triangoli.
-//
-//   sezione trasversale (vista nella direzione di marcia):
-//
-//               +----------+----------+        <- cima, y = height (larga 2 * top_half_width)
-//              /           |           \ scarpata
-//             /            | asse       \ scarpata
-//   ---------+-------------+-------------+---  <- prato, y = 0 (base larga 2 * bottom_half_width)
-//
-// La base parte poco sotto il prato (y = -bury), così tra massicciata e prato non resta
-// nessuna fessura.
-struct BallastProfile
-{
-    float top_half_width = 1.7f;    // metà della larghezza in cima (3,4 m in tutto)
-    float bottom_half_width = 2.4f; // metà della larghezza alla base (4,8 m in tutto)
-    float height = 0.35f;           // altezza sopra il prato
-    float bury = 0.05f;             // quanto la base scende sotto il prato
-};
-
-// "step": distanza tra due sezioni consecutive, in metri di lunghezza d'arco.
-// "tile": lato (circa) coperto da una copia della texture, in metri.
-inline GPUMesh make_ballast (const Track& track, const BallastProfile& profile = BallastProfile (),
-                             float step = 0.5f, float tile = 1.5f)
-{
-    // la sezione, da sinistra a destra: (spostamento laterale, quota)
-    const glm::vec2 section[4] = {
-        {-profile.bottom_half_width, -profile.bury},
-        {-profile.top_half_width,     profile.height},
-        { profile.top_half_width,     profile.height},
-        { profile.bottom_half_width, -profile.bury},
-    };
-
-    // coordinata u di ogni punto della sezione: distanza percorsa lungo il contorno,
-    // così la texture continua senza salti da una faccia all'altra
-    float section_u[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    for (int j = 1; j < 4; ++j)
-        section_u[j] = section_u[j - 1] + glm::length (section[j] - section[j - 1]);
-
-    // Lungo il tracciato la coordinata v vale s / tile. Alla fine del giro v deve essere un
-    // numero intero, altrimenti nel punto in cui il tracciato si chiude la texture farebbe
-    // un salto: si ritocca "tile" in modo che nel giro ci stia un numero intero di copie.
-    const float length = track.length ();
-    const float copies = std::max (1.0f, std::round (length / tile));
-    const float v_tile = length / copies;
-
-    const int rings = std::max (3, (int) std::ceil (length / step));
-
-    std::vector<float> vertices;
-    std::vector<unsigned int> indices;
-
-    // tre facce: scarpata sinistra, cima, scarpata destra
-    for (int face = 0; face < 3; ++face) {
-        glm::vec2 a = section[face];
-        glm::vec2 b = section[face + 1];
-
-        // normale della faccia nel piano della sezione: il lato a->b ruotato di 90 gradi
-        // verso l'esterno
-        glm::vec2 e = b - a;
-        glm::vec2 n_local = glm::normalize (glm::vec2 (-e.y, e.x));
-
-        unsigned int first = (unsigned int) (vertices.size () / 8);
-
-        // l'ultima sezione (k = rings) coincide con la prima, ma ha v = copies: è un
-        // vertice duplicato che serve solo a chiudere la texture senza salti
-        for (int k = 0; k <= rings; ++k) {
-            float s = length * (float) k / (float) rings;
-            glm::vec3 p = track.position (s);
-            glm::vec3 t = track.tangent (s);
-            glm::vec3 right = {-t.z, 0.0f, t.x};   // orizzontale, perpendicolare alla marcia
-            glm::vec3 up = {0.0f, 1.0f, 0.0f};
-            glm::vec3 n = n_local.x * right + n_local.y * up;
-            float v = s / v_tile;
-
-            for (const glm::vec2& q : {a, b}) {
-                glm::vec3 w = p + q.x * right + q.y * up;
-                float u = ((q == a) ? section_u[face] : section_u[face + 1]) / v_tile;
-                vertices.insert (vertices.end (), {w.x, w.y, w.z, n.x, n.y, n.z, u, v});
-            }
-        }
-
-        // tra la sezione k e la k+1 due triangoli, antiorari visti da fuori
-        // (A = punto a, B = punto b della sezione)
-        for (int k = 0; k < rings; ++k) {
-            unsigned int a0 = first + 2 * (unsigned int) k;
-            unsigned int b0 = a0 + 1;
-            unsigned int a1 = a0 + 2;
-            unsigned int b1 = a0 + 3;
-            indices.insert (indices.end (), {a0, b0, b1, a0, b1, a1});
-        }
-    }
-    return GPUMesh (vertices, indices);
+    indices.push_back (0); // chiude il giro
+    return GPUMesh (vertices, indices, GL_LINE_STRIP);
 }
 
 #endif
