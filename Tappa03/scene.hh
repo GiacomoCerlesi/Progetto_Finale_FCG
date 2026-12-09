@@ -30,7 +30,7 @@ class Scene
 public:
     Camera camera;
 
-    const float ground_size = 200.0f;   // lato del terreno, in metri
+    const float ground_radius = 300.0f; // raggio del terreno (un disco), in metri
     const float grass_tile_size = 4.0f; // lato coperto da una copia della texture, in metri
     const glm::vec3 sky_color = {0.53f, 0.75f, 0.92f};
 
@@ -53,7 +53,7 @@ public:
     Scene (unsigned int width, unsigned int height) :
         camera (width, height),
         grass (resources_dir + "textures/grass004_color.jpg"),
-        ground (make_ground (ground_size, grass_tile_size)),
+        ground (make_ground (ground_radius, grass_tile_size)),
         box (make_box ()),
         sphere (make_sphere ())
     {

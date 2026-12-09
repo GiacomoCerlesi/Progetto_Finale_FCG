@@ -11,7 +11,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 4. [Tappa 02 – Il prato](#4-tappa-02--il-prato)
 5. [Tappa 03 – La luce](#5-tappa-03--la-luce)
 6. [Tappa 04 – Il tracciato](#6-tappa-04--il-tracciato)
-7. [Risorse esterne e codice non sviluppato autonomamente](#7-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+7. [Tappa 05 – I binari](#7-tappa-05--i-binari)
+8. [Risorse esterne e codice non sviluppato autonomamente](#8-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -76,7 +77,7 @@ Durante lo sviluppo mi sono dato due regole per tenere coerenti le tappe tra lor
   | `scene.hh` | cosa c'è nel mondo e come si disegna |
   | `input.hh` | tastiera e mouse → comandi della camera |
   | `camera.hh`, `mesh.hh`, `texture.hh`, `shaders.hh`, `setup.hh`, `matrices.hh` | componenti di base |
-  | `sun.hh`, `lit.hh`, `track.hh`, `flat.hh`, … | moduli introdotti dalle singole tappe |
+  | `sun.hh`, `lit.hh`, `track.hh`, `flat.hh`, `railway.hh`, … | moduli introdotti dalle singole tappe |
 
 ---
 
@@ -91,7 +92,7 @@ cielo, un terreno piatto e una camera libera per muovermi sopra di esso.
 
 - Finestra 1280×720 con contesto **OpenGL 4.1 core**.
 - **Cielo**: per ora è il colore di sfondo (azzurro) con cui cancello lo schermo a ogni frame.
-- **Terreno** quadrato di 200 × 200 m, formato da due triangoli generati nel codice.
+- **Terreno** a forma di disco, di raggio 300 m, formato da triangoli generati nel codice.
 - **Camera libera** in prima persona:
   - movimento con `W A S D` sul piano orizzontale e `E Q` in verticale, come un osservatore che
     cammina sopra il plastico;
@@ -102,6 +103,17 @@ cielo, un terreno piatto e una camera libera per muovermi sopra di esso.
 
 ### Le scelte che ho fatto
 
+- **Un terreno circolare.** Nella prima versione il terreno era un quadrato di 200 × 200 m, due
+  soli triangoli. Arrivato alla Tappa 05, con massicciata e binari in scena, mi sono accorto di
+  due problemi: lo spazio era poco (il tracciato sembrava compresso e non restava posto per
+  stazione, alberi e case) e dall'alto si vedevano gli angoli del quadrato, cioè la "fine del
+  mondo". Ho quindi rivisto il terreno a partire da questa tappa: ora è un **disco di raggio
+  300 m**, il cui bordo è alla stessa distanza in ogni direzione. Il cerchio è approssimato da un
+  poligono di 128 lati, costruito come un "ventaglio" di triangoli che hanno tutti un vertice nel
+  centro; con 300 m di raggio il poligono si scosta dal cerchio vero di meno di 10 cm. Come per
+  il quadrato, i triangoli sono in senso antiorario visti dall'alto, altrimenti il back-face
+  culling li scarterebbe. Ho valutato anche una leggera nebbia che sfumasse il bordo nel colore
+  del cielo, ma ho preferito non aggiungere uno shader solo per questo.
 - **Terreno a scacchiera calcolato nello shader.** Senza luce e senza texture, un terreno di un
   solo colore appare come una macchia piatta: non si percepisce né la distanza né il movimento
   della camera. Ho quindi scritto lo shader `ground_checker.frag`, che colora il terreno a
@@ -128,7 +140,7 @@ che ho corretto in questa tappa:
 
 | Problema nel Lab07 | Come l'ho risolto |
 |---|---|
-| I piani di ritaglio vicino e lontano dipendevano dalla distanza della camera dall'origine (il piano vicino scendeva fino a 0,0001), con perdita di precisione della profondità | piani fissi a 0,1 m e 1000 m, adatti a un mondo di 200 m |
+| I piani di ritaglio vicino e lontano dipendevano dalla distanza della camera dall'origine (il piano vicino scendeva fino a 0,0001), con perdita di precisione della profondità | piani fissi a 0,1 m e 1000 m, adatti a un mondo di 600 m di diametro |
 | `rotation_z` in `matrices.hh` deformava invece di ruotare | ho corretto la formula |
 | Le funzioni di `matrices.hh` non erano `inline`: con più file `.cpp` che includono l'header la compilazione fallisce con "duplicate symbol" | ho dichiarato `inline` tutte le funzioni |
 | Lo stesso indicatore `forward` comandava sia lo zoom sia l'avanzamento della camera | ho separato i comandi: lo zoom ha la rotella e i tasti `1 2 3` |
@@ -182,7 +194,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 7).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 8).
 
 ### Le scelte che ho fatto
 
@@ -194,10 +206,10 @@ ricoperto da una texture d'erba.
 - **Orientamento dell'immagine.** SFML memorizza le righe dei pixel dall'alto verso il basso,
   mentre OpenGL si aspetta per prima la riga in basso (v = 0): ribalto l'immagine
   (`flipVertically`) prima di caricarla.
-- **Texture ripetuta.** Un'unica immagine stirata su 200 m sarebbe sfocatissima. Ho quindi
-  calcolato le coordinate uv in modo che una copia della texture copra 4 × 4 m: vanno ben oltre
-  l'intervallo [0, 1], e con `GL_REPEAT` la texture si ripete. Sul terreno ci sono così 50 × 50
-  copie dell'erba.
+- **Texture ripetuta.** Un'unica immagine stirata su 600 m sarebbe sfocatissima. Ho quindi
+  calcolato le coordinate uv in modo che una copia della texture copra 4 × 4 m (uv = posizione
+  in metri divisa per 4): vanno ben oltre l'intervallo [0, 1], e con `GL_REPEAT` la texture si
+  ripete. Lungo il diametro del terreno ci sono così 150 copie dell'erba.
 - **Mipmap e filtro trilineare.** Da lontano molti pixel della texture cadono in un solo pixel
   dello schermo e l'erba tenderebbe a "tremolare" mentre la camera si muove (aliasing). Genero
   le mipmap (versioni sempre più piccole della texture) e uso il filtro
@@ -403,9 +415,9 @@ speculare.
 
 **Illuminazione per pixel, non per vertice.** Nel Lab06 abbiamo visto due possibilità:
 calcolare la luce nei vertici e interpolare il colore (Gouraud), oppure interpolare le normali e
-calcolare la luce in ogni pixel (Phong). Il mio terreno è formato da soli due triangoli, con
-quattro vertici: con Gouraud la luce sarebbe calcolata in quattro punti su 200 × 200 m, e un
-riflesso che cade al centro del terreno andrebbe perso. Per questo calcolo la luce nel fragment
+calcolare la luce in ogni pixel (Phong). Il mio terreno è formato da triangoli enormi, con un
+vertice nel centro e gli altri due sul bordo, a 300 m: con Gouraud la luce sarebbe calcolata solo
+in quei punti, e un riflesso che cade in mezzo a un triangolo andrebbe perso. Per questo calcolo la luce nel fragment
 shader. Le normali interpolate tra i vertici si accorciano, quindi le rinormalizzo prima di
 usarle.
 
@@ -642,19 +654,44 @@ Ho anche scoperto che arrotondare le coordinate dei punti al metro intero creava
 piccole pieghe: le ho tenute con un decimale.
 
 C'è un compromesso tra rientranza e curvatura: una rientranza più profonda rende più "a
-fagiolo" la forma ma stringe le curve ai suoi lati. Ho provato diverse combinazioni e ho scelto
-una rientranza di circa 6,5 m, ben visibile dalla vista iniziale, con un raggio minimo di
-**20,3 m**.
+fagiolo" la forma ma stringe le curve ai suoi lati. In questa prima versione avevo scelto una
+rientranza di circa 6,5 m, con un raggio minimo di 20,3 m e un tracciato lungo 319,4 m.
+
+**La revisione: un rettilineo per la stazione e un tracciato più lungo.** Arrivato ai binari
+(Tappa 05) ho rivisto la forma, insieme al terreno (vedi la Tappa 01): il tracciato sembrava
+compresso e mancava un tratto **dritto** dove fermare il treno in stazione (Tappa 11). Ho
+riprogettato la forma con lo stesso metodo (una curva di cui conosco la curvatura, poi punti a
+distanze uguali), ma disegnandola come una linea ferroviaria vera:
+
+1. due **rettilinei** di 83 m, a sud e a nord;
+2. alle estremità, **curve di raggio 30 m**;
+3. tra rettilineo e curva, **curve di raccordo** (clotoidi) lunghe 22 m, in cui la curvatura
+   cresce gradualmente da zero;
+4. sul rettilineo nord, una rientranza dolce di 5 m, larga 80 m, che mantiene la forma a
+   fagiolo.
+
+Il raccordo non è un vezzo: la mia prima prova, con semicerchi attaccati direttamente ai
+rettilinei, faceva scendere il raggio della spline a circa 21 m proprio nel punto di
+attacco, più stretto delle curve stesse. Dove la curvatura salta da zero a 1/30, Catmull-Rom
+non riesce a seguirla e "strozza" la curva; con la curvatura che cresce gradualmente il problema
+sparisce. È lo stesso motivo per cui le ferrovie vere usano le clotoidi: un treno che entrasse
+in curva di colpo subirebbe uno strappo laterale.
+
+Ho preso 48 punti a distanze uguali (circa 8,3 m): con meno punti la spline segue peggio le
+curve. Le coordinate hanno due decimali, perché arrotondate al decimetro creavano di nuovo
+piccole pieghe. La lunghezza è cresciuta del 25 %, e del rettilineo sud circa 68 m sono
+perfettamente dritti: c'è posto per una banchina lunga quanto il treno.
 
 Il programma di prova verifica anche che:
 
-| Verifica | Risultato |
-|---|---|
-| lunghezza totale del tracciato | 319,4 m |
-| raggio di curvatura minimo | 20,3 m |
-| ingombro massimo | 62 m dal centro (il prato arriva a 100 m) |
-| distanza tra punti presi ogni 0,25 m di lunghezza d'arco | tra 0,2500 e 0,2501 m |
-| distanza tra l'inizio e la fine del giro | 0 m (la curva è chiusa) |
+| Verifica | Prima versione | Versione rivista |
+|---|---|---|
+| lunghezza totale del tracciato | 319,4 m | 399,3 m |
+| raggio di curvatura minimo | 20,3 m | circa 23,6 m |
+| rettilineo (lato sud) | nessuno | circa 68 m |
+| ingombro massimo | 62 m dal centro | 82,5 m dal centro (il prato arriva a 300 m) |
+| distanza tra punti presi ogni 0,25 m di lunghezza d'arco | tra 0,2500 e 0,2501 m | tra 0,2499 e 0,2501 m |
+| distanza tra l'inizio e la fine del giro | 0 m (la curva è chiusa) | 0 m |
 
 La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a passi uguali di
 *s* sono davvero equidistanti.
@@ -668,7 +705,7 @@ La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a pa
 - La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
   rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
   `track.hh`).
-- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 7).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 8).
 - Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
   sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
 
@@ -754,15 +791,15 @@ bordo non si crea *z-fighting* tra le due superfici.
   della texture (circa 1,5 m, così ogni pietra misura pochi centimetri).
 
 **Il punto di chiusura.** Nel punto in cui il tracciato si chiude, la coordinata v passerebbe
-dal valore finale (lunghezza / 1,5 ≈ 212,9) a 0: la texture farebbe un salto visibile, perché
-212,9 non è un numero intero di copie. Per evitarlo ritocco il lato della texture in modo che nel
-giro ci stia un numero intero di copie: 319,4 m / 213 copie ≈ 1,4994 m. Inoltre l'ultima sezione
-è un **duplicato della prima** con v = 213 invece di 0: ha la stessa posizione, ma permette
+dal valore finale (lunghezza / 1,5 ≈ 266,2) a 0: la texture farebbe un salto visibile, perché
+266,2 non è un numero intero di copie. Per evitarlo ritocco il lato della texture in modo che nel
+giro ci stia un numero intero di copie: 399,3 m / 266 copie ≈ 1,501 m. Inoltre l'ultima sezione
+è un **duplicato della prima** con v = 266 invece di 0: ha la stessa posizione, ma permette
 all'ultimo tratto di avere coordinate texture crescenti come tutti gli altri.
 
 **Un limite consapevole.** La coordinata v è misurata sull'asse del tracciato. Nelle curve il
 bordo interno è più corto dell'asse e quello esterno più lungo: nella curva più stretta (raggio
-20 m) il bordo interno, a 2,4 m dall'asse, è più corto di circa il 12 %, quindi lì le pietre
+circa 24 m) il bordo interno, a 2,4 m dall'asse, è più corto di circa il 10 %, quindi lì le pietre
 risultano un po' "schiacciate" e sul bordo esterno un po' "allungate". Su un pietrisco
 irregolare la differenza non si nota, e ho preferito non complicare il calcolo.
 
@@ -787,7 +824,150 @@ la riga successiva era anch'essa un commento e non c'erano effetti, ma avrebbe p
 
 ---
 
-## 7. Risorse esterne e codice non sviluppato autonomamente
+## 7. Tappa 05 – I binari
+
+<!-- immagine: docs/img/tappa05.png -->
+
+L'obiettivo della tappa è completare il binario sopra la massicciata della Tappa 04: le
+**traversine** di legno e le due **rotaie** d'acciaio. Ho cercato di farlo con poco codice
+nuovo, riusando il più possibile quello che avevo già, senza perdere efficienza nel disegno.
+
+### Cosa aggiunge
+
+- **665 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
+  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 8).
+- **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
+- Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
+  traversine e rotaie.
+- `make_ballast` della Tappa 04 diventa `make_sweep`, una funzione di estrusione generica
+  (in `track.hh`); `make_box` della Tappa 03 diventa `append_box` (in `mesh.hh`).
+
+### Le misure
+
+Come per la massicciata, ho usato misure reali, così il binario resta in proporzione con la
+massicciata già costruita e con il treno che arriverà:
+
+| Elemento | Misura | Quota dal prato |
+|---|---|---|
+| traversina | 2,6 m × 24 cm × 20 cm, affondata 5 cm nel pietrisco | da 0,30 a 0,50 m |
+| rotaia | alta 15 cm, fungo largo 7 cm, piede largo 15 cm | da 0,50 a 0,65 m |
+| scartamento | 1,435 m tra i bordi interni dei funghi | |
+
+Le misure stanno in una struttura (`RailwayProfile`) e le quote dipendenti sono calcolate da
+quelle: se cambio l'altezza della massicciata, traversine e rotaie la seguono.
+
+### Le rotaie: di nuovo un estruso
+
+Una rotaia è una barra con una sezione costante che segue la curva: la stessa situazione della
+massicciata. Ho valutato tre strade:
+
+1. **tanti spezzoni dritti**, un parallelepipedo per ogni tratto: nelle curve gli spezzoni
+   lasciano piccole fessure all'esterno e si sovrappongono all'interno;
+2. **un modello di rotaia ripetuto**: stesso problema, perché un pezzo rigido non si piega
+   lungo la curva;
+3. **un estruso**, come la massicciata: la sezione viene fatta scorrere lungo la curva, e
+   sezioni consecutive sono unite da triangoli, senza fessure.
+
+Ho scelto la terza. La funzione `make_ballast` della 4/2 conosceva solo il trapezio; l'ho
+generalizzata in `make_sweep`, che riceve **la sezione come elenco di punti** (spostamento
+laterale, quota), e ogni lato diventa una faccia con la normale ruotata di 90° come nella 4/2.
+Massicciata e rotaie usano così la stessa funzione: per le rotaie il codice nuovo è solo la
+sezione.
+
+**Il profilo.** Tra una barra rettangolare (4 facce) e un **doppio T semplificato** (piede,
+anima e fungo, 12 facce) ho scelto il secondo: il costo in più è trascurabile e con la camera
+sul treno (Tappa 10) le rotaie si vedranno da vicino, dove una barra sembrerebbe una spranga.
+Il profilo è simmetrico: descrivo la metà sinistra (6 punti) e ottengo la destra specchiandola.
+
+**Una sezione chiusa.** La massicciata non ha bisogno della faccia inferiore, perché poggia sul
+prato. La rotaia, invece, tra una traversina e l'altra resta sollevata: se la camera scende
+molto in basso, senza faccia inferiore si vedrebbe l'interno della rotaia, che il back-face
+culling rende trasparente. Per chiudere la sezione basta ripetere il primo punto in fondo
+all'elenco: l'ultimo lato diventa la faccia inferiore, con la normale verso il basso.
+
+**Dove sta ogni rotaia.** Lo scartamento si misura tra i **bordi interni** dei funghi, quindi
+l'asse di ogni rotaia sta a mezzo scartamento più mezzo fungo dall'asse del binario
+(0,7175 + 0,035 m). Le due rotaie sono la stessa sezione spostata a sinistra e a destra lungo il
+vettore "destra", quindi restano parallele anche in curva. Prendo una sezione ogni 25 cm invece
+di 50: sul fungo lucido, nelle curve strette, facce più lunghe mostrerebbero gli spigoli.
+
+### Le traversine: una sola mesh
+
+Le traversine sono 665 parallelepipedi uguali, ognuno con la sua posizione e il suo
+orientamento. Ho valutato tre modi per disegnarle:
+
+| Modo | Chiamate di disegno per frame | Codice |
+|---|---|---|
+| un parallelepipedo disegnato 665 volte, ognuno con la sua matrice di modello | 665 | il minimo |
+| **tutte le traversine in un'unica mesh, calcolata all'avvio** | **1** | poco di più |
+| *instancing* (`glDrawElementsInstanced`) | 1 | un vertex shader nuovo e un buffer per le matrici |
+
+Le traversine non si muovono mai, quindi ricalcolarne la posizione a ogni frame non serve: ho
+scelto la seconda strada. All'avvio calcolo i vertici di tutte le traversine già nelle
+coordinate del mondo e li metto in un'unica mesh, che si disegna con una sola chiamata.
+L'*instancing* costerebbe uguale nel disegno, ma con più codice e uno shader nuovo.
+
+**La matrice di ogni traversina.** In ogni punto del tracciato ho già il sistema di
+riferimento locale della 4/2: destra, alto e direzione di marcia. Messi come colonne di una
+matrice, con il centro della traversina come ultima colonna, danno una **rotazione seguita da
+una traslazione** che porta il parallelepipedo al suo posto. È la costruzione di una rotazione
+a partire dagli assi vista a lezione. Siccome la matrice non contiene scale, le normali si
+trasformano con la sua stessa parte 3×3: per una rotazione l'inversa trasposta (la matrice
+delle normali della Tappa 03) coincide con la matrice stessa.
+
+**Riusare il cubo.** Il cubo della 3/3 creava una mesh a sé; l'ho trasformato in `append_box`,
+che **aggiunge** i vertici già trasformati di un parallelepipedo a due array esistenti. Le
+dimensioni sono un parametro separato dalla matrice, così le coordinate texture sono in metri.
+
+**Un numero intero di traversine.** Come per la texture della massicciata, nel giro deve starci
+un numero intero di traversine, altrimenti nel punto di chiusura due traversine sarebbero
+troppo vicine. Con 399,3 m di tracciato ne metto 665, a 60,04 cm l'una dall'altra.
+
+### La texture del legno
+
+Ho confrontato tre texture CC0 di ambientCG:
+
+| Texture | Aspetto | Scelta |
+|---|---|---|
+| Wood 035 | legno scuro a macchie, sembra verniciato | no |
+| Wood 060 | venatura fine, bruno-rossiccio | no: sembra legno da mobile |
+| **Wood 062** | venatura fine, grigio-bruno | **sì**: ricorda il legno invecchiato e trattato delle traversine |
+
+La venatura corre lungo la traversina, e una copia della texture è lunga quanto una traversina
+(2,6 m). Perché le traversine non sembrino copie identiche, ognuna usa una striscia diversa
+dell'immagine, spostata della parte frazionaria di *k* · 0,618 (*k* è il numero della
+traversina): con la sezione aurea gli spostamenti si sparpagliano senza ripetersi a breve
+distanza.
+
+### I materiali
+
+- **Traversine:** il legno della texture, quasi senza riflesso, come il prato.
+- **Rotaie:** un colore uniforme grigio-bruno, da acciaio un po' arrugginito, con un riflesso
+  netto (lucentezza 64), che fa risaltare il fungo quando la luce lo colpisce.
+
+### Le guide del tracciato
+
+La linea gialla della 4/2 stava 5 cm sopra la massicciata, quindi ora sarebbe finita dentro le
+traversine. L'ho alzata 5 cm sopra le traversine: corre sull'asse del binario, in mezzo alle due
+rotaie, e mostra che le rotaie sono centrate sulla curva. Le sfere ora poggiano sulle rotaie.
+
+### Problemi riscontrati e soluzioni
+
+**Lo stesso avviso della Tappa 04.** Nel commento iniziale di `railway.hh` ho disegnato la
+sezione del binario con uno schema in caratteri, e una riga della scarpata terminava di nuovo con
+`\`. Il compilatore ha segnalato lo stesso avviso (`multi-line comment`) della 4/2; ho aggiunto
+una scritta in fondo alla riga, così il carattere `\` non è più l'ultimo.
+
+### Limiti consapevoli
+
+- Le rotaie hanno un solo materiale: in realtà il fungo, lucidato dalle ruote, è più chiaro e
+  lucido dei fianchi arrugginiti.
+- Mancano le piastre e gli attacchi che fissano le rotaie alle traversine.
+- Il pietrisco resta sotto le traversine invece di riempire lo spazio tra l'una e l'altra.
+
+---
+
+## 8. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -809,7 +989,7 @@ iniziale.
 | `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang |
 | `matrices.hh` | `matrices.hh` | funzioni `inline`, `rotation_z` corretta |
 | `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima, posizione dell'occhio (Tappa 03) |
-| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04) |
+| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04); il cubo diventa `append_box`, che aggiunge un parallelepipedo a una mesh esistente (Tappa 05) |
 | `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 | `risorse/shaders/lit.*` | `shader_phong.vert` / `shader_phong.frag` | luce direzionale invece che puntiforme, colore di base da texture o da colore fisso (Tappa 03) |
 
@@ -819,6 +999,7 @@ iniziale.
 |---|---|---|
 | `risorse/textures/grass004_color.jpg` | [Grass 004](https://ambientcg.com/view?id=Grass004) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/rocks006_color.jpg` | [Rocks 006](https://ambientcg.com/view?id=Rocks006) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/textures/wood062_color.jpg` | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 
 ### Strumenti di intelligenza artificiale
 

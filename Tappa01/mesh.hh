@@ -11,6 +11,7 @@
 
 #include "glad/gl.h"
 
+#include <cmath>
 #include <vector>
 
 
@@ -82,23 +83,26 @@ private:
 
 
 
-// Terreno piatto: un quadrato di lato "size" metri sul piano y = 0, centrato nell'origine.
+// Terreno piatto (dalla revisione della Tappa 01: prima era un quadrato di 200 x 200 m):
+// un disco di raggio "radius" metri sul piano y = 0, centrato nell'origine. Con un disco
+// il bordo del mondo è alla stessa distanza in ogni direzione e non si vedono gli angoli.
+// Il cerchio è approssimato da un poligono di "segments" lati: è un "ventaglio" di
+// triangoli che hanno tutti un vertice nel centro. Con 128 lati e 300 m di raggio il
+// poligono si scosta dal cerchio vero di meno di 10 cm.
 // I triangoli sono in senso antiorario visti dall'alto, così il back-face culling
-// non li scarta quando la camera è sopra il terreno.
-inline GPUMesh make_ground (float size)
+// non li scarta quando la camera è sopra il terreno: per questo ogni triangolo prende i
+// due vertici del bordo con l'angolo decrescente (centro, punto i+1, punto i).
+inline GPUMesh make_ground (float radius, unsigned int segments = 128)
 {
-    float h = size * 0.5f;
-    std::vector<float> vertices = {
-        // posizione       // normale
-        -h, 0.0f, -h,      0.0f, 1.0f, 0.0f,
-        -h, 0.0f,  h,      0.0f, 1.0f, 0.0f,
-         h, 0.0f,  h,      0.0f, 1.0f, 0.0f,
-         h, 0.0f, -h,      0.0f, 1.0f, 0.0f,
-    };
-    std::vector<unsigned int> indices = {
-        0, 1, 2,
-        0, 2, 3,
-    };
+    std::vector<float> vertices = {0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f}; // centro
+    std::vector<unsigned int> indices;
+    for (unsigned int i = 0; i < segments; ++i) {
+        float a = 6.2831853f * (float) i / (float) segments;
+        // posizione sul bordo, normale verso l'alto
+        vertices.insert (vertices.end (), {radius * std::cos (a), 0.0f, radius * std::sin (a),
+                                           0.0f, 1.0f, 0.0f});
+        indices.insert (indices.end (), {0, 1 + (i + 1) % segments, 1 + i});
+    }
     return GPUMesh (vertices, indices);
 }
 

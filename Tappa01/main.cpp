@@ -39,7 +39,7 @@ class Scene
 public:
     Camera camera;
 
-    const float ground_size = 200.0f;          // lato del terreno, in metri
+    const float ground_radius = 300.0f;        // raggio del terreno (un disco), in metri
     const glm::vec3 sky_color = {0.53f, 0.75f, 0.92f};
 
 private:
@@ -51,7 +51,7 @@ private:
 public:
     Scene (fcg::Shaders& shaders, unsigned int width, unsigned int height) :
         camera (width, height),
-        ground (make_ground (ground_size))
+        ground (make_ground (ground_radius))
     {
         locations (shaders);
         glClearColor (sky_color.r, sky_color.g, sky_color.b, 1.0f);
