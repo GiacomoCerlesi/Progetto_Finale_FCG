@@ -14,7 +14,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 7. [Tappa 05 – I binari](#7-tappa-05--i-binari)
 8. [Tappa 06 – Il treno](#8-tappa-06--il-treno)
 9. [Tappa 07 – Il movimento](#9-tappa-07--il-movimento)
-10. [Risorse esterne e codice non sviluppato autonomamente](#10-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+10. [Tappa 08 – La guida](#10-tappa-08--la-guida)
+11. [Risorse esterne e codice non sviluppato autonomamente](#11-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -197,7 +198,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 10).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 11).
 
 ### Le scelte che ho fatto
 
@@ -727,7 +728,7 @@ La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a pa
 - La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
   rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
   `track.hh`).
-- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 10).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 11).
 - Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
   sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
 
@@ -859,7 +860,7 @@ nuovo, riusando il più possibile quello che avevo già, senza perdere efficienz
 ### Cosa aggiunge
 
 - **1330 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
-  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 10).
+  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 11).
 - **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
 - Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
   traversine e rotaie.
@@ -1109,7 +1110,7 @@ Il treno **percorre il tracciato** a velocità costante, 10 m/s (36 km/h): un gi
 80 secondi. In curva la cassa poggia sui due carrelli, che ruotano per seguire il binario, e le
 ruote girano attorno al loro asse. La guida da parte dell'utente arriva nella Tappa 08.
 
-<!-- immagine: docs/img/tappa07.png -->
+![Tappa 07: il treno in movimento](docs/img/tappa07.gif)
 
 ### Cosa aggiunge
 
@@ -1240,7 +1241,125 @@ sia il treno: così `main.cpp` non deve sapere cosa contiene la scena.
 
 ---
 
-## 10. Risorse esterne e codice non sviluppato autonomamente
+## 10. Tappa 08 – La guida
+
+Il treno ora è **guidato dall'utente**: parte fermo in stazione, accelera, frena, va per
+inerzia e può invertire il verso di marcia. In rettilineo il limite è 90 km/h, in curva 50 km/h,
+e prima di una curva il treno frena da solo se va troppo veloce.
+
+<!-- immagine: docs/img/tappa08.gif -->
+
+### Cosa aggiunge
+
+| Elemento | Dove |
+|---|---|
+| stato di guida: velocità, verso di marcia, comandi attivi, freno di emergenza | `train.hh` |
+| fisica: trazione, frenatura, resistenza, limite in curva con frenata anticipata | `Train::update`, `limit_ahead` |
+| tabella delle curve, calcolata una volta all'avvio | costruttore di `Train` |
+| tasti di guida | `input.hh` (`drive_flag`, come `motion_flag` della camera) |
+
+| Tasto | Azione |
+|---|---|
+| `I` (tenuto) | accelera |
+| `K` (tenuto) | frena |
+| `Spazio` | freno di emergenza, attivo fino all'arresto |
+| `V` | invertitore di marcia, solo a treno fermo |
+
+### Una guida semplificata, di proposito
+
+Una vera automotrice si guida con un **manipolatore**: una leva a più posizioni (trazione e
+frenatura) che resta dove la si lascia. Per non aumentare la complessità del progetto ho
+**semplificato** il sistema di guida e l'ho reso simile a quello di un'auto, "a pedali": si
+tiene premuto un tasto per accelerare e un altro per frenare, e lasciandoli il treno va per
+inerzia. Chi prova il programma per la prima volta lo capisce subito, il codice ha uno stato in
+meno (la posizione della leva) e l'inerzia, che era il requisito, c'è comunque.
+
+### Nessuna "modalità guida"
+
+Ho valutato un tasto che trasformasse `W`/`S` da comandi della camera a comandi del treno. L'ho
+scartato perché non permetterebbe di guidare e muovere la camera insieme, per esempio per
+seguire il treno in curva, e aggiungerebbe uno stato da ricordare. I tasti di guida sono
+**dedicati e sempre attivi**: la mano sinistra resta su `WASD` per la camera, la destra su
+`I`/`K`. Sono lettere perché il MacBook di un docente non ha tastierino numerico né `PagSu`.
+
+I comandi seguono lo stesso schema della camera: una struttura di flag (`Train::Controls`,
+come `Camera::Motion`) messi a `true` e `false` dagli eventi di pressione e rilascio, e una
+funzione che associa i tasti ai flag (`drive_flag`, come `motion_flag`). Quando la finestra
+perde il focus i comandi si azzerano, come quelli della camera.
+
+### Lo stato e la fisica
+
+Allo stato della Tappa 07, cioè la posizione *s*, si aggiungono la **velocità** *v*, sempre
+positiva o nulla, e il **verso di marcia**, +1 o −1. Ho tenuto separati modulo e verso invece di
+usare una velocità con segno perché così "frenare" vuol dire sempre diminuire *v*, e il treno
+non può ripartire all'indietro per errore tenendo premuto il freno. È lo stesso ruolo
+dell'**invertitore** dei treni veri, che si cambia solo da fermo.
+
+A ogni frame, con il passo di tempo *dt*:
+
+```
+a = trazione − frenatura − (0,05 + 0,0003 · v²)
+v = max(0, v + a · dt)
+s = s + verso · v · dt
+```
+
+- La **resistenza** ha un termine costante (attrito di rotolamento) e uno che cresce con *v²*
+  (aria). Lasciando i comandi a 90 km/h, il treno scende a 82 km/h in 10 secondi: l'inerzia si
+  sente, ma il treno non si ferma da solo in pochi metri.
+- **Trazione** 1 m/s², **frenatura** 1,5 m/s², **emergenza** 3 m/s²: valori vicini a quelli di
+  un'automotrice reale. Con il freno di emergenza il treno si ferma da 90 km/h in 8,1 s e 99 m.
+- Il `max(0, …)` fa sì che la frenata fermi il treno senza mai invertirne il moto.
+
+### Il limite in curva con frenata anticipata
+
+Per il limite di 50 km/h in curva ho considerato tre comportamenti:
+
+| Comportamento | Problema |
+|---|---|
+| limitare solo l'acceleratore | entrando in curva a 90 km/h si resta a 90 |
+| frenare appena il treno è in curva | il treno entra veloce e rallenta dentro la curva, in modo brusco |
+| **frenare prima della curva** | nessuno: è ciò che fanno i sistemi di sicurezza dei treni |
+
+Ho scelto la **frenata anticipata**. La distanza per scendere da *v* a *v*<sub>curva</sub> con
+il freno di servizio *b* è
+
+```
+d = (v² − v_curva²) / (2 · b)
+```
+
+A ogni frame il treno controlla il tracciato dalla propria coda fino a *d* metri oltre il muso:
+se in quel tratto c'è una curva, il limite è già 50 km/h e, se va più veloce, frena da solo.
+Man mano che rallenta *d* si accorcia, e il treno arriva all'inizio della curva a 50 km/h.
+Conta anche la coda: il limite resta finché l'ultimo metro del treno non è uscito dalla curva.
+
+Per sapere dove il tracciato è in curva uso una **tabella**, un valore per ogni metro, calcolata
+una volta all'avvio. Così a ogni frame il controllo è una semplice lettura. Un punto è "in
+curva" se il raggio è sotto i 150 m, cioè se la tangente gira di più di 10 / 150 radianti in
+10 m.
+
+### Problemi riscontrati e soluzioni
+
+**Il limite sfarfallava sul lato nord.** Nella prima versione misuravo di quanto gira la
+tangente in **1 m**. Una simulazione della guida, senza grafica e con la stessa logica di
+`update`, ha mostrato che lungo la rientranza a nord il raggio oscilla intorno alla soglia, e
+la tabella alternava curve e rettilinei di 1–4 m: il treno avrebbe frenato e accelerato a
+scatti. Misurando la curvatura come **media su 10 m** le oscillazioni spariscono e i tratti
+diventano pochi e netti: la curva est, cinque tratti della rientranza (curve di raggio fino a
+64 m e brevi rettilinei), la curva ovest e il rettilineo sud di 226 m.
+
+### Limiti consapevoli
+
+- **I 90 km/h non si raggiungono.** Il rettilineo più lungo, quello sud, misura 226 m. Per
+  accelerare da 50 a 90 km/h servono 216 m e per frenare di nuovo a 50 altri 144 m. La
+  simulazione dà un massimo di **73 km/h** in fondo al rettilineo. Il limite di 90 resta come
+  valore di sicurezza.
+- Il limite in curva può essere superato di circa 0,5 km/h, perché la tabella delle curve ha un
+  passo di 1 m.
+- Il tracciato è piatto: non ci sono salite né discese che cambino la resistenza.
+
+---
+
+## 11. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
