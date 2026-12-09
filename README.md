@@ -59,7 +59,7 @@ ciascuno con un proprio commit.
 | 04 | Il tracciato | curva chiusa a fagiolo come linea guida (4/1), massicciata lungo la curva (4/2) |
 | 05 | I binari | traversine di legno e rotaie d'acciaio sulla massicciata |
 | 06 | Il treno | automotrice diesel da un modello glTF scaricato, ferma sul binario |
-| 07 | Il movimento | il treno percorre il tracciato, con carrelli e ruote che seguono il binario |
+| 07 | Il movimento | il treno percorre il tracciato a velocità costante; la cassa poggia sui carrelli, che seguono le curve, e le ruote girano |
 | 08 | La guida | accelera, frena, retromarcia con inerzia |
 | 09 | La camera del treno | camera dal punto di vista del treno, alternata alla camera libera con un tasto |
 | 10 | La stazione | abitazione + banchina |
