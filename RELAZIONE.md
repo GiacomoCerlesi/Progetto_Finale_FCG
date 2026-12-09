@@ -855,7 +855,7 @@ nuovo, riusando il più possibile quello che avevo già, senza perdere efficienz
 
 ### Cosa aggiunge
 
-- **665 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
+- **1330 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
   texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 8).
 - **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
 - Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
@@ -914,12 +914,12 @@ di 50: sul fungo lucido, nelle curve strette, facce più lunghe mostrerebbero gl
 
 ### Le traversine: una sola mesh
 
-Le traversine sono 665 parallelepipedi uguali, ognuno con la sua posizione e il suo
+Le traversine sono 1330 parallelepipedi uguali, ognuno con la sua posizione e il suo
 orientamento. Ho valutato tre modi per disegnarle:
 
 | Modo | Chiamate di disegno per frame | Codice |
 |---|---|---|
-| un parallelepipedo disegnato 665 volte, ognuno con la sua matrice di modello | 665 | il minimo |
+| un parallelepipedo disegnato 1330 volte, ognuno con la sua matrice di modello | 1330 | il minimo |
 | **tutte le traversine in un'unica mesh, calcolata all'avvio** | **1** | poco di più |
 | *instancing* (`glDrawElementsInstanced`) | 1 | un vertex shader nuovo e un buffer per le matrici |
 
@@ -942,7 +942,8 @@ dimensioni sono un parametro separato dalla matrice, così le coordinate texture
 
 **Un numero intero di traversine.** Come per la texture della massicciata, nel giro deve starci
 un numero intero di traversine, altrimenti nel punto di chiusura due traversine sarebbero
-troppo vicine. Con 399,3 m di tracciato ne metto 665, a 60,04 cm l'una dall'altra.
+troppo vicine. Con 798,0 m di tracciato ne metto 1330, a 59,999 cm l'una dall'altra: anche qui la
+lunghezza del tracciato è quasi un multiplo esatto del passo, ma il calcolo resta necessario.
 
 ### La texture del legno
 
