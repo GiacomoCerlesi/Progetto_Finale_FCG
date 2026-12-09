@@ -56,7 +56,7 @@ ciascuno con un proprio commit.
 | 02 | Il prato | texture sul terreno |
 | 03 | La luce | sole nel cielo (3/1), luce direzionale con Phong (3/2), solidi di prova (3/3) |
 | 04 | Il tracciato | curva chiusa a fagiolo come linea guida (4/1), massicciata lungo la curva (4/2) |
-| 05 | I binari | rotaie e traversine lungo la curva |
+| 05 | I binari | traversine di legno e rotaie d'acciaio sulla massicciata |
 | 06 | La locomotiva | modello da primitive + texture, ferma |
 | 07 | Il movimento | la locomotiva percorre il tracciato |
 | 08 | La guida | accelera, frena, retromarcia con inerzia |
@@ -153,6 +153,15 @@ I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 | Fonte | [Rocks 006](https://ambientcg.com/view?id=Rocks006) di ambientCG, mappa *Color* a 1K (1024×1024) |
 | Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
 | Uso | ricopre la massicciata del tracciato, ripetuta circa ogni 1,5 m |
+
+### Texture delle traversine (dalla Tappa 05)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/wood062_color.jpg` |
+| Fonte | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* a 1K (1024×1024) |
+| Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
+| Uso | ricopre le traversine; una copia è lunga quanto una traversina (2,6 m) |
 
 ## Relazione
 

@@ -63,3 +63,6 @@ target_link_libraries(Tappa03 PRIVATE common SFML::Graphics)
 
 add_executable(Tappa04 Tappa04/main.cpp)
 target_link_libraries(Tappa04 PRIVATE common SFML::Graphics)
+
+add_executable(Tappa05 Tappa05/main.cpp)
+target_link_libraries(Tappa05 PRIVATE common SFML::Graphics)
