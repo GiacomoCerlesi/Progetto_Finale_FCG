@@ -359,7 +359,8 @@ Questo spiega anche le due scelte sugli angoli:
 
 #### Il modello di illuminazione
 
-Uso il modello di Phong visto a lezione e nel Lab07. Per ogni pixel:
+Uso il modello di Phong dello shader `shader_phong` del Lab07, da cui parte tutto il progetto.
+Per ogni pixel:
 
 ```
 colore = ambiente + diffusa + speculare
@@ -385,6 +386,18 @@ speculare = coeff_speculare · max(R·V, 0)^lucentezza · luce_sole
 
 Per il prato ho scelto un riflesso quasi nullo (coefficiente 0,05, lucentezza 8): l'erba è un
 materiale opaco e non deve luccicare.
+
+**Phong o Blinn-Phong.** Nelle slide di teoria (06) il termine speculare è scritto nella variante
+di Blinn-Phong: al posto del raggio riflesso R si usa il vettore H = (L + V)/|L + V|, a metà tra
+la luce e l'osservatore, e si calcola max(N·H, 0)^lucentezza. Ho tenuto il Phong classico del
+laboratorio perché il progetto parte dal Lab07 e il risultato, per questa scena, è equivalente. Le
+differenze esistono: a parità di esponente il riflesso di Blinn-Phong è più largo (per ottenere lo
+stesso aspetto serve un esponente circa quattro volte più alto); ad angoli radenti, quando l'angolo
+tra R e V supera 90°, Phong taglia il riflesso di netto mentre Blinn-Phong lo fa sfumare; con una
+luce direzionale, infine, H costa meno da calcolare di `reflect`. Con il prato quasi opaco nessuna
+di queste differenze si vede; se nelle tappe successive un materiale lucido (i binari) mostrasse
+il taglio netto, basterebbe un nuovo fragment shader che cambia la sola riga del termine
+speculare.
 
 #### Le scelte tecniche
 
