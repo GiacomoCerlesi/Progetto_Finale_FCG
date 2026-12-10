@@ -17,7 +17,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 10. [Tappa 08 – La guida](#10-tappa-08--la-guida)
 11. [Tappa 09 – Le camere del treno](#11-tappa-09--le-camere-del-treno)
 12. [Tappa 10 – La stazione](#12-tappa-10--la-stazione)
-13. [Risorse esterne e codice non sviluppato autonomamente](#13-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+13. [Tappa 11 – Il paesaggio](#13-tappa-11--il-paesaggio)
+14. [Risorse esterne e codice non sviluppato autonomamente](#14-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -32,7 +33,7 @@ per un osservatore che si muove sopra il terreno e uno legato al treno.
 
 Il progetto che ho concordato prevede:
 
-- un plastico **piatto**, ricoperto di prato, con alcuni alberi e case come punti di riferimento;
+- un plastico **piatto**, ricoperto di prato, con alcuni condomini come punti di riferimento;
 - un **tracciato chiuso a forma di fagiolo**, senza scambi;
 - una **locomotiva con due carrozze**, costruite da primitive geometriche generate nel codice e
   rivestite di texture (dalla Tappa 06, su consiglio dei docenti, un'automotrice da un modello 3D
@@ -200,7 +201,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 13).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 14).
 
 ### Le scelte che ho fatto
 
@@ -730,7 +731,7 @@ La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a pa
 - La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
   rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
   `track.hh`).
-- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 13).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 14).
 - Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
   sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
 
@@ -862,7 +863,7 @@ nuovo, riusando il più possibile quello che avevo già, senza perdere efficienz
 ### Cosa aggiunge
 
 - **1330 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
-  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 13).
+  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 14).
 - **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
 - Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
   traversine e rotaie.
@@ -1850,7 +1851,135 @@ Ho applicato la stessa matrice ai vertici delle ante con uno script:
 
 ---
 
-## 13. Risorse esterne e codice non sviluppato autonomamente
+## 13. Tappa 11 – Il paesaggio
+
+L'obiettivo della tappa è riempire il prato attorno al tracciato, che finora era vuoto: pochi
+oggetti, ma abbastanza da dare profondità alla scena e un senso della scala al treno. Il
+paesaggio è fatto di otto condomini, raccolti in un piccolo quartiere dietro la stazione come
+un paese attorno alla sua fermata, di due strade che lo collegano al bordo del prato e di campi
+coltivati, come nella pianura attorno a Castell'Arquato.
+
+<!-- immagine: docs/img/tappa11.png -->
+
+#### Cosa aggiunge
+
+| Elemento | Dove |
+|---|---|
+| otto condomini in due file sfalsate, parallele al binario | `landscape.hh` (classe `Landscape`) |
+| un marciapiede di calcestruzzo attorno a ogni condominio | `landscape.hh`, disegnato in `scene.hh` |
+| due strade a T, dal quartiere al bordo del prato | `landscape.hh` |
+| 75 campi di terra arata e di stoppie | `landscape.hh` |
+| sei texture di ambientCG (CC0): tre facciate, la strada, due terreni | `risorse/textures/` |
+
+#### Come sono fatti
+
+| Strada | Pro | Contro |
+|---|---|---|
+| modello di condominio scaricato | balconi e rilievi veri | uno stile diverso da quello del resto della scena, e un modello di 10 000 poligoni per una scatola |
+| parallelepipedo con una facciata disegnata da me | colori e finestre su misura | resta un disegno: da vicino si vede |
+| **parallelepipedo con una foto di facciata ripetuta su tutta la superficie** | una sola primitiva già esistente, aspetto fotografico | niente rilievi; il tetto mostra la stessa facciata |
+
+Ho scelto la terza strada, la stessa usata per i palazzi in un altro progetto del corso che ho
+analizzato, un simulatore di volo. Lì le coordinate della texture si calcolano nel fragment
+shader dalla posizione nel mondo, (x + z, y), e la normale dalle derivate dFdx e dFdy: serve uno
+shader dedicato, e il trucco funziona solo per scatole allineate agli assi. Nel mio progetto
+`append_box` assegna già a ogni faccia coordinate uv **in metri**, con v verso l'alto sulle
+pareti e v = 0 a terra: ottengo lo stesso risultato con lo shader `lit` che uso per tutto il
+resto, e anche per scatole ruotate, come qui, dove seguono il binario.
+
+#### La scala delle facciate
+
+Perché le finestre abbiano la grandezza giusta, una copia della texture deve coprire i metri
+che rappresenta. Ho misurato il passo verticale delle finestre in ogni immagine (171 pixel su
+1024 nella 018 A e nella 020 A, 85 nella 022 A): le immagini contengono 6 e 12 piani. Con 3 m
+a piano, una copia copre 18 m e 36 m. Le altezze dei condomini (15–24 m, da 5 a 8 piani) sono
+multipli di 3 m, così l'ultimo piano è sempre intero.
+
+#### Dove stanno
+
+I condomini sono descritti da una piccola tabella nel **sistema di riferimento della stazione**
+(`track_frame`: x verso l'esterno del tracciato, z lungo i binari): centro della pianta,
+profondità, lunghezza, altezza e facciata. Due file di quattro, parallele al binario, con 48 m
+tra un condominio e il successivo; la seconda fila è sfalsata di mezzo passo, così da ogni
+punto di vista gli edifici si vedono separati e non come un muro unico. La prima fila comincia
+16 m dietro l'edificio della stazione. L'alternativa era una disposizione casuale: per otto
+edifici una tabella è più semplice da leggere e da correggere, e dà un quartiere ordinato.
+
+#### I marciapiedi
+
+Un condominio piantato direttamente nel prato sembrava appoggiato lì per caso. Attorno a ogni
+edificio ho messo un marciapiede largo 4 m: un altro parallelepipedo, ricoperto con lo stesso
+calcestruzzo grigio della banchina, così non serve una texture in più. È alto 15 cm, come un
+vero gradino. Un piano sottile appoggiato sul prato avrebbe avuto il problema dello
+**z-fighting**: con il piano vicino a 0,1 m e quello lontano a 1000 m, a 300 m di distanza il
+depth buffer distingue solo profondità che differiscono di circa 5 cm, e il prato avrebbe
+tremolato attraverso il marciapiede. I marciapiedi sono una mesh sola per tutti.
+
+#### Le strade
+
+Con i soli condomini il resto del prato sembrava ancora vuoto, e il quartiere isolato. Ho
+aggiunto due strade: la via tra le due file di condomini, che attraversa tutto il prato, e una
+traversa che parte dalla via e arriva al bordo. Il bordo del prato non è più la fine di tutto:
+le strade continuano oltre, come se il mondo proseguisse.
+
+Sono parallelepipedi alti 10 cm con la texture Road007, una carreggiata a due corsie con le
+linee bianche ai bordi e la tratteggiata al centro. Una copia dell'immagine è larga quanto la
+strada (7,5 m), quindi il valore di `tile` di `append_box` è la larghezza della strada: le
+linee cadono ai bordi giusti e si ripetono ogni 7,5 m lungo la strada. Sulla faccia superiore
+la coordinata v segue l'asse z del parallelepipedo, e le linee dell'immagine sono lungo v: per
+la traversa, che corre lungo x, ruoto il parallelepipedo di 90° invece di cambiare le uv.
+
+La lunghezza delle strade si ricava dal cerchio del prato: una strada a distanza d dal centro
+incontra il bordo a metà corda √(r² − d²) dal piede della perpendicolare. Così le estremità
+toccano il bordo anche se cambio il raggio o la posizione della stazione.
+
+#### I campi
+
+Per il resto del prato ho scelto campi coltivati: due texture CC0 (terra arata e stoppie dopo
+la mietitura), in rettangoli di 30 × 45 m separati da strisce di prato di 3 m. Ho valutato tre
+modi di disporli:
+
+| Strada | Pro | Contro |
+|---|---|---|
+| posizioni scritte a mano | controllo totale | 75 righe di numeri |
+| posizioni casuali | aspetto naturale | rettangoli che si sovrappongono, da evitare con altri controlli |
+| **griglia con esclusioni** | campi allineati come quelli veri, nessuna sovrapposizione | la regolarità si nota dall'alto |
+
+Ho scelto la griglia: un campo resta solo se ha tutti e quattro gli angoli dentro il prato e se
+dista almeno 12 m dal binario, dal quartiere (stazione compresa) e dalle strade. Per il binario
+uso i suoi punti ogni 2 m, riportati nel sistema della stazione. Il tipo di campo viene da una
+formula fissa sugli indici di riga e colonna, (7i + 11j + 3ij) mod 5: due valori danno terra
+arata, due stoppie, uno lascia il prato. La disposizione sembra casuale, ma è uguale a ogni
+avvio, senza generatori di numeri casuali. Anche i campi sono alti 10 cm, per lo stesso motivo
+dei marciapiedi.
+
+#### Efficienza
+
+Tutto il paesaggio è costruito una volta all'avvio con i vertici già nel mondo, come le
+traversine, e raccolto in una mesh per texture: tre facciate, marciapiedi, strade e due tipi di
+campo fanno sette chiamate di disegno per circa 2200 vertici.
+
+#### Verifica
+
+Con un programma di prova ho misurato, per ogni marciapiede, la distanza dal binario lungo tutto
+il giro: il minimo è 26 m, nella prima fila. Ho controllato anche che nessun condominio si
+sovrapponga a un altro. Ho poi rifatto la disposizione di strade e campi in uno script e l'ho
+disegnata dall'alto: 75 campi, nessuno sul binario, sul quartiere o sulle strade, e le strade
+che finiscono a meno di un metro dal bordo del prato.
+
+#### Limiti consapevoli
+
+- Anche il tetto mostra la facciata: dall'alto si vedono finestre. L'ho accettato per avere una
+  sola texture per edificio, come nel progetto di riferimento.
+- Le facciate sono di edifici di città: un paese come Castell'Arquato avrebbe case più basse e
+  intonacate, ma tra le texture CC0 non ne ho trovate.
+- La via tra i condomini incrocia la traversa senza un vero incrocio: la linea bianca del bordo
+  prosegue anche davanti alla traversa.
+- Strade e campi finiscono di netto sul bordo del prato.
+
+---
+
+## 14. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -1886,6 +2015,9 @@ iniziale.
 | `risorse/textures/rocks006_color.jpg` | [Rocks 006](https://ambientcg.com/view?id=Rocks006) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/wood062_color.jpg` | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/concrete034_color.jpg` | [Concrete 034](https://ambientcg.com/view?id=Concrete034) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/textures/facade018a_color.jpg`, `facade020a_color.jpg`, `facade022a_color.jpg` | [Facade 018 A](https://ambientcg.com/view?id=Facade018A), [020 A](https://ambientcg.com/view?id=Facade020A) e [022 A](https://ambientcg.com/view?id=Facade022A) di ambientCG, mappe *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/textures/road007_color.jpg` | [Road 007](https://ambientcg.com/view?id=Road007) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/textures/ground048_color.jpg`, `ground104_color.jpg` | [Ground 048](https://ambientcg.com/view?id=Ground048) e [Ground 104](https://ambientcg.com/view?id=Ground104) di ambientCG, mappe *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/models/aln663/` | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), Sketchfab; senza le *normal map* | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `risorse/models/fermata/` | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), Sketchfab; nella scena solo l'edificio; dalla 10/3 la scritta «GALDO» è cancellata dalla texture | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `risorse/textures/cartello_castellarquato.png` | generata per il progetto con Pillow (Python), carattere DejaVu Sans Condensed Bold | carattere: [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |

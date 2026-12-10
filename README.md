@@ -6,7 +6,7 @@ Progetto finale del corso di **Fondamenti di Computer Graphics** (UniGe, a.a. 20
 
 Applicazione di grafica 3D in C++ che simula un modellino di treno: un plastico piatto con un
 tracciato chiuso a forma di fagiolo, un'automotrice diesel guidata dall'utente, una
-stazione e alcuni alberi e case come punti di riferimento. La scena si può osservare con una
+stazione e alcuni condomini come punti di riferimento. La scena si può osservare con una
 camera libera oppure dal punto di vista del treno.
 
 Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli),
@@ -16,7 +16,7 @@ Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (gra
 
 Obiettivo finale del progetto (lo stato di avanzamento è nella tabella delle tappe):
 
-- **Scena 3D:** plastico piatto ricoperto di prato, cielo con il sole, alberi, case e una stazione.
+- **Scena 3D:** plastico piatto ricoperto di prato, cielo con il sole, una stazione, alcuni condomini, strade e campi coltivati.
 - **Illuminazione:** il sole è una luce direzionale; modello di Phong calcolato per ogni pixel,
   con un unico shader e materiali diversi per ogni oggetto.
 - **Binari:** tracciato chiuso a forma di fagiolo, con rotaie e traversine generate lungo la curva.
@@ -63,7 +63,7 @@ ciascuno con un proprio commit.
 | 08 | La guida | guida "a pedali" con inerzia, invertitore di marcia, 75 km/h in rettilineo, 50 e 35 in curva con frenata automatica anticipata |
 | 09 | Le camere del treno | tre camere alternate con `C`: libera, dalla cabina di guida (in marcia indietro da quella opposta), all'inseguimento attorno al treno |
 | 10 | La stazione | banchina (10/1), fabbricato viaggiatori (10/2), linea gialla e cartello «Castell'Arquato» (10/3), apertura delle porte del treno (10/4) |
-| 11 | Il paesaggio | alberi e case sparsi + rifiniture |
+| 11 | Il paesaggio | otto condomini dietro la stazione, due strade e i campi coltivati |
 
 ## Compilazione
 
@@ -207,6 +207,24 @@ I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 | Fonte | [Concrete 034](https://ambientcg.com/view?id=Concrete034) di ambientCG, mappa *Color* a 1K (1024×1024) |
 | Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
 | Uso | ricopre la banchina della stazione; una copia copre 2 m |
+
+### Texture dei condomini (dalla Tappa 11)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/facade018a_color.jpg`, `facade020a_color.jpg`, `facade022a_color.jpg` |
+| Fonte | [Facade 018 A](https://ambientcg.com/view?id=Facade018A), [Facade 020 A](https://ambientcg.com/view?id=Facade020A) e [Facade 022 A](https://ambientcg.com/view?id=Facade022A) di ambientCG, mappe *Color* a 1K (1024×1024) |
+| Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
+| Uso | le facciate degli otto condomini; una copia copre 18 m (36 m la 022 A), cioè 3 m per piano |
+
+### Texture di strade e campi (dalla Tappa 11)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/road007_color.jpg`, `ground048_color.jpg`, `ground104_color.jpg` |
+| Fonte | [Road 007](https://ambientcg.com/view?id=Road007), [Ground 048](https://ambientcg.com/view?id=Ground048) e [Ground 104](https://ambientcg.com/view?id=Ground104) di ambientCG, mappe *Color* a 1K (1024×1024) |
+| Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
+| Uso | la strada (una copia è larga quanto la carreggiata, 7,5 m) e i campi di terra arata e di stoppie (una copia ogni 2 m) |
 
 ### Modello del treno (dalla Tappa 06)
 
