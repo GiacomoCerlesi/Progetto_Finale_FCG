@@ -159,6 +159,15 @@ velocità, velocità consentita e verso di marcia.
 Sul treno `W` accelera e `S` frena, come `I` e `K`, che restano attivi insieme a `Spazio` e `V`;
 `A`/`D`/`E`/`Q` non hanno effetto. In marcia indietro la vista passa alla cabina opposta.
 
+### Porte del treno (dalla Tappa 10)
+
+| Comando | Azione |
+|---------|--------|
+| `O` | apre / chiude le porte sul lato della banchina |
+
+Le porte si aprono solo a treno fermo con tutto il treno sulla banchina (all'avvio lo è);
+finché non sono chiuse il treno non riparte.
+
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
 ## Crediti delle risorse esterne
@@ -222,12 +231,21 @@ by pasticcia (https://sketchfab.com/pasticciona) licensed under CC-BY-4.0
 | Fonte | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), su Sketchfab |
 | Licenza | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/): uso libero citando l'autore |
 | Uso | il fabbricato viaggiatori della stazione |
-| Modifiche | nessuna al file; il programma non carica terreno, recinzione e annessi |
+| Modifiche | dalla Tappa 10/3 la texture `galdo_atlas_baseColor.jpeg` è modificata: la scritta «GALDO» è ricolorata come l'intonaco. Il programma non carica terreno, recinzione e annessi |
 
 This work is based on "Fermata Galdo"
 (https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8)
 by brunotag (https://sketchfab.com/brunotag) licensed under CC-BY-4.0
 (http://creativecommons.org/licenses/by/4.0/).
+
+### Cartello della stazione (dalla Tappa 10)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/cartello_castellarquato.png` |
+| Fonte | generato per il progetto con uno script Python (Pillow) |
+| Carattere | DejaVu Sans Condensed Bold, [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
+| Uso | il cartello «CASTELL'ARQUATO» sulla facciata della stazione |
 
 ## Relazione
 

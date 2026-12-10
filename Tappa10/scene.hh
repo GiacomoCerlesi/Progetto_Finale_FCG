@@ -19,7 +19,8 @@
 //   velocità scritta in basso a sinistra (stb_easy_font);
 // - dalla Tappa 09, le camere del treno: dalla cabina di guida e all'inseguimento;
 // - dalla Tappa 10, la stazione (station.hh) a metà del rettilineo sud: dalla sottotappa
-//   10/1 la banchina di calcestruzzo, dalla 10/2 il fabbricato viaggiatori (modello glTF).
+//   10/1 la banchina di calcestruzzo, dalla 10/2 il fabbricato viaggiatori (modello glTF),
+//   dalla 10/3 la linea gialla e il cartello con il nome, dalla 10/4 le porte del treno.
 // I solidi di prova della sottotappa 3/3 sono stati tolti: avevano solo il compito di
 // verificare l'illuminazione.
 
@@ -80,6 +81,7 @@ private:
     Texture wood;
     Railway railway;
     Texture concrete;
+    Texture station_sign;
     Station station;
 public:
     Train train; // pubblico come camera: riceve i comandi di guida (dalla Tappa 08)
@@ -103,6 +105,9 @@ private:
     Material rail_material;
     // calcestruzzo della banchina: opaco
     Material platform_material;
+    // vernice della linea gialla e del cartello: opache
+    Material safety_line_material;
+    Material sign_material;
 
 public:
     Scene (unsigned int width, unsigned int height) :
@@ -114,6 +119,7 @@ public:
         // pietrisco ripetuto circa ogni 1,5 m; una copia del legno lunga quanto una traversina
         railway (track, 1.5f, 2.6f),
         concrete (resources_dir + "textures/concrete034_color.jpg"),
+        station_sign (resources_dir + "textures/cartello_castellarquato.png"),
         // a metà del rettilineo sud: il tracciato parte dall'estremità est (s = 0) e il
         // rettilineo sud è a tre quarti del giro. Una copia del calcestruzzo ogni 2 m.
         station (track, 0.75f * track.length (), railway.profile.rail_top (), 2.0f,
@@ -147,8 +153,13 @@ public:
         platform_material.specular = {0.08f, 0.08f, 0.08f};
         platform_material.shininess = 16.0f;
 
-        // il treno parte fermo in stazione, centrato sulla banchina
+        safety_line_material.color = {0.95f, 0.78f, 0.10f};
+        sign_material.texture = &station_sign;
+
+        // il treno parte fermo in stazione, centrato sulla banchina, dove può aprire le porte
         train.s = station.s;
+        train.platform_begin = station.s - 0.5f * station.platform_length;
+        train.platform_end = station.s + 0.5f * station.platform_length;
 
         glClearColor (sky_color.r, sky_color.g, sky_color.b, 1.0f);
     }
@@ -185,7 +196,9 @@ public:
         // la stazione: la banchina con il basamento è già nel mondo, l'edificio è un modello
         // (Tappa 10)
         lit.draw (station.platform, fcg::identity (), platform_material);
+        lit.draw (station.safety_line, fcg::identity (), safety_line_material);
         station.building.draw (lit, station.building_place);
+        lit.draw (station.sign, fcg::identity (), sign_material);
 
         train.draw (lit);
 

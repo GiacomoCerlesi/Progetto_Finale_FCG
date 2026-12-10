@@ -3,7 +3,8 @@
 
 // Gestione dell'input: tastiera e mouse -> comandi della camera (dalla Tappa 03 in un file
 // separato; il codice è quello delle tappe precedenti, prima contenuto in main.cpp).
-// Dalla Tappa 08 anche i comandi di guida del treno, dalla Tappa 09 il cambio di camera.
+// Dalla Tappa 08 anche i comandi di guida del treno, dalla Tappa 09 il cambio di camera,
+// dalla Tappa 10 le porte del treno.
 
 #include "glad/gl.h"
 
@@ -95,6 +96,9 @@ inline void handle (const sf::Event::KeyPressed& key, Camera& camera, Train& tra
         return;
     case sf::Keyboard::Scancode::C:     // dalla Tappa 09: camera libera, cabina, inseguimento
         camera.next_view ();
+        return;
+    case sf::Keyboard::Scancode::O:     // dalla Tappa 10: porte, in stazione
+        train.toggle_doors ();
         return;
     default:
         return;

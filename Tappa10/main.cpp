@@ -1,7 +1,8 @@
 // Progetto Finale FCG - Tappa 10: la stazione
 //
 // Una fermata di campagna a metà del rettilineo sud, dove il treno parte fermo.
-// Sottotappa 10/1: la banchina; 10/2: il fabbricato viaggiatori, da un modello glTF.
+// Sottotappa 10/1: la banchina; 10/2: il fabbricato viaggiatori, da un modello glTF;
+// 10/3: la linea gialla e il cartello con il nome; 10/4: le porte del treno (tasto O).
 // Camere e guida sono quelle delle Tappe 08 e 09.
 
 // Dalla Tappa 03 il codice è diviso per responsabilità:

@@ -29,9 +29,13 @@
 // con la cassa, l'occhio del macchinista (cab) e il centro del treno (middle), a cui la
 // camera si aggancia. Per averli già aggiornati prima del disegno, la posa del treno (cassa,
 // carrelli, ruote) si calcola in update invece che in draw.
+//
+// Porte (dalla Tappa 10): con il tasto O, a treno fermo con tutta la sagoma sulla banchina,
+// i nodi delle porte sul lato della stazione si spostano come le ruote, nel grafo della scena.
 
 #include <glm/glm.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -51,6 +55,10 @@ public:
     float speed = 0.0f;  // modulo della velocità, in m/s: il treno parte fermo
     float direction = 1.0f; // verso di marcia: +1 avanti, -1 indietro
     float limit = 0.0f;     // velocità consentita in questo momento (vedi limit_ahead)
+
+    // tratto del tracciato in cui si possono aprire le porte: la banchina (Tappa 10)
+    float platform_begin = 0.0f;
+    float platform_end = 0.0f;
 
     // comandi attivi (true finché il tasto è premuto), come Camera::Motion
     struct Controls
@@ -87,6 +95,23 @@ private:
     };
     Joint front_bogie, rear_bogie;
     std::vector<Joint> wheels;
+
+    // Porte (Tappa 10): sul lato della banchina, a metà treno, due porte di due ante. Ogni
+    // anta è un nodo del modello e ruota verso l'interno attorno a una cerniera verticale sul
+    // suo bordo esterno. Cerniera e rotazione sono nel sistema del modello, la matrice del
+    // nodo è relativa al padre: per questo serve anche il padre a riposo (vedi pose).
+    struct Door
+    {
+        int node;
+        glm::mat4 rest;
+        glm::mat4 parent, parent_inverse;
+        glm::vec3 hinge;
+        float angle; // gradi, da chiusa ad aperta
+    };
+    std::vector<Door> doors;
+    bool doors_open = false;     // comando: aperte o chiuse
+    float door_position = 0.0f;  // 0 chiuse, 1 aperte
+    const float door_time = 2.5f; // secondi per aprirle (o chiuderle) del tutto
 
     glm::mat4 body {1.0f}; // matrice di modello della cassa, calcolata in update
 
@@ -129,6 +154,22 @@ public:
         bool first_is_front = bogies[0].rest[3].z < bogies[1].rest[3].z;
         front_bogie = bogies[first_is_front ? 0 : 1];
         rear_bogie = bogies[first_is_front ? 1 : 0];
+
+        // La banchina è a sinistra nel verso del tracciato, cioè sul lato -x del modello
+        // (vedi pose). Lì le ante stanno a x = -1,25 m, larghe 40 cm, a coppie nei due vani
+        // tra gli stipiti a |z| = 0,088 (il montante centrale) e |z| = 0,905. La cerniera sta
+        // 1,5 cm dentro lo stipite (metà spessore dell'anta più 5 mm): aperta, l'anta resta
+        // parallela allo stipite senza toccarlo. Il segno dell'angolo porta l'anta verso +x,
+        // cioè verso l'interno del treno.
+        const struct { const char* name; float hinge_z, angle; } leaves[] = {
+            {"sidedoor_l.002_22",  0.890f, -90.0f}, {"sidedoor_r.002_23",  0.103f, 90.0f},
+            {"sidedoor_l.003_25", -0.103f, -90.0f}, {"sidedoor_r.003_26", -0.890f, 90.0f}};
+        for (const auto& l : leaves) {
+            int i = model.find_node (l.name);
+            glm::mat4 parent = model.rest (model.nodes[i].parent);
+            doors.push_back ({i, model.nodes[i].local, parent, glm::inverse (parent),
+                              {-1.25f, 0.0f, l.hinge_z}, l.angle});
+        }
     }
 
     // avanza di un frame; "s" e l'angolo delle ruote restano limitati (un giro), così non
@@ -136,13 +177,15 @@ public:
     // ricavassi da "s", a ogni giro del tracciato farebbe un salto.
     void update (float dt, const Track& track, float rail_top)
     {
+        door_position = std::clamp (door_position + (doors_open ? dt : -dt) / door_time, 0.0f, 1.0f);
+
         limit = limit_ahead ();
         float a = -(rolling_resistance + air_resistance * speed * speed);
         if (emergency)
             a -= emergency_brake;
         else if (controls.brake)
             a -= service_brake;
-        else if (controls.accelerate && speed < limit)
+        else if (controls.accelerate && speed < limit && door_position == 0.0f) // porte chiuse
             a += traction;
         if (speed > limit) // frenata automatica prima di una curva più lenta
             a = std::min (a, -service_brake);
@@ -166,6 +209,15 @@ public:
     {
         if (speed == 0.0f)
             direction = -direction;
+    }
+
+    // Le porte si aprono solo a treno fermo con tutta la sagoma sulla banchina; chiudere si
+    // può sempre. Finché non sono chiuse del tutto la trazione è bloccata (vedi update).
+    void toggle_doors ()
+    {
+        bool at_platform = s - half_length >= platform_begin && s + half_length <= platform_end;
+        if (doors_open || (speed == 0.0f && at_platform))
+            doors_open = !doors_open;
     }
 
     void draw (LitProgram& lit) const
@@ -206,6 +258,13 @@ private:
         // quindi l'angolo è negativo.
         for (const Joint& w : wheels)
             model.nodes[w.node].local = w.rest * fcg::rotation_x (-glm::degrees (wheel_angle));
+
+        // porte: rotazione attorno alla cerniera nel sistema del modello, T(h) R_y T(-h),
+        // portata nel sistema del padre P del nodo: P^-1 (rotazione) P (matrice a riposo)
+        for (const Door& d : doors)
+            model.nodes[d.node].local = d.parent_inverse * fcg::translation (d.hinge)
+                                      * fcg::rotation_y (door_position * d.angle)
+                                      * fcg::translation (-d.hinge) * d.parent * d.rest;
 
         // la cassa: sistema di riferimento sulla corda tra i perni, alla quota delle rotaie.
         // Il modello va girato di 180 gradi (la marcia è verso +z) e alzato fino a far

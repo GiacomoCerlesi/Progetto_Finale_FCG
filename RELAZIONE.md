@@ -1585,7 +1585,7 @@ possibile, quindi niente pensilina, panchine o lampioni.
 
 ### Sottotappa 10/1 – La banchina
 
-<!-- immagine: docs/img/tappa10_1.png -->
+![Sottotappa 10/1: la banchina di calcestruzzo lungo il rettilineo sud, con il treno fermo](docs/img/tappa10_1.png)
 
 #### Cosa aggiunge
 
@@ -1646,7 +1646,7 @@ sono dello stesso calcestruzzo.
 
 ### Sottotappa 10/2 – Il fabbricato viaggiatori
 
-<!-- immagine: docs/img/tappa10_2.png -->
+![Sottotappa 10/2: il fabbricato viaggiatori sul suo basamento, dietro la banchina](docs/img/tappa10_2.png)
 
 #### Cosa aggiunge
 
@@ -1748,6 +1748,106 @@ prima trasformazione e ho rimisurato il corpo raddrizzato.
 - Sulla facciata sono ancora dipinti il nome **"GALDO"** e il chilometro della linea originale:
   li sistemo nella 10/3, insieme al cartello «Castell'Arquato».
 
+### Sottotappa 10/3 – I dettagli
+
+Piccole aggiunte, che non richiedono un'immagine:
+
+- **linea gialla** di sicurezza: un parallelepipedo largo 12 cm, a 1 m dal bordo della banchina,
+  in rilievo di 2 cm. Alla stessa quota della banchina le due superfici avrebbero la stessa
+  profondità e da lontano sfarfallerebbero (*z-fighting*);
+- **cartello «CASTELL'ARQUATO»** sulla facciata, al posto della scritta «GALDO». La texture l'ho
+  generata con uno script Python (Pillow) e la stendo una volta sola su un rettangolo di quattro
+  vertici: `append_box` la ripeterebbe in metri;
+- **«GALDO» cancellato**: le lettere sono triangoli dentro la mesh dell'edificio e non si
+  possono escludere per nome. Ho ricolorato con il colore dell'intonaco i pixel della texture
+  usati solo da loro; la modifica è dichiarata, come chiede la licenza CC BY. Il cartello del
+  chilometro l'ho lasciato: è tipico delle stazioni italiane e non riporta il nome.
+
+### Sottotappa 10/4 – Le porte
+
+![Sottotappa 10/4: le porte si aprono verso l'interno, si richiudono e il treno riparte](docs/img/tappa10.gif)
+
+#### Cosa aggiunge
+
+Con il tasto **O** il treno apre e chiude le porte sul lato della banchina. Le regole:
+
+- si aprono solo **a treno fermo** e con **tutta la sagoma sulla banchina**;
+- si possono chiudere sempre;
+- finché non sono chiuse del tutto, la **trazione è bloccata**: l'acceleratore non ha effetto,
+  come nei treni veri, dove il consenso alla partenza arriva solo a porte chiuse.
+
+#### Quando il treno è sulla banchina
+
+La banchina è lunga 40 m e il treno 22,6 m: le porte si aprono se il centro del treno è a non
+più di 20 − 11,5 = 8,5 m dal centro della stazione (11,5 m è la metà del treno, già usata per
+i limiti di velocità). Il treno conosce il tratto della banchina come due numeri,
+`platform_begin` e `platform_end`, che la scena gli passa all'avvio insieme alla posizione di
+partenza. L'alternativa era far conoscere la stazione al codice della tastiera, che oggi riceve
+solo camera e treno: avrebbe legato tra loro due parti che non hanno bisogno di conoscersi.
+
+#### Come si muovono
+
+Il modello ha le porte come nodi separati del grafo della scena, quindi uso la stessa tecnica
+delle ruote: a ogni frame cambio la matrice locale del nodo. Sul lato -x del modello, che è
+quello della banchina in entrambi i versi di marcia (la cassa è orientata dal tracciato, non
+dal verso di marcia), ci sono due porte, ognuna con due ante da 40 cm, e ogni anta è un nodo a
+sé.
+
+Per scegliere il movimento ho misurato il vano con delle sezioni del modello. Le porte sono
+rientrate di 18 cm rispetto alla fiancata. Dietro di loro c'è un vestibolo, con il gradino a
+y = −0,90, mentre gli stipiti sono a |z| = 0,088 (il montante tra le due porte) e a 0,905.
+
+| Movimento | Pro | Contro |
+|---|---|---|
+| scorrere all'esterno della cassa (rototraslante) | solo traslazioni | è il tipo di porta dei treni moderni: le ante escono verso la banchina |
+| **ogni anta ruota verso l'interno su una cerniera** | è il movimento che suggerisce il modello, con due ante per porta, ciascuna larga metà vano | una rotazione attorno a un asse che non passa per l'origine del nodo |
+
+Nella prima versione le ante uscivano dal vano e scorrevano all'esterno: provandola, si vedeva
+subito che non era il movimento giusto per questo treno. Ora **ogni anta ruota di 90° verso
+l'interno** attorno a una cerniera verticale sul suo bordo esterno: le due ante di una porta si
+aprono in direzioni opposte, una verso il montante centrale e una verso la parete del
+vestibolo. La cerniera sta 1,5 cm dentro lo stipite (metà spessore dell'anta più 5 mm), così
+l'anta aperta resta parallela allo stipite senza toccarlo. Apertura e chiusura durano 2,5 s.
+
+#### La rotazione nel sistema del padre
+
+La cerniera h e la rotazione le misuro nel sistema del modello. Ruotare attorno a un asse che
+non passa per l'origine richiede tre passi: portare la cerniera nell'origine, ruotare, riportarla
+dov'era, cioè
+
+```
+M = T(h) · R_y(α) · T(−h)
+```
+
+La matrice di un nodo, però, è relativa al suo padre P, che qui contiene la rotazione che porta
+il file da "z in alto" a "y in alto". Voglio che la matrice nel modello diventi M · P · L, con L
+la matrice locale a riposo; siccome la matrice nel modello è sempre P · L', la nuova matrice
+locale è
+
+```
+L' = P⁻¹ · M · P · L
+```
+
+P e la sua inversa le calcolo una volta all'avvio. Per leggere P ho aggiunto a `Model` un
+accessore di una riga alle matrici a riposo, che calcolava già.
+
+#### Verifica
+
+Ho applicato la stessa matrice ai vertici delle ante con uno script:
+
+- aperte, le ante vanno da x = −1,26 a −0,86, verso l'interno, e stanno tra gli stipiti:
+  |z| tra 0,090 e 0,116 accanto al montante (0,088), tra 0,877 e 0,903 accanto alla parete
+  del vestibolo (0,905);
+- durante la rotazione lo spigolo vicino alla cerniera tocca lo stipite per pochi millimetri:
+  da chiusa un'anta lo sovrappone già di 5 mm nel modello originale.
+
+#### Limiti consapevoli
+
+- Oltre x = −1,0 il pavimento è più alto del gradino: aperta, la parte bassa dell'anta finisce
+  per 15 cm sotto il pavimento, dove non si vede.
+- Se il tasto O viene ignorato, per esempio perché il treno non è tutto sulla banchina, a
+  schermo non compare nessun avviso.
+
 ---
 
 ## 13. Risorse esterne e codice non sviluppato autonomamente
@@ -1787,7 +1887,8 @@ iniziale.
 | `risorse/textures/wood062_color.jpg` | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/concrete034_color.jpg` | [Concrete 034](https://ambientcg.com/view?id=Concrete034) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/models/aln663/` | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), Sketchfab; senza le *normal map* | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
-| `risorse/models/fermata/` | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), Sketchfab; nella scena solo l'edificio | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `risorse/models/fermata/` | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), Sketchfab; nella scena solo l'edificio; dalla 10/3 la scritta «GALDO» è cancellata dalla texture | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `risorse/textures/cartello_castellarquato.png` | generata per il progetto con Pillow (Python), carattere DejaVu Sans Condensed Bold | carattere: [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
 
 ### Strumenti di intelligenza artificiale
 

@@ -129,6 +129,12 @@ public:
         glEnable (GL_CULL_FACE);
     }
 
+    // matrice del nodo nel sistema del modello, a riposo (prima di ogni animazione)
+    const glm::mat4& rest (int node) const
+    {
+        return rest_world[node];
+    }
+
     // indice del nodo con il nome dato, -1 se non c'è
     int find_node (const std::string& name) const
     {
