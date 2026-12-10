@@ -214,6 +214,21 @@ This work is based on "Simple Italian Train 3D model"
 by pasticcia (https://sketchfab.com/pasticciona) licensed under CC-BY-4.0
 (http://creativecommons.org/licenses/by/4.0/).
 
+### Modello della stazione (dalla Tappa 10)
+
+| Voce | Dettaglio |
+|------|-----------|
+| Cartella | `risorse/models/fermata/` (`scene.gltf`, `scene.bin`, texture del colore di base, `license.txt`) |
+| Fonte | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), su Sketchfab |
+| Licenza | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/): uso libero citando l'autore |
+| Uso | il fabbricato viaggiatori della stazione |
+| Modifiche | nessuna al file; il programma non carica terreno, recinzione e annessi |
+
+This work is based on "Fermata Galdo"
+(https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8)
+by brunotag (https://sketchfab.com/brunotag) licensed under CC-BY-4.0
+(http://creativecommons.org/licenses/by/4.0/).
+
 ## Relazione
 
 La relazione è nel file [RELAZIONE.md](RELAZIONE.md): descrive lo scopo del progetto, cosa

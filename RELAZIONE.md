@@ -1644,6 +1644,110 @@ banchine di campagna. Una copia copre 2 m; il riflesso speculare è debole (0,08
 cemento è opaco. La stessa texture ricopre anche le pareti laterali, che nelle banchine vere
 sono dello stesso calcestruzzo.
 
+### Sottotappa 10/2 – Il fabbricato viaggiatori
+
+<!-- immagine: docs/img/tappa10_2.png -->
+
+#### Cosa aggiunge
+
+| Elemento | Dove |
+|---|---|
+| il modello **"Fermata Galdo"** di brunotag (CC BY 4.0) | `risorse/models/fermata/` |
+| l'edificio nella stazione, girato verso il binario | `Station` (`building`, `building_place`) |
+| il basamento di calcestruzzo, alla quota della banchina | `Station::make_platform` |
+| esclusione di alcuni nodi del modello per nome | `Model` (parametro `skip`) |
+
+#### Modello scaricato o primitive?
+
+Come per il treno, ho seguito il consiglio del professore di scaricare i modelli invece di
+costruirli, e di non spendere tempo dove la valutazione non lo premia. Le primitive (un
+parallelepipedo e un prisma per il tetto) sarebbero state facili da scrivere, ma con porte e
+finestre solo dipinte. Il caricatore glTF della Tappa 06 invece c'era già: con un modello
+scaricato il codice nuovo è quasi nullo.
+
+Su Sketchfab, tra i modelli scaricabili con licenza libera, le stazioni "generiche" erano
+polacche, russe, indiane o inglesi, con architetture lontane da quella italiana. Ho trovato
+invece una serie di **fermate reali delle Ferrovie Calabro Lucane**, modellate dall'utente
+brunotag con licenza CC BY: sono il classico casello italiano a due piani, intonaco ocra e tetto
+di coppi. Tra queste ho scelto la **Fermata Galdo**, la più semplice e riconoscibile.
+
+#### Cosa tengo del modello
+
+Il modello contiene, oltre all'edificio, il **terreno** attorno (295 × 214 m, con una foto
+satellitare come texture), la **recinzione** del cortile (lunga 46 m) e due **annessi**, un forno
+e un bagno. Tengo solo l'edificio con il tetto e i comignoli: il terreno coprirebbe il nostro
+prato, e recinzione e annessi allargherebbero la stazione oltre la "piccola struttura" che
+volevo.
+
+Per escluderli ho aggiunto a `Model` un elenco di **nomi di nodi da saltare**: durante la
+lettura del grafo della scena un nodo con uno di quei nomi viene ignorato insieme a tutti i suoi
+figli, e le sue mesh non arrivano nemmeno alla GPU. Sono sei righe, e la classe resta la stessa
+per il treno, che non salta niente. L'alternativa era togliere quei pezzi dal file con Blender:
+un passaggio esterno al progetto, da ripetere se si cambia modello.
+
+#### La quota: un basamento
+
+La banchina è alta 1,20 m sul prato, perché le rotaie stanno sulla massicciata. Ho valutato tre
+modi di appoggiare l'edificio:
+
+| Soluzione | Problema |
+|---|---|
+| sul prato, dietro la banchina | la porta finisce dietro un muretto di 1,20 m |
+| alla quota della banchina, senza niente sotto | l'edificio galleggia sul prato |
+| **alla quota della banchina, su un basamento** | nessuno: è un parallelepipedo in più |
+
+Il **basamento** è un secondo `append_box` nella stessa mesh della banchina, con lo stesso
+calcestruzzo, attaccato al suo bordo interno e largo quanto l'edificio più 0,5 m sui lati
+liberi. Così chi scende dal treno è già al livello della porta, come nelle stazioni vere, dove
+il piazzale e il marciapiede sono alla stessa quota. L'edificio sta 1 cm sopra il basamento,
+perché il suo pavimento non si contenda i pixel con la cima del basamento (z-fighting).
+
+#### Orientamento e posizione
+
+Nel file l'edificio non è allineato agli assi: è ruotato di **8°**, probabilmente per seguire
+l'orientamento della fermata vera sul terreno. Raddrizzato, è lungo 12,7 m (asse x), profondo
+8,2 m (asse z) e alto 10,8 m fino al colmo. La facciata sul binario è quella verso −z: nel
+modello originale gli annessi e la
+recinzione stanno dalla parte opposta, e campionando la texture sulle quattro facciate quella
+verso −z ha la maggiore superficie di porte e persiane in legno (31 m², contro nessuna sul
+retro). La matrice che porta l'edificio nel mondo si legge da destra a sinistra:
+
+```
+place = track_frame(s, quota banchina) · T(5,65 + 4,62, 0, 0) · R_y(90°) · T(−6,94, 0, 0) · R_y(8°)
+```
+
+1. `R_y(8°)` raddrizza l'edificio;
+2. `T(−6,94, 0, 0)` lo centra lungo il suo lato lungo;
+3. `R_y(90°)` lo gira: −z, la facciata, va verso −x, cioè verso il binario, e il lato lungo
+   diventa parallelo ai binari;
+4. `T(5,65 + 4,62, 0, 0)` porta lo zoccolo della facciata, che era a z = −4,62, sul bordo
+   interno della banchina, a 5,65 m dall'asse;
+5. `track_frame` porta tutto nel mondo, a metà della banchina.
+
+Con un programma di prova senza grafica ho verificato gli spigoli. I due spigoli della facciata
+sono alla stessa distanza dall'asse del binario (5,81 m; lo zoccolo sporge di 16 cm), quindi
+l'edificio è parallelo alla banchina ed è centrato sulla stazione. La gronda del tetto sporge
+fino a 3,8 m dall'asse: copre in parte la banchina, come una piccola pensilina, restando lontana
+dal treno, che arriva a 1,46 m.
+
+#### Problema riscontrato: l'edificio storto
+
+Nella prima versione l'edificio risultava leggermente storto rispetto alla banchina. Avevo
+misurato il corpo con il suo ingombro lungo gli assi del file (*bounding box*), senza accorgermi
+che era ruotato: le misure erano quelle di un rettangolo inclinato, e la matrice non correggeva
+l'inclinazione. Per trovarla ho calcolato la direzione delle normali delle pareti verticali,
+pesate con l'area dei triangoli: tutte le pareti formano con gli assi un angolo di 82° (più un
+multiplo di 90°), quindi l'edificio è ruotato di esattamente 8°. Ho aggiunto `R_y(8°)` come
+prima trasformazione e ho rimisurato il corpo raddrizzato.
+
+#### Limiti consapevoli
+
+- I **coppi del tetto** sono modellati uno per uno: dell'edificio caricato, circa 262 000 vertici
+  su 270 000 sono loro, circa dieci volte il treno intero (27 000). La scheda grafica li disegna senza fatica,
+  ma il file `scene.bin` pesa 20 MB, perché contiene anche il terreno che non uso.
+- Sulla facciata sono ancora dipinti il nome **"GALDO"** e il chilometro della linea originale:
+  li sistemo nella 10/3, insieme al cartello «Castell'Arquato».
+
 ---
 
 ## 13. Risorse esterne e codice non sviluppato autonomamente
@@ -1683,6 +1787,7 @@ iniziale.
 | `risorse/textures/wood062_color.jpg` | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/concrete034_color.jpg` | [Concrete 034](https://ambientcg.com/view?id=Concrete034) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/models/aln663/` | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), Sketchfab; senza le *normal map* | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `risorse/models/fermata/` | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), Sketchfab; nella scena solo l'edificio | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 ### Strumenti di intelligenza artificiale
 

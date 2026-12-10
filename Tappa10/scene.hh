@@ -19,7 +19,7 @@
 //   velocità scritta in basso a sinistra (stb_easy_font);
 // - dalla Tappa 09, le camere del treno: dalla cabina di guida e all'inseguimento;
 // - dalla Tappa 10, la stazione (station.hh) a metà del rettilineo sud: dalla sottotappa
-//   10/1 la banchina di calcestruzzo.
+//   10/1 la banchina di calcestruzzo, dalla 10/2 il fabbricato viaggiatori (modello glTF).
 // I solidi di prova della sottotappa 3/3 sono stati tolti: avevano solo il compito di
 // verificare l'illuminazione.
 
@@ -116,7 +116,8 @@ public:
         concrete (resources_dir + "textures/concrete034_color.jpg"),
         // a metà del rettilineo sud: il tracciato parte dall'estremità est (s = 0) e il
         // rettilineo sud è a tre quarti del giro. Una copia del calcestruzzo ogni 2 m.
-        station (track, 0.75f * track.length (), railway.profile.rail_top (), 2.0f),
+        station (track, 0.75f * track.length (), railway.profile.rail_top (), 2.0f,
+                 resources_dir + "models/fermata/scene.gltf"),
         train (resources_dir + "models/aln663/scene.gltf", track),
         // la linea guida corre sull'asse del binario, appena sopra le traversine
         track_line (make_track_line (track, 0.5f, railway.profile.sleeper_top () + 0.05f)),
@@ -181,8 +182,10 @@ public:
         lit.draw (railway.left_rail, fcg::identity (), rail_material);
         lit.draw (railway.right_rail, fcg::identity (), rail_material);
 
-        // la stazione: anche la banchina è già nel mondo (Tappa 10)
+        // la stazione: la banchina con il basamento è già nel mondo, l'edificio è un modello
+        // (Tappa 10)
         lit.draw (station.platform, fcg::identity (), platform_material);
+        station.building.draw (lit, station.building_place);
 
         train.draw (lit);
 

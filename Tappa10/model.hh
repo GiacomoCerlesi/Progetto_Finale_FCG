@@ -14,6 +14,9 @@
 // Del glTF uso solo quello che serve al progetto: posizioni, normali, prime coordinate
 // texture, la texture del colore di base e la ruvidità dei materiali. Normal map e
 // animazioni sono ignorate.
+//
+// Dalla Tappa 10 si possono escludere dei nodi per nome (con tutti i loro figli): il modello
+// della stazione contiene anche il terreno attorno all'edificio, che nella scena non serve.
 
 // cgltf è un "single header": con CGLTF_IMPLEMENTATION l'header contiene anche il codice
 // delle funzioni, non solo le dichiarazioni. Va definito in un solo file .cpp del programma:
@@ -26,6 +29,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -74,7 +78,8 @@ private:
     std::vector<glm::mat4> rest_world; // matrici nel sistema del modello, solo in lettura
 
 public:
-    explicit Model (const std::string& file)
+    // "skip": nomi dei nodi da non caricare (dalla Tappa 10)
+    explicit Model (const std::string& file, const std::vector<std::string>& skip = {})
     {
         cgltf_options options = {};
         cgltf_data* data = nullptr;
@@ -90,7 +95,7 @@ public:
         // grafo della scena: si parte dalle radici della scena principale
         const cgltf_scene* scene = data->scene ? data->scene : &data->scenes[0];
         for (cgltf_size i = 0; i < scene->nodes_count; ++i)
-            load_node (data, scene->nodes[i], -1);
+            load_node (data, scene->nodes[i], -1, skip);
 
         cgltf_free (data);
     }
@@ -177,10 +182,13 @@ private:
     }
 
     // Un nodo e, ricorsivamente, i suoi figli: prima il padre, poi i figli (vedi "nodes").
-    void load_node (const cgltf_data* data, const cgltf_node* n, int parent)
+    void load_node (const cgltf_data* data, const cgltf_node* n, int parent,
+                    const std::vector<std::string>& skip)
     {
         Node node;
         node.name = n->name ? n->name : "";
+        if (std::find (skip.begin (), skip.end (), node.name) != skip.end ())
+            return;
         cgltf_node_transform_local (n, glm::value_ptr (node.local)); // per colonne, come glm
         node.parent = parent;
         nodes.push_back (node);
@@ -192,7 +200,7 @@ private:
                 load_primitive (data, n->mesh->primitives[i], index);
 
         for (cgltf_size i = 0; i < n->children_count; ++i)
-            load_node (data, n->children[i], index);
+            load_node (data, n->children[i], index, skip);
     }
 
     // Una primitive del glTF: i suoi attributi sono in "accessor" separati (tutte le
