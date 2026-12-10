@@ -62,7 +62,7 @@ ciascuno con un proprio commit.
 | 07 | Il movimento | il treno percorre il tracciato a velocità costante; la cassa poggia sui carrelli, che seguono le curve, e le ruote girano |
 | 08 | La guida | guida "a pedali" con inerzia, invertitore di marcia, 75 km/h in rettilineo, 50 e 35 in curva con frenata automatica anticipata |
 | 09 | Le camere del treno | tre camere alternate con `C`: libera, dalla cabina di guida (in marcia indietro da quella opposta), all'inseguimento attorno al treno |
-| 10 | La stazione | abitazione + banchina |
+| 10 | La stazione | banchina (10/1), fabbricato viaggiatori (10/2), linea gialla e cartello «Castell'Arquato» (10/3), apertura delle porte del treno (10/4) |
 | 11 | Il paesaggio | alberi e case sparsi + rifiniture |
 
 ## Compilazione
@@ -189,6 +189,15 @@ I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 | Fonte | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* a 1K (1024×1024) |
 | Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
 | Uso | ricopre le traversine; una copia è lunga quanto una traversina (2,6 m) |
+
+### Texture della banchina (dalla Tappa 10)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/concrete034_color.jpg` |
+| Fonte | [Concrete 034](https://ambientcg.com/view?id=Concrete034) di ambientCG, mappa *Color* a 1K (1024×1024) |
+| Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
+| Uso | ricopre la banchina della stazione; una copia copre 2 m |
 
 ### Modello del treno (dalla Tappa 06)
 

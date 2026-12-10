@@ -16,7 +16,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 9. [Tappa 07 – Il movimento](#9-tappa-07--il-movimento)
 10. [Tappa 08 – La guida](#10-tappa-08--la-guida)
 11. [Tappa 09 – Le camere del treno](#11-tappa-09--le-camere-del-treno)
-12. [Risorse esterne e codice non sviluppato autonomamente](#12-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+12. [Tappa 10 – La stazione](#12-tappa-10--la-stazione)
+13. [Risorse esterne e codice non sviluppato autonomamente](#13-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -199,7 +200,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 12).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 13).
 
 ### Le scelte che ho fatto
 
@@ -729,7 +730,7 @@ La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a pa
 - La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
   rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
   `track.hh`).
-- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 12).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 13).
 - Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
   sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
 
@@ -861,7 +862,7 @@ nuovo, riusando il più possibile quello che avevo già, senza perdere efficienz
 ### Cosa aggiunge
 
 - **1330 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
-  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 12).
+  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 13).
 - **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
 - Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
   traversine e rotaie.
@@ -1568,7 +1569,84 @@ programma di prova che usa le stesse classi, senza finestra, in tutti e due i ve
 
 ---
 
-## 12. Risorse esterne e codice non sviluppato autonomamente
+## 12. Tappa 10 – La stazione
+
+L'obiettivo della tappa è una **stazione di campagna italiana** a metà del rettilineo sud, dove
+il treno parte fermo: una banchina, un piccolo fabbricato viaggiatori, il cartello con il nome
+della località e, a treno fermo, l'apertura delle porte. Volevo che restasse il più semplice
+possibile, quindi niente pensilina, panchine o lampioni.
+
+| Sottotappa | Contenuto |
+|---|---|
+| 10/1 | la banchina di calcestruzzo lungo il binario |
+| 10/2 | il fabbricato viaggiatori |
+| 10/3 | i dettagli: la linea gialla di sicurezza e il cartello «Castell'Arquato» |
+| 10/4 | l'apertura delle porte del treno fermo in stazione |
+
+### Sottotappa 10/1 – La banchina
+
+<!-- immagine: docs/img/tappa10_1.png -->
+
+#### Cosa aggiunge
+
+| Elemento | Dove |
+|---|---|
+| la stazione e la sua banchina | `station.hh` (struttura `Station`) |
+| texture del calcestruzzo **Concrete 034** di ambientCG (CC0) | `risorse/textures/concrete034_color.jpg` |
+| il treno parte centrato sulla banchina | costruttore di `Scene` |
+
+#### Dove e quanto è grande
+
+- **Posizione:** a metà del rettilineo sud, a tre quarti del giro (*s* = 598,5 m). Il treno
+  parte già da lì dalla Tappa 07, e ora ci parte **centrato sulla banchina**: la posizione della
+  stazione è anche quella iniziale del treno, scritta una volta sola.
+- **Lato:** quello **esterno** del tracciato, cioè a sinistra nel verso di marcia. È lo stesso
+  lato del posto di guida (Tappa 09), quindi dalla cabina la banchina scorre dalla parte del
+  macchinista. Dalla camera libera, che parte dentro l'ovale, la stazione si vede dietro il treno.
+- **Lunghezza 40 m**, poco meno del doppio del treno (22,6 m), come avevo deciso: una fermata di
+  campagna non serve treni lunghi, e un marciapiede lungo quanto tutto il rettilineo (226 m)
+  sarebbe stato sproporzionato.
+- **Larghezza 4 m**, abbastanza per il fabbricato viaggiatori che le starà dietro.
+- **Altezza e distanza dal binario:** ho usato le misure delle banchine italiane, **55 cm sopra
+  il piano del ferro** (la cima delle rotaie) e il **bordo a 1,65 m dall'asse del binario**. Con
+  le rotaie a 0,65 m dal prato, la banchina è alta 1,20 m. Il treno è largo 2,9 m, quindi tra la
+  fiancata e il bordo restano circa 20 cm.
+
+#### Come è costruita
+
+Ho valutato due strade:
+
+| Strada | Pro | Contro |
+|---|---|---|
+| estrudere una sezione lungo la curva con `make_sweep`, come massicciata e rotaie | funzionerebbe anche in curva | più vertici, e serve una sezione da descrivere punto per punto |
+| **un parallelepipedo** (`append_box`) nel sistema di riferimento del binario | una chiamata, codice già esistente | funziona solo in rettilineo |
+
+La banchina sta tutta sul rettilineo sud: ho controllato che lungo i suoi 40 m la tangente del
+tracciato resti esattamente (1, 0, 0). Basta quindi **un parallelepipedo**, posizionato con la
+stessa matrice delle traversine, `track_frame`, che ha l'asse x a sinistra del binario, y in
+alto e z nel verso di marcia. Nel suo sistema di riferimento la banchina è semplicemente un
+blocco spostato a sinistra di 1,65 m + 2 m (metà della larghezza):
+
+```
+place = track_frame(s, metà altezza) · T(1,65 + 2, 0, 0)
+```
+
+Come le traversine, i vertici si calcolano una volta all'avvio già nel mondo, e la banchina si
+disegna con la matrice di modello identità. Come la massicciata, la base scende 5 cm sotto il
+prato, così sul bordo non resta una fessura. La banchina copre la parte esterna della
+massicciata, che sotto di lei non si vede.
+
+#### Il materiale
+
+Per il calcestruzzo ho scelto la texture **Concrete 034** di ambientCG (CC0, 1K), della stessa
+fonte del prato, del pietrisco e del legno: un cemento chiaro e uniforme, come quello delle
+banchine di campagna. Una copia copre 2 m; il riflesso speculare è debole (0,08), perché il
+cemento è opaco. La stessa texture ricopre anche le pareti laterali, che nelle banchine vere
+sono dello stesso calcestruzzo.
+
+---
+
+## 13. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -1603,6 +1681,7 @@ iniziale.
 | `risorse/textures/grass004_color.jpg` | [Grass 004](https://ambientcg.com/view?id=Grass004) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/rocks006_color.jpg` | [Rocks 006](https://ambientcg.com/view?id=Rocks006) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/wood062_color.jpg` | [Wood 062](https://ambientcg.com/view?id=Wood062) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/textures/concrete034_color.jpg` | [Concrete 034](https://ambientcg.com/view?id=Concrete034) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/models/aln663/` | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), Sketchfab; senza le *normal map* | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 ### Strumenti di intelligenza artificiale
