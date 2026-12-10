@@ -32,7 +32,7 @@ private:
     GLuint ebo = 0;
     GLuint vao = 0;
     GLsizei index_count = 0;
-    GLenum mode = GL_TRIANGLES; // tipo di primitiva: GL_TRIANGLES, GL_LINE_LOOP, ...
+    GLenum mode = GL_TRIANGLES; // tipo di primitiva: GL_TRIANGLES, GL_LINE_STRIP, ...
 
 public:
     GPUMesh (const std::vector<float>& vertices, const std::vector<unsigned int>& indices,

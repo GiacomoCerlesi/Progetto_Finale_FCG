@@ -200,6 +200,8 @@ public:
         const float two_pi = 6.28318530718f;
         float step = direction * speed * dt;
         s = std::fmod (s + step, track.length ());
+        if (s < 0.0f) // in marcia indietro oltre l'inizio del tracciato
+            s += track.length ();
         wheel_angle = std::fmod (wheel_angle + step / wheel_radius, two_pi);
         pose (track, rail_top);
     }

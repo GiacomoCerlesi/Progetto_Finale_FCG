@@ -41,6 +41,7 @@
 
 #include "camera.hh"
 #include "flat.hh"
+#include "landscape.hh"
 #include "lit.hh"
 #include "matrices.hh"
 #include "mesh.hh"
@@ -50,7 +51,6 @@
 #include "station.hh"
 #include "sun.hh"
 #include "texture.hh"
-#include "landscape.hh"
 #include "track.hh"
 #include "train.hh"
 

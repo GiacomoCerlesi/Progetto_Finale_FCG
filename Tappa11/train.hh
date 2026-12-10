@@ -31,12 +31,15 @@
 // carrelli, ruote) si calcola in update invece che in draw.
 //
 // Porte (dalla Tappa 10): con il tasto O, a treno fermo con tutta la sagoma sulla banchina,
-// i nodi delle porte sul lato della stazione si spostano come le ruote, nel grafo della scena.
+// le ante delle porte sul lato della stazione ruotano attorno alle loro cerniere, nel grafo
+// della scena, come le ruote attorno al loro asse.
 
 #include <glm/glm.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -149,6 +152,10 @@ public:
             if (name.rfind ("bogie", 0) == 0) bogies.push_back ({(int) i, model.nodes[i].local});
             if (name.rfind ("wheel", 0) == 0) wheels.push_back ({(int) i, model.nodes[i].local});
         }
+        if (bogies.size () != 2) {
+            std::cerr << "Failure: the train model must have exactly two bogies" << std::endl;
+            exit (1);
+        }
         // nel modello la cabina anteriore guarda verso -z: il carrello anteriore è quello
         // con la z minore
         bool first_is_front = bogies[0].rest[3].z < bogies[1].rest[3].z;
@@ -166,6 +173,10 @@ public:
             {"sidedoor_l.003_25", -0.103f, -90.0f}, {"sidedoor_r.003_26", -0.890f, 90.0f}};
         for (const auto& l : leaves) {
             int i = model.find_node (l.name);
+            if (i < 0 || model.nodes[i].parent < 0) {
+                std::cerr << "Failure: door " << l.name << " not found in the train model" << std::endl;
+                exit (1);
+            }
             glm::mat4 parent = model.rest (model.nodes[i].parent);
             doors.push_back ({i, model.nodes[i].local, parent, glm::inverse (parent),
                               {-1.25f, 0.0f, l.hinge_z}, l.angle});
@@ -200,6 +211,8 @@ public:
         const float two_pi = 6.28318530718f;
         float step = direction * speed * dt;
         s = std::fmod (s + step, track.length ());
+        if (s < 0.0f) // in marcia indietro oltre l'inizio del tracciato
+            s += track.length ();
         wheel_angle = std::fmod (wheel_angle + step / wheel_radius, two_pi);
         pose (track, rail_top);
     }
@@ -261,10 +274,10 @@ private:
 
         // porte: rotazione attorno alla cerniera nel sistema del modello, T(h) R_y T(-h),
         // portata nel sistema del padre P del nodo: P^-1 (rotazione) P (matrice a riposo)
-        for (const Door& d : doors)
-            model.nodes[d.node].local = d.parent_inverse * fcg::translation (d.hinge)
-                                      * fcg::rotation_y (door_position * d.angle)
-                                      * fcg::translation (-d.hinge) * d.parent * d.rest;
+        for (const Door& door : doors)
+            model.nodes[door.node].local = door.parent_inverse * fcg::translation (door.hinge)
+                                         * fcg::rotation_y (door_position * door.angle)
+                                         * fcg::translation (-door.hinge) * door.parent * door.rest;
 
         // la cassa: sistema di riferimento sulla corda tra i perni, alla quota delle rotaie.
         // Il modello va girato di 180 gradi (la marcia è verso +z) e alzato fino a far
@@ -285,16 +298,16 @@ private:
     // Basta guardare avanti fino alla distanza di frenata verso il limite più basso.
     float limit_ahead () const
     {
-        float limit = max_speed;
+        float allowed = max_speed;
         for (float x = -half_length; x <= half_length; x += 1.0f)
-            limit = std::min (limit, limit_at (s + direction * x));
+            allowed = std::min (allowed, limit_at (s + direction * x));
         float braking = std::max (0.0f, speed * speed - tight_curve_speed * tight_curve_speed)
                       / (2.0f * service_brake);
         for (float d = 1.0f; d <= braking + 1.0f; d += 1.0f) {
             float v = limit_at (s + direction * (half_length + d));
-            limit = std::min (limit, std::sqrt (v * v + 2.0f * service_brake * d));
+            allowed = std::min (allowed, std::sqrt (v * v + 2.0f * service_brake * d));
         }
-        return limit;
+        return allowed;
     }
 };
 

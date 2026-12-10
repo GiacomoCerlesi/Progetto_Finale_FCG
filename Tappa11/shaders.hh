@@ -2,7 +2,8 @@
 #define SHADERS_HH
 
 // Caricamento, compilazione e collegamento degli shader (dal Lab07, hotshaders.hh).
-// Rispetto al Lab07: include scritti tutti esplicitamente (richiesto da Apple Clang).
+// Rispetto al Lab07: include scritti tutti esplicitamente (richiesto da Apple Clang); la classe
+// non si copia e, se la compilazione fallisce, libera gli oggetti OpenGL già creati.
 
 #include "glad/gl.h"
 
@@ -74,7 +75,7 @@ namespace fcg
     class Shaders
     {
     public:
-        GLuint program;
+        GLuint program = 0;
 
         Shaders () {
             load ();
@@ -89,6 +90,10 @@ namespace fcg
         ~Shaders () {
             clean ();
         }
+
+        // una copia cancellerebbe due volte lo stesso programma della GPU
+        Shaders (const Shaders&) = delete;
+        Shaders& operator= (const Shaders&) = delete;
 
 
         void load ()
@@ -154,6 +159,7 @@ namespace fcg
                 std::cerr << "Error compiling vertex shader: "
                           << getInfoLog (vertex, glGetShaderiv, glGetShaderInfoLog)
                           << std::endl;
+                glDeleteShader (vertex);
                 return false;
             }
 
@@ -167,6 +173,8 @@ namespace fcg
                 std::cerr << "Error compiling fragment shader: "
                           << getInfoLog (fragment, glGetShaderiv, glGetShaderInfoLog)
                           << std::endl;
+                glDeleteShader (vertex);
+                glDeleteShader (fragment);
                 return false;
             }
 
@@ -175,18 +183,20 @@ namespace fcg
             glAttachShader (program, fragment);
             glAttachShader (program, vertex);
             glLinkProgram (program);
+
+            // once shaders are attached, they can be deleted to free up memory
+            glDeleteShader (vertex);
+            glDeleteShader (fragment);
+
             // check for errors
             glGetProgramiv (program, GL_LINK_STATUS, &params);
             if (!params) {
                 std::cerr << "Error linking shaders: "
                           << getInfoLog (program, glGetProgramiv, glGetProgramInfoLog)
                           << std::endl;
+                glDeleteProgram (program);
                 return false;
             }
-
-            // once shaders are attached, they can be deleted to free up memory
-            glDeleteShader (vertex);
-            glDeleteShader (fragment);
 
             return true;
         }
@@ -195,12 +205,6 @@ namespace fcg
         {
             glUseProgram (program);
         }
-
-        // if the need to stop the program arises, this is how to do it
-        // void stop ()
-        // {
-        //     glUseProgram (0);
-        // }
     };
 
 }

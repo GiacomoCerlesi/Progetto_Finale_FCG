@@ -69,7 +69,8 @@ public:
 
         // Il centro del prato nel sistema della stazione: serve a trovare dove le strade
         // incontrano il bordo e quali campi ci stanno dentro.
-        const glm::vec3 center = glm::vec3 (glm::inverse (frame) * glm::vec4 (0.0f, 0.0f, 0.0f, 1.0f));
+        const glm::mat4 to_station = glm::inverse (frame); // dal mondo al sistema della stazione
+        const glm::vec3 center = glm::vec3 (to_station * glm::vec4 (0.0f, 0.0f, 0.0f, 1.0f));
         const float r = ground_radius - 1.0f;
         // metà della corda del bordo alla distanza d dal centro
         auto half_chord = [r] (float d) { return std::sqrt (r * r - d * d); };
@@ -109,7 +110,7 @@ public:
 
         std::vector<glm::vec2> rails; // punti del binario ogni 2 m, nel sistema della stazione
         for (float t = 0.0f; t < track.length (); t += 2.0f) {
-            glm::vec3 p = glm::vec3 (glm::inverse (frame) * glm::vec4 (track.position (t), 1.0f));
+            glm::vec3 p = glm::vec3 (to_station * glm::vec4 (track.position (t), 1.0f));
             rails.push_back ({p.x, p.z});
         }
 
