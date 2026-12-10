@@ -22,8 +22,8 @@ Obiettivo finale del progetto (lo stato di avanzamento è nella tabella delle ta
 - **Binari:** tracciato chiuso a forma di fagiolo, con rotaie e traversine generate lungo la curva.
 - **Treno:** un'automotrice diesel ispirata all'ALn 663, da un modello 3D scaricato (glTF),
   guidata dall'utente con accelerazione, frenata e inerzia.
-- **Camere:** camera libera per muoversi sopra il plastico e camera dal punto di vista del
-  treno, alternabili con un tasto.
+- **Camere:** camera libera per muoversi sopra il plastico, camera dalla cabina di guida e
+  camera di inseguimento attorno al treno, alternabili con un tasto.
 
 La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è in
 [RELAZIONE.md](RELAZIONE.md).
@@ -61,7 +61,7 @@ ciascuno con un proprio commit.
 | 06 | Il treno | automotrice diesel da un modello glTF scaricato, ferma sul binario |
 | 07 | Il movimento | il treno percorre il tracciato a velocità costante; la cassa poggia sui carrelli, che seguono le curve, e le ruote girano |
 | 08 | La guida | guida "a pedali" con inerzia, invertitore di marcia, 75 km/h in rettilineo, 50 e 35 in curva con frenata automatica anticipata |
-| 09 | La camera del treno | camera dal punto di vista del treno, alternata alla camera libera con un tasto |
+| 09 | Le camere del treno | tre camere alternate con `C`: libera, dalla cabina di guida (in marcia indietro da quella opposta), all'inseguimento attorno al treno |
 | 10 | La stazione | abitazione + banchina |
 | 11 | Il paesaggio | alberi e case sparsi + rifiniture |
 
@@ -145,6 +145,19 @@ Lasciando `I` e `K` il treno va per inerzia. Il limite è 75 km/h in rettilineo,
 curve della rientranza a nord e 35 km/h nelle due grandi curve alle estremità: prima di un
 tratto più lento il treno frena da solo se va troppo veloce. In basso a sinistra sono scritti
 velocità, velocità consentita e verso di marcia.
+
+### Camere del treno (dalla Tappa 09)
+
+| Comando | Azione |
+|---------|--------|
+| `C` | camera libera → cabina di guida → inseguimento → camera libera |
+| `W` / `S` (tenuti), sul treno | accelera / frena, come `I` / `K` |
+| trascinamento del mouse, frecce | in cabina girano la testa del macchinista (±120° di lato, ±60° in alto e in basso); all'inseguimento girano la camera attorno al treno |
+| `R` | riporta lo sguardo in avanti |
+| `1` / `2` / `3`, rotella del mouse | obiettivi e zoom, come per la camera libera |
+
+Sul treno `W` accelera e `S` frena, come `I` e `K`, che restano attivi insieme a `Spazio` e `V`;
+`A`/`D`/`E`/`Q` non hanno effetto. In marcia indietro la vista passa alla cabina opposta.
 
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 

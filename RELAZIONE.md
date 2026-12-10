@@ -15,7 +15,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 8. [Tappa 06 – Il treno](#8-tappa-06--il-treno)
 9. [Tappa 07 – Il movimento](#9-tappa-07--il-movimento)
 10. [Tappa 08 – La guida](#10-tappa-08--la-guida)
-11. [Risorse esterne e codice non sviluppato autonomamente](#11-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+11. [Tappa 09 – Le camere del treno](#11-tappa-09--le-camere-del-treno)
+12. [Risorse esterne e codice non sviluppato autonomamente](#12-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -198,7 +199,7 @@ ricoperto da una texture d'erba.
 - La classe **`Texture`** (`texture.hh`): carica un'immagine da file e la trasferisce sulla GPU.
 - Le **coordinate texture (uv)** nei vertici delle mesh.
 - Lo shader **`ground_textured`**, che colora il terreno leggendo la texture.
-- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 11).
+- La texture **Grass 004** di ambientCG (licenza CC0, vedi la sezione 12).
 
 ### Le scelte che ho fatto
 
@@ -728,7 +729,7 @@ La tabella della lunghezza d'arco è quindi abbastanza precisa: punti presi a pa
 - La **massicciata**: il letto di pietrisco su cui, nella Tappa 05, poggeranno traversine e
   rotaie. È un solido a sezione trapezoidale che segue tutta la curva (`make_ballast` in
   `track.hh`).
-- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 11).
+- La texture **Rocks 006** di ambientCG (licenza CC0, vedi la sezione 12).
 - Le **guide del tracciato**: la linea gialla e le sfere sui punti di controllo della 4/1 ora
   sono nascoste all'avvio e si mostrano o nascondono con il tasto `G`.
 
@@ -860,7 +861,7 @@ nuovo, riusando il più possibile quello che avevo già, senza perdere efficienz
 ### Cosa aggiunge
 
 - **1330 traversine** di legno, una ogni 60 cm, perpendicolari alla direzione di marcia, con la
-  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 11).
+  texture **Wood 062** di ambientCG (licenza CC0, vedi la sezione 12).
 - **Due rotaie** con un profilo a doppio T semplificato, a scartamento normale (1,435 m).
 - Un nuovo file, `railway.hh`, con le misure del binario e la costruzione di massicciata,
   traversine e rotaie.
@@ -1408,7 +1409,166 @@ velocità massima con il treno nelle grandi curve è 35,8 km/h e nelle curve del
 
 ---
 
-## 11. Risorse esterne e codice non sviluppato autonomamente
+## 11. Tappa 09 – Le camere del treno
+
+Il tasto `C` alterna ora **tre camere**: quella libera delle tappe precedenti, la **cabina di
+guida** e una camera di **inseguimento** che gira attorno al treno. La vista dalla cabina è la
+visuale in prima persona chiesta dai docenti, e da lì si può anche guidare: sulle camere del
+treno `W` e `S` accelerano e frenano, e i tasti della Tappa 08 restano attivi.
+
+![Tappa 09: le camere del treno, dalla cabina di guida e all'inseguimento](docs/img/tappa09.gif)
+
+### Cosa aggiunge
+
+| Elemento | Dove |
+|---|---|
+| sistemi di riferimento della cabina e del centro del treno | `Train::cab`, `Train::middle` |
+| posa del treno (cassa, carrelli, ruote) calcolata in `update` invece che in `draw` | `Train::pose` |
+| vista agganciata al treno, limiti di rotazione, cambio di camera | `Camera::follow`, `turn_view`, `next_view`, `update_matrices` |
+| tasto `C`; `W`/`S` guidano sulle camere del treno | `input.hh` (`drive_flag`) |
+| prima il treno, poi la camera | `Scene::update` |
+
+| Tasto | Azione |
+|---|---|
+| `C` | camera libera → cabina → inseguimento → camera libera |
+| `W` / `S` (tenuti), sul treno | accelera / frena, come `I` / `K` |
+| mouse e frecce, in cabina | girano la testa del macchinista: ±120° di lato, ±60° in alto e in basso |
+| mouse e frecce, all'inseguimento | girano la camera attorno al treno, sempre sopra di lui |
+| `R` | sul treno riporta lo sguardo in avanti; la camera libera torna al punto di partenza |
+| `1` / `2` / `3`, rotella | obiettivi e zoom, come per la camera libera |
+
+Sul treno `A`/`D`/`E`/`Q` non hanno effetto, perché la camera si muove con lui. `I`, `K`,
+`Spazio` e `V` funzionano con tutte le camere.
+
+### Scelta 1 – La camera è figlia del treno
+
+La matrice di vista è l'**inversa** della matrice che porta la camera nel mondo (slide 05). Per
+mettere la camera in cabina mi serviva quindi la sua posizione nel mondo, e ho valutato due
+strade:
+
+| Strada | Problema |
+|---|---|
+| ricavare occhio e direzione dal tracciato (punto *s* + 10 m e tangente) e costruire la vista con un *lookAt* | in curva il tracciato e la cassa non coincidono: la cassa è la corda tra i perni (Tappa 07), quindi la camera scivolerebbe rispetto alla cabina e si vedrebbero le pareti spostarsi |
+| **agganciare la camera alla cassa**, come un nodo del grafo della scena | nessuno: la camera si muove esattamente come la cabina |
+
+Ho scelto la seconda, che è anche il "trucco" della camera mobile delle slide 05: la camera è
+figlia del treno, come le ruote sono figlie dei carrelli.
+
+```
+M_cabina = M_cassa · R_y(0° o 180°) · T(occhio)
+V        = R_x(θ) · R_y(φ) · M_cabina⁻¹
+```
+
+È la stessa formula della camera libera, `R_x(θ) · R_y(φ) · T(−posizione)`, in cui la
+traslazione è sostituita dall'inversa di `M_cabina`; gli angoli θ e φ diventano la rotazione
+della testa. Per l'inversa uso `glm::inverse`. Trattandosi di una roto-traslazione, basterebbe
+`Rᵀ · T(−E)`, ma sono due inverse per frame, dal costo trascurabile, e il codice resta di una
+riga. La posizione dell'occhio, che serve al sole e al riflesso speculare, è l'ultima colonna
+di `V⁻¹`: una sola formula per tutte e tre le camere.
+
+Il treno fornisce i due sistemi di riferimento (`cab` e `middle`) e la camera li riceve a ogni
+frame (`follow`). In questo modo la camera non conosce il treno e il treno non conosce la camera.
+
+### Scelta 2 – Dove sta il macchinista
+
+Ho misurato la cabina anteriore sul modello: pavimento a y = −0,64 m, parabrezza a z = −11,1 m,
+parete verso il comparto passeggeri a z = −8,6 m. Il parabrezza è fatto di **due vetri
+laterali**, tra 0,58 e 1,25 m dal centro su ciascun lato e tra 0,56 e 1,20 m di altezza; nel
+mezzo c'è la porta frontale. Nella prima versione avevo messo l'occhio al centro della cabina,
+ma lì si guardava attraverso la porta e non dal parabrezza. Del resto, nelle automotrici il
+posto di guida non è al centro ma su un lato. Ho quindi spostato l'occhio **al posto di guida sul
+lato sinistro**, allineato al vetro sinistro:
+
+- **0,9 m a sinistra del centro**, a metà del vetro;
+- **1,55 m sopra il pavimento**, un po' più in alto degli occhi di una persona seduta e a metà
+  altezza del vetro, per vedere bene i binari davanti;
+- **1,1 m dietro il parabrezza**;
+- con lo sguardo iniziale **5° verso il basso**, sui binari.
+
+In **marcia indietro** la camera passa nella cabina opposta, come il macchinista che cambia
+cabina. Il modello è simmetrico, quindi basta ruotare il sistema di riferimento della cassa di
+180° prima di spostarsi all'occhio: è la `R_y(0° o 180°)` della formula. La rotazione porta con
+sé anche il lato, così l'occhio resta a sinistra rispetto al verso di marcia in entrambe le
+cabine.
+
+![Tappa 09: la vista dalla cabina di guida; il binario si vede dal vetro sinistro del parabrezza, a sinistra c'è il finestrino laterale](docs/img/tappa09_1.png)
+
+### Scelta 3 – L'inseguimento è una camera orbitante
+
+| Strada | Pro | Contro |
+|---|---|---|
+| camera fissa dietro il treno, agganciata alla cassa | una riga | non ci si può guardare intorno |
+| punto del tracciato dietro il treno + *lookAt* sul treno | in curva si vede il treno girare | serve una funzione *lookAt*, e la camera non si può ruotare |
+| **camera orbitante attorno al centro del treno** (slide 05) | il mouse gira attorno al treno; stessa formula della cabina | in curva gira insieme al treno |
+
+Ho scelto la **camera orbitante**:
+
+```
+V = T(0, 0, −ρ) · R_x(θ) · R_y(φ) · M_centro⁻¹
+```
+
+Con ρ = 0 è esattamente la vista della cabina: le due camere del treno condividono lo stesso
+codice e cambiano solo il sistema di riferimento, la distanza e i limiti degli angoli. Il centro
+è a metà del treno, 1 m sopra il pavimento; ρ = 30 m, poco più della lunghezza del treno
+(22,6 m), così all'inizio, con φ = 0° e θ = 15°, il treno si vede intero da dietro e dall'alto.
+θ resta tra 5° e 80°, così la camera non scende mai sotto il treno né nel prato. φ invece è
+libero e fa tutto il giro.
+
+### Scelta 4 – Un tasto per tre camere
+
+Ho valutato un tasto per ogni camera, ma un tasto solo che le alterna in sequenza è più facile
+da ricordare. Cambiando camera, quella libera ritrova la posizione e gli angoli che aveva;
+quelle del treno ripartono guardando in avanti. Per questo i loro angoli sono separati da quelli
+della camera libera. I limiti di rotazione dipendono dalla camera e stanno in una sola funzione,
+`turn_view`, usata sia dalle frecce sia dal mouse.
+
+### Scelta 5 – Sul treno W e S guidano
+
+Nella prima versione, sulle camere del treno `W`/`A`/`S`/`D` non facevano niente, perché la
+camera si muove con il treno. Provando il programma ho deciso di sfruttarli: sul treno **`W`
+accelera e `S` frena**, come `I` e `K`, così si guida con la stessa mano e con i tasti che
+chiunque associa a "avanti" e "indietro". `A` e `D` restano senza effetto, perché un treno non
+sterza. Non contraddice la scelta della Tappa 08 di non avere una "modalità guida": non c'è un
+tasto in più da ricordare, è la camera attiva a dire se `W` muove la camera o il treno, e `I`/`K`,
+`Spazio` e `V` funzionano sempre.
+
+Nel codice basta un parametro in più a `drive_flag`, e alla pressione la guida si controlla
+prima della camera. Il caso delicato è il **cambio di camera con il tasto premuto**: premendo `W`
+in cabina, passando alla camera libera e poi rilasciandolo, il rilascio verrebbe letto come
+"camera avanti" e il treno continuerebbe ad accelerare da solo. Per questo il rilascio spegne il
+tasto in **entrambi** i significati.
+
+### Problemi riscontrati e soluzioni
+
+**L'ordine dell'aggiornamento.** Fino alla Tappa 08 `Scene::update` muoveva prima la camera e
+poi il treno, e la posa del treno (cassa, carrelli, ruote) si calcolava in `draw`. Con la camera
+agganciata al treno, così avrebbe usato la posizione del frame precedente: a 75 km/h e 60 frame
+al secondo il treno avanza di 35 cm per frame, e la cabina si sarebbe spostata attorno
+all'occhio. L'ho notato prima di scrivere il codice e ho invertito l'ordine: si aggiorna prima
+il treno, che ora calcola la sua posa in `update` (`pose`); poi la camera riceve i sistemi di
+riferimento e calcola la vista. `Train::draw` si limita a disegnare.
+
+**La verifica senza grafica.** Prima di provare il programma ho controllato i conti con un piccolo
+programma di prova che usa le stesse classi, senza finestra, in tutti e due i versi di marcia:
+
+| Camera | Posizione rispetto al centro del treno | Altezza dal suolo | Sguardo |
+|---|---|---|---|
+| cabina | 10 m avanti nel verso di marcia, 0,9 m a sinistra | 3,3 m | in avanti, 5° verso il basso |
+| inseguimento | 29 m indietro | 11,2 m | in avanti, 15° verso il basso |
+
+### Limiti consapevoli
+
+- Non ci sono ombre: l'interno della cabina è illuminato dal sole come l'esterno, e sembra più
+  luminoso del vero.
+- La cabina è vuota: il modello non ha banco di manovra né sedile, quindi il lato del posto di
+  guida l'ho scelto io.
+- La camera di inseguimento gira rigidamente con il treno, senza ritardo né ammortizzazione, e
+  può attraversare gli oggetti: non c'è nessun controllo delle collisioni.
+- Il parabrezza è il vetro semitrasparente della Tappa 06: da dentro tinge un po' la scena.
+
+---
+
+## 12. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -1431,7 +1591,7 @@ iniziale.
 | `setup.hh` | classe `Setup` | titolo della finestra; percorso delle risorse (Tappa 03) |
 | `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang |
 | `matrices.hh` | `matrices.hh` | funzioni `inline`, `rotation_z` corretta |
-| `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima, posizione dell'occhio (Tappa 03) |
+| `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima, posizione dell'occhio (Tappa 03), camere del treno (Tappa 09) |
 | `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04); il cubo diventa `append_box`, che aggiunge un parallelepipedo a una mesh esistente (Tappa 05) |
 | `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 | `risorse/shaders/lit.*` | `shader_phong.vert` / `shader_phong.frag` | luce direzionale invece che puntiforme, colore di base da texture o da colore fisso (Tappa 03) |
