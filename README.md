@@ -1,29 +1,31 @@
 # Progetto Finale FCG – Simulatore di modellino di treno
 
-![Anteprima](docs/img/tappa03_1.png)
-
 Progetto finale del corso di **Fondamenti di Computer Graphics** (UniGe, a.a. 2025/26).
 
-Applicazione di grafica 3D in C++ che simula un modellino di treno: un plastico piatto con un
-tracciato chiuso a forma di fagiolo, un'automotrice diesel guidata dall'utente, una
-stazione e alcuni condomini come punti di riferimento. La scena si può osservare con una
-camera libera oppure dal punto di vista del treno.
+![Il risultato finale: il tracciato, la stazione con il treno fermo, il quartiere, le strade e i campi](docs/img/tappa11.png)
 
-Librerie: **SFML 3.0** (finestra e input), **OpenGL 4.1 core** con **glad** (grafica), **GLM** (calcoli),
-**cgltf** (lettura dei modelli 3D in formato glTF), **stb_easy_font** (scritte a schermo).
+Applicazione di grafica 3D in C++ che simula un modellino di treno. Su un plastico circolare
+ricoperto di prato corre un tracciato chiuso a forma di fagiolo; un'automotrice diesel, guidata
+dall'utente, ferma alla stazione di «Castell'Arquato», dietro la quale c'è un piccolo quartiere
+circondato da strade e campi coltivati. La scena si osserva con una camera libera, dalla cabina
+di guida o con una camera che insegue il treno.
+
+Librerie: **SFML 3.0** (finestra, input e immagini), **OpenGL 4.1 core** con **glad** (grafica),
+**GLM** (calcoli), **cgltf** (modelli 3D in formato glTF), **stb_easy_font** (scritte a schermo).
 
 ## Funzionalità principali
 
-Obiettivo finale del progetto (lo stato di avanzamento è nella tabella delle tappe):
-
-- **Scena 3D:** plastico piatto ricoperto di prato, cielo con il sole, una stazione, alcuni condomini, strade e campi coltivati.
+- **Scena 3D:** plastico circolare di 300 m di raggio con il prato, cielo con il sole, una
+  stazione con banchina e fabbricato viaggiatori, otto condomini, due strade e campi coltivati.
 - **Illuminazione:** il sole è una luce direzionale; modello di Phong calcolato per ogni pixel,
-  con un unico shader e materiali diversi per ogni oggetto.
-- **Binari:** tracciato chiuso a forma di fagiolo, con rotaie e traversine generate lungo la curva.
-- **Treno:** un'automotrice diesel ispirata all'ALn 663, da un modello 3D scaricato (glTF),
-  guidata dall'utente con accelerazione, frenata e inerzia.
-- **Camere:** camera libera per muoversi sopra il plastico, camera dalla cabina di guida e
-  camera di inseguimento attorno al treno, alternabili con un tasto.
+  con un unico shader e un materiale per ogni oggetto.
+- **Binari:** tracciato lungo 798 m con rettilinei, curve e raccordi; massicciata, traversine e
+  rotaie generate lungo la curva.
+- **Treno:** un'automotrice ispirata all'ALn 663, da un modello 3D scaricato. La cassa poggia
+  sui carrelli, che seguono le curve, e le ruote girano.
+- **Guida:** accelerazione, frenata, inerzia, invertitore di marcia, limiti di velocità in curva
+  con frenata automatica anticipata, velocità scritta a schermo; apertura delle porte in stazione.
+- **Camere:** camera libera, cabina di guida e inseguimento attorno al treno, alternate con `C`.
 
 La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è in
 [RELAZIONE.md](RELAZIONE.md).
@@ -36,12 +38,13 @@ Progetto_Finale_FCG/
 ├── CMakeLists.txt      un target per ogni tappa
 ├── README.md
 ├── RELAZIONE.md        relazione sulle tappe di sviluppo
-├── docs/img/           immagini usate da README e relazione
+├── docs/img/           immagini e animazioni usate da README e relazione
 ├── glad/               caricatore delle funzioni OpenGL 4.1 (libreria, come nei laboratori)
 ├── risorse/            shader, texture e modelli 3D, comuni a tutte le tappe
 ├── Tappa01/            sorgenti della tappa 1
 ├── Tappa02/            sorgenti della tappa 2
-└── ...
+├── ...
+└── Tappa11/            sorgenti della tappa 11 (versione finale)
 ```
 
 Ogni cartella `TappaXX` contiene una versione completa e autonoma del progetto; ogni tappa
@@ -107,6 +110,8 @@ cd build
 ./bin/Tappa01        # su Windows (Visual Studio): .\bin\Debug\Tappa01.exe
 ```
 
+La versione finale del progetto è la **Tappa 11** (`./bin/Tappa11`).
+
 ## Comandi
 
 ### Camera libera (dalla Tappa 01)
@@ -171,6 +176,18 @@ finché non sono chiuse il treno non riparte.
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
 ## Crediti delle risorse esterne
+
+### Librerie
+
+| Libreria | Uso | Licenza |
+|---|---|---|
+| [SFML 3.0.2](https://www.sfml-dev.org/) | finestra, contesto OpenGL, input, lettura delle immagini | zlib |
+| glad (dai laboratori del corso) | caricamento delle funzioni OpenGL 4.1 | (WTFPL o CC0-1.0) e Apache-2.0 |
+| [GLM 1.0.3](https://github.com/g-truc/glm) | vettori e matrici | MIT |
+| [cgltf 1.15](https://github.com/jkuhlmann/cgltf) (dalla Tappa 06) | lettura dei modelli glTF | MIT |
+| [stb_easy_font](https://github.com/nothings/stb) (dalla Tappa 08) | scritta della velocità | pubblico dominio / MIT |
+
+Tutte tranne glad vengono scaricate da CMake al primo build.
 
 ### Texture del prato (dalla Tappa 02)
 
@@ -269,4 +286,4 @@ by brunotag (https://sketchfab.com/brunotag) licensed under CC-BY-4.0
 
 La relazione è nel file [RELAZIONE.md](RELAZIONE.md): descrive lo scopo del progetto, cosa
 aggiunge ogni tappa, i problemi incontrati, le soluzioni adottate e le risorse esterne usate
-(compreso il codice scritto con l'aiuto di strumenti di AI). Viene aggiornata a ogni tappa.
+(compreso il codice scritto con l'aiuto di strumenti di AI), con immagini e animazioni di ogni tappa.
