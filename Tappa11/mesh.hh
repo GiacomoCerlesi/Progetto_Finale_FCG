@@ -15,6 +15,7 @@
 // posizionato a una mesh esistente (per le traversine).
 // Dalla Tappa 04: il tipo di primitiva è un parametro (triangoli, oppure linee per il
 // tracciato), con GL_TRIANGLES come valore predefinito.
+// Dalla Tappa 11: append_cone, un cono a facce piane (la chioma degli alberi).
 
 #include "glad/gl.h"
 
@@ -180,6 +181,54 @@ inline void append_box (std::vector<float>& vertices, std::vector<unsigned int>&
         }
         indices.insert (indices.end (), {first, first + 1, first + 2,
                                          first, first + 2, first + 3});
+    }
+}
+
+// Aggiunge un cono di "sides" facce: base di raggio "radius" a y = 0 e punta a y = height, nel
+// sistema di "place". Come nel parallelepipedo, ogni faccia laterale ha i suoi vertici e la sua
+// normale: con poche facce il cono resta sfaccettato, come gli alberi dei primi simulatori. La
+// base è piana, quindi i suoi vertici, tutti con la stessa normale, sono condivisi. Le normali
+// si calcolano dai vertici già nel mondo, così sono giuste per qualunque "place". La texture si
+// ripete in metri: u lungo il lato della base, v verso la punta.
+inline void append_cone (std::vector<float>& vertices, std::vector<unsigned int>& indices,
+                         const glm::mat4& place, float radius, float height, int sides, float tile = 1.0f)
+{
+    const float pi = 3.14159265358979f;
+    auto world = [&] (glm::vec3 p) { return glm::vec3 (place * glm::vec4 (p, 1.0f)); };
+    auto add_vertex = [&] (glm::vec3 w, glm::vec3 n, glm::vec2 uv) {
+        vertices.insert (vertices.end (), {w.x, w.y, w.z, n.x, n.y, n.z, uv.x / tile, uv.y / tile});
+    };
+    // i punti della base girano da +x verso -z: visto da fuori, (b[i], b[i+1], punta) è antiorario
+    auto base = [&] (int i) {
+        const float a = 2.0f * pi * (float) i / (float) sides;
+        return glm::vec3 (radius * std::cos (a), 0.0f, -radius * std::sin (a));
+    };
+    const glm::vec3 apex = world ({0.0f, height, 0.0f});
+    const float edge = 2.0f * radius * std::sin (pi / (float) sides); // lato della base
+    const float inner = radius * std::cos (pi / (float) sides);       // dal centro a metà di un lato
+    const float slant = std::sqrt (height * height + inner * inner);  // altezza di una faccia
+
+    for (int i = 0; i < sides; ++i) {
+        const glm::vec3 b0 = world (base (i)), b1 = world (base (i + 1));
+        const glm::vec3 n = glm::normalize (glm::cross (b1 - b0, apex - b0));
+        const unsigned int first = (unsigned int) (vertices.size () / 8);
+        add_vertex (b0, n, {0.0f, 0.0f});
+        add_vertex (b1, n, {edge, 0.0f});
+        add_vertex (apex, n, {0.5f * edge, slant});
+        indices.insert (indices.end (), {first, first + 1, first + 2});
+    }
+
+    // la base, rivolta verso il basso (si vede guardando l'albero da sotto): un ventaglio di
+    // triangoli attorno al centro, con i vertici condivisi
+    const glm::vec3 center = world (glm::vec3 (0.0f));
+    const glm::vec3 down = glm::normalize (glm::cross (world (base (1)) - center, world (base (0)) - center));
+    const unsigned int first = (unsigned int) (vertices.size () / 8);
+    add_vertex (center, down, {0.0f, 0.0f});
+    for (int i = 0; i < sides; ++i) {
+        const glm::vec3 b = base (i);
+        add_vertex (world (b), down, {b.x, b.z});
+        const unsigned int next = (unsigned int) ((i + 1) % sides);
+        indices.insert (indices.end (), {first, first + 1 + next, first + 1 + (unsigned int) i});
     }
 }
 

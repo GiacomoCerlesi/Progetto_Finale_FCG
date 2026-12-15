@@ -22,7 +22,7 @@
 //   10/1 la banchina di calcestruzzo, dalla 10/2 il fabbricato viaggiatori (modello glTF),
 //   dalla 10/3 la linea gialla e il cartello con il nome, dalla 10/4 le porte del treno;
 // - dalla Tappa 11, il paesaggio: otto condomini con i marciapiedi dietro la stazione, due
-//   strade e i campi coltivati (landscape.hh).
+//   strade, i campi coltivati e gli alberi (landscape.hh).
 // I solidi di prova della sottotappa 3/3 sono stati tolti: avevano solo il compito di
 // verificare l'illuminazione.
 

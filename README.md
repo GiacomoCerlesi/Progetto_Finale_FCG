@@ -7,7 +7,7 @@ Progetto finale del corso di **Fondamenti di Computer Graphics** (UniGe, a.a. 20
 Applicazione di grafica 3D in C++ che simula un modellino di treno. Su un plastico circolare
 ricoperto di prato corre un tracciato chiuso a forma di fagiolo; un'automotrice diesel, guidata
 dall'utente, ferma alla stazione di «Castell'Arquato», dietro la quale c'è un piccolo quartiere
-circondato da strade e campi coltivati. La scena si osserva con una camera libera, dalla cabina
+circondato da strade, campi coltivati e alberi. La scena si osserva con una camera libera, dalla cabina
 di guida o con una camera che insegue il treno.
 
 Librerie: **SFML 3.0** (finestra, input e immagini), **OpenGL 4.1 core** con **glad** (grafica),
@@ -16,7 +16,8 @@ Librerie: **SFML 3.0** (finestra, input e immagini), **OpenGL 4.1 core** con **g
 ## Funzionalità principali
 
 - **Scena 3D:** plastico circolare di 300 m di raggio con il prato, cielo con il sole, una
-  stazione con banchina e fabbricato viaggiatori, otto condomini, due strade e campi coltivati.
+  stazione con banchina e fabbricato viaggiatori, otto condomini, due strade, campi coltivati e
+  circa 280 abeti in filari e boschetti.
 - **Illuminazione:** il sole è una luce direzionale; modello di Phong calcolato per ogni pixel,
   con un unico shader e un materiale per ogni oggetto.
 - **Binari:** tracciato lungo 798 m con rettilinei, curve e raccordi; massicciata, traversine e
@@ -66,7 +67,7 @@ ciascuno con un proprio commit.
 | 08 | La guida | guida "a pedali" con inerzia, invertitore di marcia, 75 km/h in rettilineo, 50 e 35 in curva con frenata automatica anticipata |
 | 09 | Le camere del treno | tre camere alternate con `C`: libera, dalla cabina di guida (in marcia indietro da quella opposta), all'inseguimento attorno al treno |
 | 10 | La stazione | banchina (10/1), fabbricato viaggiatori (10/2), linea gialla e cartello «Castell'Arquato» (10/3), apertura delle porte del treno (10/4) |
-| 11 | Il paesaggio | otto condomini dietro la stazione, due strade e i campi coltivati |
+| 11 | Il paesaggio | otto condomini dietro la stazione, due strade, i campi coltivati e gli alberi |
 
 ## Compilazione
 
@@ -242,6 +243,15 @@ Tutte tranne glad vengono scaricate da CMake al primo build.
 | Fonte | [Road 007](https://ambientcg.com/view?id=Road007), [Ground 048](https://ambientcg.com/view?id=Ground048) e [Ground 104](https://ambientcg.com/view?id=Ground104) di ambientCG, mappe *Color* a 1K (1024×1024) |
 | Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
 | Uso | la strada (una copia è larga quanto la carreggiata, 7,5 m) e i campi di terra arata e di stoppie (una copia ogni 2 m) |
+
+### Texture degli alberi (dalla Tappa 11)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/moss004_color.jpg`, `bark014_color.jpg` |
+| Fonte | [Moss 004](https://ambientcg.com/view?id=Moss004) e [Bark 014](https://ambientcg.com/view?id=Bark014) di ambientCG, mappe *Color* a 1K (1024×1024) |
+| Licenza | [CC0 1.0](https://docs.ambientcg.com/license/) (pubblico dominio) |
+| Uso | la chioma a cono degli abeti (una copia ogni 2 m) e il tronco (una copia ogni metro) |
 
 ### Modello del treno (dalla Tappa 06)
 

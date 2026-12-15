@@ -2,8 +2,8 @@
 #define LANDSCAPE_HH
 
 // Il paesaggio (dalla Tappa 11): attorno alla stazione un piccolo quartiere di otto condomini
-// con i marciapiedi, due strade che lo collegano al bordo del prato e, nel resto del prato,
-// campi coltivati.
+// con i marciapiedi, due strade che lo collegano al bordo del prato, nel resto del prato
+// campi coltivati e, negli spazi liberi, alberi: filari lungo le strade e boschetti.
 //
 // Tutto è descritto nel sistema di riferimento della stazione (track_frame: x verso l'esterno
 // del tracciato, z nel verso di marcia) e costruito una volta all'avvio con i vertici già nel
@@ -23,7 +23,9 @@
 //        +---------------------------------------------------> x: distanza dal binario
 //            0          1,65 ... 14,4  30-42  54-61  73-87       (verso l'esterno)
 //
-// I campi riempiono il resto del prato, lontano da binario, quartiere e strade.
+// I campi riempiono il resto del prato, lontano da binario, quartiere e strade. Gli alberi sono
+// abeti essenziali, come quelli dei primi simulatori di guida: un tronco (append_box) e una
+// chioma a cono di poche facce (append_cone).
 
 #include <glm/glm.hpp>
 
@@ -114,6 +116,12 @@ public:
             rails.push_back ({p.x, p.z});
         }
 
+        // le zone già occupate, per gli alberi: stazione, condomini con i marciapiedi, strade e campi
+        std::vector<Rect> taken = {station_area, street, cross};
+        for (const Block& k : blocks)
+            taken.push_back ({k.x - 0.5f * k.depth - sidewalk_width, k.x + 0.5f * k.depth + sidewalk_width,
+                              k.z - 0.5f * k.length - sidewalk_width, k.z + 0.5f * k.length + sidewalk_width});
+
         Builder fields[2]; // terra arata, stoppie
         const int n = (int) (2.0f * ground_radius / (field_width + field_gap)) + 1;
         for (int i = 0; i < n; ++i)
@@ -132,9 +140,67 @@ public:
                 fields[kind % 2].box (frame * fcg::translation (x0 + 0.5f * field_width, 0.5f * flat_height,
                                                                 z0 + 0.5f * field_length),
                                       {field_width, flat_height, field_length}, field_tile);
+                taken.push_back (field);
             }
         add (textures_dir + "ground048_color.jpg", fields[0]);
         add (textures_dir + "ground104_color.jpg", fields[1]);
+
+        // Alberi. Un punto è libero se sta dentro il prato, lontano dal binario e a più di
+        // "margin" dalle zone occupate, alberi già piantati compresi.
+        auto is_free = [&] (glm::vec2 p, float margin) {
+            const Rect spot = {p.x, p.x, p.y, p.y};
+            return glm::length (p - glm::vec2 (center.x, center.z)) < r - margin
+                && !spot.near (rails, tree_rail_margin)
+                && std::none_of (taken.begin (), taken.end (),
+                                 [&] (const Rect& q) { return spot.overlaps (q, margin); });
+        };
+        std::vector<glm::vec2> spots;
+        auto plant = [&] (glm::vec2 p) {
+            if (is_free (p, tree_margin)) {
+                spots.push_back (p);
+                taken.push_back ({p.x, p.x, p.y, p.y});
+            }
+        };
+        // filari sui due lati di ogni strada; quelli della traversa partono un passo dopo la
+        // via, così all'incrocio non si sovrappongono
+        for (float side : {-1.0f, 1.0f}) {
+            const float offset = side * (0.5f * road_width + row_offset);
+            for (float z = street.z0; z <= street.z1; z += row_step)
+                plant ({street_x + offset, z});
+            for (float x = cross_begin + row_step; x <= cross_end; x += row_step)
+                plant ({x, cross_z + offset});
+        }
+        // boschetti negli spazi rimasti vuoti: i centri stanno su una griglia, uno su tre è
+        // saltato perché i boschetti non sembrino in fila. Gli alberi di un boschetto sono
+        // disposti a spirale con passo angolare aureo, che riempie il cerchio in modo uniforme
+        // senza sovrapporli.
+        const int m = (int) (2.0f * ground_radius / grove_step) + 1;
+        for (int c = 0; c < m * m; ++c) {
+            if (hash01 ((unsigned int) c + 5000u) < 1.0f / 3.0f)
+                continue;
+            const glm::vec2 g = glm::vec2 (center.x, center.z) - ground_radius
+                              + grove_step * glm::vec2 ((float) (c % m), (float) (c / m));
+            if (!is_free (g, grove_radius))
+                continue;
+            for (int i = 0; i < grove_size; ++i) {
+                const float ai = golden_angle * (float) i;
+                plant (g + grove_spacing * std::sqrt ((float) i) * glm::vec2 (std::cos (ai), std::sin (ai)));
+            }
+        }
+        // ogni albero ha altezza e rotazione proprie, da un numero pseudo-casuale fisso
+        Builder canopies, trunks;
+        for (size_t k = 0; k < spots.size (); ++k) {
+            const float scale = 0.8f + 0.5f * hash01 ((unsigned int) k);
+            const glm::mat4 place = frame * fcg::translation (spots[k].x, 0.0f, spots[k].y)
+                                  * fcg::rotation_y (360.0f * hash01 ((unsigned int) k + 1000u))
+                                  * fcg::scaling (scale);
+            trunks.box (place * fcg::translation (0.0f, 0.5f * trunk_height, 0.0f),
+                        {trunk_width, trunk_height, trunk_width}, 1.0f);
+            canopies.cone (place * fcg::translation (0.0f, canopy_base, 0.0f), canopy_radius, canopy_height,
+                           canopy_sides, 2.0f);
+        }
+        add (textures_dir + "bark014_color.jpg", trunks);
+        add (textures_dir + "moss004_color.jpg", canopies);
     }
 
     void draw (LitProgram& lit) const
@@ -172,6 +238,33 @@ private:
     static constexpr float field_margin = 12.0f; // distanza minima da binario, quartiere e strade
     static constexpr float field_tile = 2.0f;
 
+    // Un abete, in metri, prima della scala casuale (0,8-1,3): tronco quadrato e chioma a cono
+    // di 8 facce che parte poco sotto la cima del tronco.
+    static constexpr float trunk_width = 0.35f;
+    static constexpr float trunk_height = 2.0f;
+    static constexpr float canopy_base = 1.6f;
+    static constexpr float canopy_radius = 2.0f;
+    static constexpr float canopy_height = 7.5f;
+    static constexpr int canopy_sides = 8;
+
+    static constexpr float tree_margin = 3.0f;       // da strade, campi, condomini e altri alberi
+    static constexpr float tree_rail_margin = 8.0f;  // dal binario
+    static constexpr float row_offset = 3.5f;        // filari: distanza dal bordo della strada
+    static constexpr float row_step = 15.0f;         // filari: distanza tra due alberi
+    static constexpr float grove_step = 40.0f;       // boschetti: passo della griglia dei centri
+    static constexpr float grove_radius = 12.0f;     // boschetti: spazio libero attorno al centro
+    static constexpr int grove_size = 9;             // boschetti: alberi per boschetto
+    static constexpr float grove_spacing = 3.2f;     // boschetti: passo della spirale
+    static constexpr float golden_angle = 2.39996323f; // 137,5° in radianti
+
+    // numero pseudo-casuale in [0, 1) da un intero, uguale su ogni sistema
+    static float hash01 (unsigned int k)
+    {
+        k *= 2654435761u;
+        k ^= k >> 16;
+        return (float) (k % 10000u) / 10000.0f;
+    }
+
     // Un rettangolo della pianta, nel sistema della stazione
     struct Rect
     {
@@ -187,6 +280,9 @@ private:
                 return p.x > x0 - margin && p.x < x1 + margin && p.y > z0 - margin && p.y < z1 + margin; });
         }
     };
+
+    // la stazione nel suo sistema di riferimento: banchina ed edificio viaggiatori
+    static constexpr Rect station_area = {0.0f, 15.0f, -20.0f, 20.0f};
 
     // il rettangolo sta tutto nel cerchio se ci stanno i suoi quattro angoli
     static bool inside (const Rect& q, glm::vec3 center, float r)
@@ -207,6 +303,10 @@ private:
         void box (const glm::mat4& place, glm::vec3 size, float tile)
         {
             append_box (vertices, indices, place, size, tile);
+        }
+        void cone (const glm::mat4& place, float radius, float height, int sides, float tile)
+        {
+            append_cone (vertices, indices, place, radius, height, sides, tile);
         }
     };
 

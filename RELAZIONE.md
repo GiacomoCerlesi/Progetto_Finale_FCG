@@ -803,9 +803,9 @@ più interno, dove non si vede; se il tasto O viene ignorato non compare nessun 
 ## 13. Tappa 11 – Il paesaggio
 
 L'obiettivo è riempire il prato, che finora era vuoto: otto condomini in un piccolo quartiere
-dietro la stazione, come un paese attorno alla sua fermata, due strade e i campi coltivati della
-pianura attorno a Castell'Arquato. Tutto sta in `landscape.hh` (classe `Landscape`), con sei
-texture CC0 di ambientCG.
+dietro la stazione, come un paese attorno alla sua fermata, due strade, i campi coltivati della
+pianura attorno a Castell'Arquato e, negli spazi rimasti liberi, gli alberi. Tutto sta in
+`landscape.hh` (classe `Landscape`), con otto texture CC0 di ambientCG.
 
 ![Tappa 11: il quartiere dietro la stazione, le strade e i campi](docs/img/tappa11.png)
 
@@ -848,13 +848,50 @@ Le posizioni scritte a mano sarebbero state 75 righe di numeri, quelle casuali a
 controlli sulle sovrapposizioni. Il tipo di campo viene da una formula fissa sugli indici,
 (7i + 11j + 3ij) mod 5: sembra casuale ma è uguale a ogni avvio.
 
+### Gli alberi
+
+Il prato restava vuoto tra i campi, dentro l'ovale del tracciato e lungo il bordo. Per riempirlo
+ho preso l'idea dei primi simulatori di guida, dove gli alberi erano abeti essenziali: nessun
+dettaglio, ma riempiono lo spazio e danno il senso della distanza. Ho valutato tre strade:
+
+| Strada | Problema |
+|---|---|
+| modello scaricato | le foglie sono texture ritagliate dalla trasparenza, che lo shader `lit` non gestisce: serviva uno shader nuovo |
+| due rettangoli incrociati con la sagoma di un albero | stesso problema: la sagoma è una texture trasparente |
+| **un tronco e una chioma a cono, generati nel codice** | nessuno: solo geometria, come i condomini |
+
+Il tronco è un `append_box` con la corteccia **Bark 014**. Per la chioma ho scritto
+**`append_cone`** in `mesh.hh`: un cono di 8 facce, ognuna con i suoi vertici e la sua normale,
+come le facce del parallelepipedo, così resta sfaccettato come negli alberi di quei simulatori.
+L'ordine dei vertici, antiorario visto da fuori, l'ho verificato con il prodotto vettoriale come
+per la massicciata, e la normale di ogni faccia è proprio quel prodotto, calcolato sui vertici già
+nel mondo. La base, piana, condivide invece i suoi vertici: 33 vertici per cono invece di 48. La texture della chioma è
+un muschio scuro, **Moss 004**: ambientCG non ha texture di aghi, e da lontano un muschio fitto è
+indistinguibile da una chioma. Ogni albero ha una scala tra 0,8 e 1,3 (da 7 a 12 m) e una
+rotazione propria, da un numero pseudo-casuale calcolato con interi, uguale su ogni sistema.
+
+Gli alberi sono disposti in due modi, entrambi con la stessa regola: un albero resta solo se cade
+in un punto libero, cioè dentro il prato, ad almeno 8 m dal binario e a 3 m da stazione,
+condomini, strade, campi e alberi già piantati.
+
+- **Filari** sui due lati delle strade, un albero ogni 15 m, come i viali della pianura.
+- **Boschetti** negli spazi rimasti vuoti: i centri stanno su una griglia di 40 m, uno su tre
+  saltato perché non sembrino in fila, e un boschetto nasce solo dove c'è un cerchio libero di
+  12 m. I suoi 9 alberi sono disposti a **spirale con passo angolare aureo** (137,5°, raggio
+  proporzionale a √i), che riempie il cerchio in modo uniforme senza sovrapporli.
+
+### Efficienza e verifica
+
 Tutto il paesaggio è costruito una volta all'avvio, con i vertici già nel mondo come le
-traversine, in una mesh per texture: **sette chiamate di disegno** per circa 2200 vertici. Con un
-programma di prova ho verificato le distanze dal binario (minimo 26 m) e, disegnando la mappa
-dall'alto, che nessun campo cada su binario, quartiere o strade.
+traversine, in una mesh per texture: **nove chiamate di disegno** per circa 18 100 vertici, di cui
+circa 16 000 per i 282 alberi. Con un programma di prova, che costruisce il paesaggio senza
+OpenGL, ho verificato le distanze dal binario (minimo 26 m per i condomini, 8,3 m per gli alberi)
+e, disegnando la mappa dall'alto, che nessun campo o albero cada su binario, stazione, quartiere
+o strade.
 
 **Limiti consapevoli:** il tetto dei condomini mostra la facciata; le facciate sono di edifici di
-città, più alti delle case di un paese; strade e campi finiscono di netto sul bordo del prato.
+città, più alti delle case di un paese; strade e campi finiscono di netto sul bordo del prato;
+gli alberi sono tutti della stessa specie, e quelli dei boschetti a volte si toccano con la chioma.
 
 ---
 
@@ -882,7 +919,7 @@ iniziale.
 | `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang |
 | `matrices.hh` | `matrices.hh` | funzioni `inline`, `rotation_z` corretta |
 | `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima, posizione dell'occhio (Tappa 03), camere del treno (Tappa 09) |
-| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04); il cubo diventa `append_box`, che aggiunge un parallelepipedo a una mesh esistente (Tappa 05) |
+| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04); il cubo diventa `append_box`, che aggiunge un parallelepipedo a una mesh esistente (Tappa 05); `append_cone` per la chioma degli alberi (Tappa 11) |
 | `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 | `risorse/shaders/lit.*` | `shader_phong.vert` / `shader_phong.frag` | luce direzionale invece che puntiforme, colore di base da texture o da colore fisso (Tappa 03) |
 
@@ -896,6 +933,7 @@ iniziale.
 | `risorse/textures/concrete034_color.jpg` | [Concrete 034](https://ambientcg.com/view?id=Concrete034) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/facade018a_color.jpg`, `facade020a_color.jpg`, `facade022a_color.jpg` | [Facade 018 A](https://ambientcg.com/view?id=Facade018A), [020 A](https://ambientcg.com/view?id=Facade020A) e [022 A](https://ambientcg.com/view?id=Facade022A) di ambientCG, mappe *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/road007_color.jpg` | [Road 007](https://ambientcg.com/view?id=Road007) di ambientCG, mappa *Color* 1K | CC0 1.0 (pubblico dominio) |
+| `risorse/textures/moss004_color.jpg`, `bark014_color.jpg` | [Moss 004](https://ambientcg.com/view?id=Moss004) e [Bark 014](https://ambientcg.com/view?id=Bark014) di ambientCG, mappe *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/textures/ground048_color.jpg`, `ground104_color.jpg` | [Ground 048](https://ambientcg.com/view?id=Ground048) e [Ground 104](https://ambientcg.com/view?id=Ground104) di ambientCG, mappe *Color* 1K | CC0 1.0 (pubblico dominio) |
 | `risorse/models/aln663/` | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), Sketchfab; senza le *normal map* | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `risorse/models/fermata/` | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), Sketchfab; nella scena solo l'edificio; dalla 10/3 la scritta «GALDO» è cancellata dalla texture | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |

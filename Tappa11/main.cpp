@@ -1,6 +1,6 @@
 // Progetto Finale FCG - Tappa 11: il paesaggio
 //
-// Otto condomini con i marciapiedi dietro la stazione, due strade e i campi coltivati.
+// Otto condomini con i marciapiedi dietro la stazione, due strade, i campi coltivati e gli alberi.
 // Treno, camere e stazione sono quelli delle Tappe 08-10.
 
 // Dalla Tappa 03 il codice è diviso per responsabilità:
@@ -15,7 +15,7 @@
 //   model.hh    modelli 3D letti da file glTF (dalla Tappa 06)
 //   train.hh    il treno in movimento (dalla Tappa 07)
 //   station.hh  la stazione (dalla Tappa 10)
-//   landscape.hh  il paesaggio: condomini, strade e campi (dalla Tappa 11)
+//   landscape.hh  il paesaggio: condomini, strade, campi e alberi (dalla Tappa 11)
 
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h
