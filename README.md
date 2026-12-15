@@ -28,6 +28,8 @@ Librerie: **SFML 3.0** (finestra, input e immagini), **OpenGL 4.1 core** con **g
   con frenata automatica anticipata, velocità scritta a schermo; apertura delle porte in stazione.
 - **Camere:** camera libera, cabina di guida e inseguimento attorno al treno, alternate con `C`.
 - **Cabina di guida:** banco di manovra con il tachimetro, la cui lancetta segna la velocità.
+- **Suono:** motore che sale di giri con la trazione, stridio dei freni e tromba, in audio 3D:
+  l'ascoltatore è la camera.
 
 La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è in
 [RELAZIONE.md](RELAZIONE.md).
@@ -42,7 +44,7 @@ Progetto_Finale_FCG/
 ├── RELAZIONE.md        relazione sulle tappe di sviluppo
 ├── docs/img/           immagini e animazioni usate da README e relazione
 ├── glad/               caricatore delle funzioni OpenGL 4.1 (libreria, come nei laboratori)
-├── risorse/            shader, texture e modelli 3D, comuni a tutte le tappe
+├── risorse/            shader, texture, modelli 3D e suoni, comuni a tutte le tappe
 ├── Tappa01/            sorgenti della tappa 1
 ├── Tappa02/            sorgenti della tappa 2
 ├── ...
@@ -69,7 +71,7 @@ ciascuno con un proprio commit.
 | 09 | Le camere del treno | tre camere alternate con `C`: libera, dalla cabina di guida (in marcia indietro da quella opposta), all'inseguimento attorno al treno |
 | 10 | La stazione | banchina (10/1), fabbricato viaggiatori (10/2), linea gialla e cartello «Castell'Arquato» (10/3), apertura delle porte del treno (10/4) |
 | 11 | Il paesaggio | otto condomini dietro la stazione, due strade, i campi coltivati e gli alberi |
-| 12 | La cabina di guida | banco di manovra nelle due cabine del treno, con il tachimetro che segna la velocità |
+| 12 | La cabina di guida | banco di manovra nelle due cabine, con il tachimetro che segna la velocità (12/1); suono del treno: motore, freni e tromba (12/2) |
 
 ## Compilazione
 
@@ -176,6 +178,17 @@ Sul treno `W` accelera e `S` frena, come `I` e `K`, che restano attivi insieme a
 Le porte si aprono solo a treno fermo con tutto il treno sulla banchina (all'avvio lo è);
 finché non sono chiuse il treno non riparte.
 
+### Suono (dalla Tappa 12)
+
+| Comando | Azione |
+|---------|--------|
+| `T` | tromba |
+| `M` | toglie / rimette l'audio |
+
+Il motore è sempre acceso e sale di giri quando c'è trazione; i freni si sentono frenando con
+`K`/`S` o con `Spazio`. Il suono viene dal treno: con la camera libera si sente più piano da
+lontano.
+
 I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
 ## Crediti delle risorse esterne
@@ -184,7 +197,7 @@ I tasti si riferiscono alla posizione fisica sulla tastiera (layout QWERTY).
 
 | Libreria | Uso | Licenza |
 |---|---|---|
-| [SFML 3.0.2](https://www.sfml-dev.org/) | finestra, contesto OpenGL, input, lettura delle immagini | zlib |
+| [SFML 3.0.2](https://www.sfml-dev.org/) | finestra, contesto OpenGL, input, lettura delle immagini, audio (dalla Tappa 12) | zlib |
 | glad (dai laboratori del corso) | caricamento delle funzioni OpenGL 4.1 | (WTFPL o CC0-1.0) e Apache-2.0 |
 | [GLM 1.0.3](https://github.com/g-truc/glm) | vettori e matrici | MIT |
 | [cgltf 1.15](https://github.com/jkuhlmann/cgltf) (dalla Tappa 06) | lettura dei modelli glTF | MIT |
@@ -302,6 +315,15 @@ by brunotag (https://sketchfab.com/brunotag) licensed under CC-BY-4.0
 | Fonte | generato per il progetto con uno script Python (Pillow) |
 | Carattere | DejaVu Sans Condensed Bold, [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
 | Uso | il quadrante del tachimetro sul banco di manovra |
+
+### Suoni del treno (dalla Tappa 12)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/sounds/motore.wav`, `freno.wav`, `tromba.wav` |
+| Fonte | da [Freesound](https://freesound.org): [Taiwan Alishan forest railway Zhaoping Station – Diesel Train Idling](https://freesound.org/people/BayTsai/sounds/860233/) di BayTsai (motore), [Train braking](https://freesound.org/people/jankooiker/sounds/237939/) di jankooiker (freni), [Diesel Locomotive Horn – 2300 Class](https://freesound.org/people/JotrainG/sounds/662553/) di JotrainG (tromba) |
+| Licenza | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (pubblico dominio) |
+| Uso | motore e freni tagliati, convertiti in mono e resi ripetibili senza salti; la tromba così com'è |
 
 ## Relazione
 

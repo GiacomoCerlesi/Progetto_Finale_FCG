@@ -4,13 +4,14 @@
 // Gestione dell'input: tastiera e mouse -> comandi della camera (dalla Tappa 03 in un file
 // separato; il codice è quello delle tappe precedenti, prima contenuto in main.cpp).
 // Dalla Tappa 08 anche i comandi di guida del treno, dalla Tappa 09 il cambio di camera,
-// dalla Tappa 10 le porte del treno.
+// dalla Tappa 10 le porte del treno, dalla sottotappa 12/2 tromba e audio.
 
 #include "glad/gl.h"
 
 #include <SFML/Window.hpp>
 
 #include "camera.hh"
+#include "sound.hh"
 #include "train.hh"
 
 
@@ -56,7 +57,7 @@ inline void handle (const sf::Event::Resized& resized, Camera& camera)
 }
 
 inline void handle (const sf::Event::KeyPressed& key, Camera& camera, Train& train,
-                    bool& show_guides, bool& running)
+                    TrainSound& sound, bool& show_guides, bool& running)
 {
     // la guida per prima: sul treno W e S sono comandi di guida, non della camera
     bool on_train = camera.view != Camera::View::free;
@@ -99,6 +100,12 @@ inline void handle (const sf::Event::KeyPressed& key, Camera& camera, Train& tra
         return;
     case sf::Keyboard::Scancode::O:     // dalla Tappa 10: porte, in stazione
         train.toggle_doors ();
+        return;
+    case sf::Keyboard::Scancode::T:     // dalla 12/2: tromba
+        sound.sound_horn ();
+        return;
+    case sf::Keyboard::Scancode::M:     // dalla 12/2: audio sì / no
+        sound.toggle_mute ();
         return;
     default:
         return;
@@ -171,15 +178,15 @@ inline void handle (const sf::Event::FocusLost&, Camera& camera, Train& train, M
 
 
 // smista un evento di SFML al gestore corrispondente
-inline void handle_event (const sf::Event& event, Camera& camera, Train& train, MouseDrag& drag,
-                          bool& show_guides, bool& running)
+inline void handle_event (const sf::Event& event, Camera& camera, Train& train, TrainSound& sound,
+                          MouseDrag& drag, bool& show_guides, bool& running)
 {
     if (event.is<sf::Event::Closed> ())
         running = false;
     else if (const auto* resized = event.getIf<sf::Event::Resized> ())
         handle (*resized, camera);
     else if (const auto* key_pressed = event.getIf<sf::Event::KeyPressed> ())
-        handle (*key_pressed, camera, train, show_guides, running);
+        handle (*key_pressed, camera, train, sound, show_guides, running);
     else if (const auto* key_released = event.getIf<sf::Event::KeyReleased> ())
         handle (*key_released, camera, train);
     else if (const auto* button_pressed = event.getIf<sf::Event::MouseButtonPressed> ())

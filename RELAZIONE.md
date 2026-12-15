@@ -902,12 +902,21 @@ gli alberi sono tutti della stessa specie, e quelli dei boschetti a volte si toc
 Rivedendo il progetto finito mi sono accorto di un vuoto: dalla cabina della Tappa 09, davanti al
 macchinista c'era solo la parete grigia sotto il parabrezza, perché nel modello la cabina è vuota.
 Ho aggiunto il **banco di manovra** nelle due cabine, con un **tachimetro** la cui lancetta segna
-la velocità. La camera della cabina resta quella della Tappa 09, senza modifiche. Il banco è in
-`cab.hh` (classe `DriverDesk`).
+la velocità. La camera della cabina resta quella della Tappa 09, senza modifiche. Poi ho dato al
+treno il suo **suono**.
+
+| Sottotappa | Contenuto |
+|---|---|
+| 12/1 | il banco di manovra con il tachimetro |
+| 12/2 | il suono del treno: motore, freni e tromba |
+
+### Sottotappa 12/1 – Il banco di manovra
+
+Il banco è in `cab.hh` (classe `DriverDesk`).
 
 <!-- ![Tappa 12: il banco di manovra con il tachimetro, visto dalla cabina](docs/img/tappa12.png) -->
 
-### Scelta 1 – Un banco costruito, non scaricato
+#### Scelta 1 – Un banco costruito, non scaricato
 
 | Strada | Problema |
 |---|---|
@@ -918,7 +927,7 @@ Il banco ha quattro parti: la **cassa**, dal pavimento all'altezza della vita; i
 piano inclinato che sale fino al davanzale del parabrezza; due **leve** ferme, il freno e la
 trazione; il **tachimetro**, una cassetta con il quadrante e la lancetta.
 
-### Scelta 2 – Le misure vengono dal modello e dalla camera
+#### Scelta 2 – Le misure vengono dal modello e dalla camera
 
 Come per l'occhio del macchinista, ho misurato la cabina sul modello: il posto di guida è una
 nicchia larga 84 cm, la parete sotto il parabrezza è 1,05 m davanti all'occhio e il fondo del vetro
@@ -939,7 +948,7 @@ unire, quello della cassa (in basso, verso il macchinista) e il davanzale (in al
 parete): sale di 30 cm in 59 cm, cioè atan2(0,30; 0,59) ≈ 27°. Perché la faccia superiore passi
 proprio per i due bordi, il centro della scatola scende di metà spessore lungo la normale ruotata.
 
-### Scelta 3 – La lancetta ruota attorno al suo perno
+#### Scelta 3 – La lancetta ruota attorno al suo perno
 
 Il **quadrante** è un'immagine generata con Pillow come il cartello della stazione: da 0 a
 100 km/h su 240°, con la zona rossa oltre i 75 km/h, il limite dei rettilinei. Sta su un quadrato
@@ -958,7 +967,7 @@ la velocità oltre i 100 km/h è limitata, ma il treno non supera i 75. Quadrant
 pochi millimetri dalla cassetta: a un metro dalla camera il depth buffer distingue profondità
 molto più piccole, quindi non c'è *z-fighting*.
 
-### Scelta 4 – Due cabine, un solo banco
+#### Scelta 4 – Due cabine, un solo banco
 
 Il banco è costruito nel sistema del modello, nella cabina anteriore. Per quella posteriore basta
 la stessa `R_y(180°)` che nella Tappa 09 porta la camera nell'altra cabina in marcia indietro. Prima
@@ -975,6 +984,82 @@ vedrebbe senza il riflesso del parabrezza.
 all'aperto, e quando il treno va verso il sole il quadrante è in ombra; il tachimetro copre una
 piccola parte del vetro.
 
+### Sottotappa 12/2 – Il suono del treno
+
+Il treno ha tre suoni: il **motore**, sempre acceso, lo **stridio dei freni** e la **tromba** (tasto
+`T`); il tasto `M` toglie e rimette l'audio. Uso il modulo audio di SFML, quindi nessuna libreria
+nuova. Il codice è in `sound.hh` (classe `TrainSound`). L'audio non fa parte del programma del
+corso: il punto che lo lega alla grafica è la posizione dei suoni nello spazio, che viene dalle
+matrici della scena.
+
+#### I suoni e la loro preparazione
+
+Ho scelto tre registrazioni CC0 di Freesound: un treno diesel al minimo in una stazione di
+montagna a Taiwan, l'arrivo di un treno in una stazione olandese e la tromba di una locomotiva
+diesel. Le ho preparate con uno script Python:
+
+- **taglio:** del motore ho tolto i primi 10 s, dove si sente una persona parlare; del freno ho
+  tenuto la frenata vera e propria, tra i secondi 20 e 31;
+- **mono:** SFML colloca nello spazio solo i suoni mono;
+- **ricampionamento** a 24 e 22 kHz: dall'analisi dello spettro, motore e freno non hanno quasi
+  energia sopra i 5 kHz, quindi la metà dei campioni basta;
+- **loop senza clic:** l'ultimo secondo sfuma nel primo con una dissolvenza a potenza costante (seno
+  e coseno), così la ripetizione non ha salti. Ho controllato che alla giunzione la differenza tra
+  due campioni sia quella tipica del suono.
+
+Dai 24 MB delle registrazioni originali si passa a 1,4 MB.
+
+#### Scelta 1 – Il motore segue la trazione, non la velocità
+
+| Strada | Problema |
+|---|---|
+| tono legato alla velocità, come un'auto con una marcia sola | in un'automotrice diesel il motore non segue la velocità: lanciato e senza trazione, il treno va veloce con il motore al minimo |
+| **tono legato alla trazione** | nessuno: il motore sale di giri quando c'è trazione e torna al minimo quando si molla |
+
+Il treno ora dice se in quel frame la trazione è **davvero applicata** (`pulling`): quando il treno
+raggiunge il limite di velocità o ha le porte aperte, il motore torna al minimo anche con il tasto
+premuto. La registrazione è solo al minimo, quindi i giri si ottengono alzando il tono, fino al
+35 % in più (oltre, il suono sembra accelerato), e il volume. I giri seguono il comando con un
+ritardo, come un motore vero:
+
+```
+giri ← giri + (obiettivo − giri) · (1 − e^(−dt/τ))      τ = 1,5 s in salita, 2,5 s in discesa
+```
+
+Con un fattore fisso per frame la salita dipenderebbe dal numero di frame al secondo; con
+l'esponenziale il risultato è lo stesso a qualunque frequenza.
+
+#### Scelta 2 – Freni e tromba
+
+Il freno suona in loop con il freno di servizio (70 %) e con l'emergenza (100 %), a qualunque
+velocità, e si smorza negli ultimi 18 km/h prima dell'arresto. Anche il livello del freno cambia
+con un ritardo di 0,3 s, così il suono non parte e non si ferma di colpo; a fine frenata va in
+pausa, e alla frenata successiva riprende da dove era. La tromba è un colpo di 0,87 s a ogni
+pressione di `T`, che ricomincia se il precedente non è finito.
+
+#### Scelta 3 – L'ascoltatore è la camera
+
+| Strada | Problema |
+|---|---|
+| volume fisso | da lontano il treno sembrerebbe vicino |
+| **audio 3D** | nessuno: le posizioni servono già per il disegno |
+
+L'ascoltatore sta nell'occhio della camera. Direzione di vista e "alto" vengono dalla matrice di
+vista: le righe della sua parte 3×3 sono gli assi della camera nel mondo, perché per una
+rotazione l'inversa è la trasposta, e la camera guarda verso −z. I suoni stanno sul treno: motore
+e freni sotto il pavimento, al centro, la tromba sul muso della cabina da cui si guida; le loro
+posizioni sono punti del modello portati nel mondo con la matrice della cabina, come il banco.
+Il volume è pieno entro una distanza minima e poi cala come `min / (min + (d − min))`: con 12 m il
+motore è pieno dalla cabina, a 10 m dal centro del treno, e a 300 m scende al 4 %; la tromba, con
+25 m, arriva più lontano. Il suono si aggiorna dopo treno e camera, per la stessa ragione della
+Tappa 09. SFML riproduce i suoni in un suo thread: a ogni frame cambiano solo volume, tono e
+posizione, quindi il costo per il disegno è trascurabile.
+
+**Limiti consapevoli:** a pieni giri si sente il suono del minimo accelerato, non un motore sotto
+sforzo; la tromba è di una locomotiva australiana, e la registrazione originale è già saturata;
+nel freno si sentono anche le ruote; dalla cabina il motore suona come da fuori, senza
+l'attenuazione delle pareti; non c'è l'effetto Doppler.
+
 ---
 
 ## 15. Risorse esterne e codice non sviluppato autonomamente
@@ -983,7 +1068,7 @@ piccola parte del vetro.
 
 | Libreria | Uso |
 |---|---|
-| SFML 3.0.2 | finestra, contesto OpenGL, input; lettura delle immagini (`sf::Image`) |
+| SFML 3.0.2 | finestra, contesto OpenGL, input; lettura delle immagini (`sf::Image`); audio (sottotappa 12/2) |
 | glad | caricamento delle funzioni OpenGL 4.1 (file `glad/gl.h`, lo stesso dei laboratori) |
 | GLM 1.0.3 | vettori e matrici |
 | cgltf 1.15 | lettura dei modelli 3D in formato glTF 2.0 (Tappa 06); un solo header, licenza MIT |
@@ -1005,7 +1090,7 @@ iniziale.
 | `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 | `risorse/shaders/lit.*` | `shader_phong.vert` / `shader_phong.frag` | luce direzionale invece che puntiforme, colore di base da texture o da colore fisso (Tappa 03) |
 
-### Risorse grafiche
+### Risorse grafiche e sonore
 
 | Risorsa | Fonte | Licenza |
 |---|---|---|
@@ -1021,6 +1106,9 @@ iniziale.
 | `risorse/models/fermata/` | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), Sketchfab; nella scena solo l'edificio; dalla 10/3 la scritta «GALDO» è cancellata dalla texture | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `risorse/textures/cartello_castellarquato.png` | generata per il progetto con Pillow (Python), carattere DejaVu Sans Condensed Bold | carattere: [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
 | `risorse/textures/tachimetro.png` | generata per il progetto con Pillow (Python), carattere DejaVu Sans Condensed Bold | carattere: [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
+| `risorse/sounds/motore.wav` | [Taiwan Alishan forest railway Zhaoping Station – Diesel Train Idling](https://freesound.org/people/BayTsai/sounds/860233/) di BayTsai, Freesound; tagliato, mono, in loop | CC0 1.0 (pubblico dominio) |
+| `risorse/sounds/freno.wav` | [Train braking](https://freesound.org/people/jankooiker/sounds/237939/) di jankooiker, Freesound; tagliato, mono, in loop | CC0 1.0 (pubblico dominio) |
+| `risorse/sounds/tromba.wav` | [Diesel Locomotive Horn – 2300 Class](https://freesound.org/people/JotrainG/sounds/662553/) di JotrainG, Freesound | CC0 1.0 (pubblico dominio) |
 
 ### Strumenti di intelligenza artificiale
 

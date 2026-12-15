@@ -23,7 +23,8 @@
 //   dalla 10/3 la linea gialla e il cartello con il nome, dalla 10/4 le porte del treno;
 // - dalla Tappa 11, il paesaggio: otto condomini con i marciapiedi dietro la stazione, due
 //   strade, i campi coltivati e gli alberi (landscape.hh).
-// - dalla Tappa 12, il banco di manovra nelle due cabine del treno, con il tachimetro (cab.hh).
+// - dalla Tappa 12, il banco di manovra nelle due cabine del treno, con il tachimetro (cab.hh);
+//   dalla sottotappa 12/2 il suono del treno: motore, freni e tromba (sound.hh).
 // I solidi di prova della sottotappa 3/3 sono stati tolti: avevano solo il compito di
 // verificare l'illuminazione.
 
@@ -50,6 +51,7 @@
 #include "model.hh"
 #include "railway.hh"
 #include "setup.hh"
+#include "sound.hh"
 #include "station.hh"
 #include "sun.hh"
 #include "texture.hh"
@@ -91,6 +93,7 @@ private:
     Landscape landscape;
 public:
     Train train; // pubblico come camera: riceve i comandi di guida (dalla Tappa 08)
+    TrainSound sound; // pubblico: riceve tromba e muto dall'input (dalla 12/2)
 private:
     DriverDesk desk; // banco di manovra (dalla Tappa 12)
     GPUMesh track_line;
@@ -133,6 +136,7 @@ public:
                  resources_dir + "models/fermata/scene.gltf"),
         landscape (track, station.s, ground_radius, resources_dir + "textures/", 2.0f),
         train (resources_dir + "models/aln663/scene.gltf", track),
+        sound (resources_dir + "sounds/"),
         desk (resources_dir + "textures/"),
         // la linea guida corre sull'asse del binario, appena sopra le traversine
         track_line (make_track_line (track, 0.5f, railway.profile.sleeper_top () + 0.05f)),
@@ -181,6 +185,7 @@ public:
         train.update (dt, track, railway.profile.rail_top ());
         camera.follow (train.cab (), train.middle ());
         camera.move (dt);
+        sound.update (dt, train, camera); // dopo treno e camera: posizioni di questo frame
     }
 
     void draw ()

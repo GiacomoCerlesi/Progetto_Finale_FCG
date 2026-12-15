@@ -74,6 +74,7 @@ public:
     };
     Controls controls;
     bool emergency = false; // freno di emergenza: resta attivo fino all'arresto
+    bool pulling = false;   // trazione applicata in questo frame (dalla 12/2, per il motore)
 
 private:
     // limiti di velocità (m/s) secondo il raggio della curva
@@ -195,11 +196,13 @@ public:
 
         limit = limit_ahead ();
         float a = -(rolling_resistance + air_resistance * speed * speed);
+        pulling = !emergency && !controls.brake && controls.accelerate && speed < limit
+               && door_position == 0.0f; // porte chiuse
         if (emergency)
             a -= emergency_brake;
         else if (controls.brake)
             a -= service_brake;
-        else if (controls.accelerate && speed < limit && door_position == 0.0f) // porte chiuse
+        else if (pulling)
             a += traction;
         if (speed > limit) // frenata automatica prima di una curva più lenta
             a = std::min (a, -service_brake);
