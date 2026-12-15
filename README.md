@@ -8,7 +8,7 @@ Applicazione di grafica 3D in C++ che simula un modellino di treno. Su un plasti
 ricoperto di prato corre un tracciato chiuso a forma di fagiolo; un'automotrice diesel, guidata
 dall'utente, ferma alla stazione di «Castell'Arquato», dietro la quale c'è un piccolo quartiere
 circondato da strade, campi coltivati e alberi. La scena si osserva con una camera libera, dalla cabina
-di guida o con una camera che insegue il treno.
+di guida, dove c'è il banco di manovra con il tachimetro, o con una camera che insegue il treno.
 
 Librerie: **SFML 3.0** (finestra, input e immagini), **OpenGL 4.1 core** con **glad** (grafica),
 **GLM** (calcoli), **cgltf** (modelli 3D in formato glTF), **stb_easy_font** (scritte a schermo).
@@ -27,6 +27,7 @@ Librerie: **SFML 3.0** (finestra, input e immagini), **OpenGL 4.1 core** con **g
 - **Guida:** accelerazione, frenata, inerzia, invertitore di marcia, limiti di velocità in curva
   con frenata automatica anticipata, velocità scritta a schermo; apertura delle porte in stazione.
 - **Camere:** camera libera, cabina di guida e inseguimento attorno al treno, alternate con `C`.
+- **Cabina di guida:** banco di manovra con il tachimetro, la cui lancetta segna la velocità.
 
 La relazione sullo sviluppo (tappe, problemi incontrati, soluzioni adottate) è in
 [RELAZIONE.md](RELAZIONE.md).
@@ -45,7 +46,7 @@ Progetto_Finale_FCG/
 ├── Tappa01/            sorgenti della tappa 1
 ├── Tappa02/            sorgenti della tappa 2
 ├── ...
-└── Tappa11/            sorgenti della tappa 11 (versione finale)
+└── Tappa12/            sorgenti della tappa 12 (versione finale)
 ```
 
 Ogni cartella `TappaXX` contiene una versione completa e autonoma del progetto; ogni tappa
@@ -68,6 +69,7 @@ ciascuno con un proprio commit.
 | 09 | Le camere del treno | tre camere alternate con `C`: libera, dalla cabina di guida (in marcia indietro da quella opposta), all'inseguimento attorno al treno |
 | 10 | La stazione | banchina (10/1), fabbricato viaggiatori (10/2), linea gialla e cartello «Castell'Arquato» (10/3), apertura delle porte del treno (10/4) |
 | 11 | Il paesaggio | otto condomini dietro la stazione, due strade, i campi coltivati e gli alberi |
+| 12 | La cabina di guida | banco di manovra nelle due cabine del treno, con il tachimetro che segna la velocità |
 
 ## Compilazione
 
@@ -111,7 +113,7 @@ cd build
 ./bin/Tappa01        # su Windows (Visual Studio): .\bin\Debug\Tappa01.exe
 ```
 
-La versione finale del progetto è la **Tappa 11** (`./bin/Tappa11`).
+La versione finale del progetto è la **Tappa 12** (`./bin/Tappa12`).
 
 ## Comandi
 
@@ -291,6 +293,15 @@ by brunotag (https://sketchfab.com/brunotag) licensed under CC-BY-4.0
 | Fonte | generato per il progetto con uno script Python (Pillow) |
 | Carattere | DejaVu Sans Condensed Bold, [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
 | Uso | il cartello «CASTELL'ARQUATO» sulla facciata della stazione |
+
+### Quadrante del tachimetro (dalla Tappa 12)
+
+| Voce | Dettaglio |
+|------|-----------|
+| File | `risorse/textures/tachimetro.png` |
+| Fonte | generato per il progetto con uno script Python (Pillow) |
+| Carattere | DejaVu Sans Condensed Bold, [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
+| Uso | il quadrante del tachimetro sul banco di manovra |
 
 ## Relazione
 

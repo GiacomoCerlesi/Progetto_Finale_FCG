@@ -108,3 +108,6 @@ target_include_directories(Tappa10 SYSTEM PRIVATE ${cgltf_SOURCE_DIR} ${stb_SOUR
 add_executable(Tappa11 Tappa11/main.cpp)
 target_link_libraries(Tappa11 PRIVATE common SFML::Graphics)
 target_include_directories(Tappa11 SYSTEM PRIVATE ${cgltf_SOURCE_DIR} ${stb_SOURCE_DIR})
+add_executable(Tappa12 Tappa12/main.cpp)
+target_link_libraries(Tappa12 PRIVATE common SFML::Graphics)
+target_include_directories(Tappa12 SYSTEM PRIVATE ${cgltf_SOURCE_DIR} ${stb_SOURCE_DIR})

@@ -18,7 +18,8 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 11. [Tappa 09 – Le camere del treno](#11-tappa-09--le-camere-del-treno)
 12. [Tappa 10 – La stazione](#12-tappa-10--la-stazione)
 13. [Tappa 11 – Il paesaggio](#13-tappa-11--il-paesaggio)
-14. [Risorse esterne e codice non sviluppato autonomamente](#14-risorse-esterne-e-codice-non-sviluppato-autonomamente)
+14. [Tappa 12 – La cabina di guida](#14-tappa-12--la-cabina-di-guida)
+15. [Risorse esterne e codice non sviluppato autonomamente](#15-risorse-esterne-e-codice-non-sviluppato-autonomamente)
 
 ---
 
@@ -35,7 +36,8 @@ riferimento, una camera libera e una dal treno.
 
 Il piano è cambiato in un punto: il treno doveva essere una locomotiva con due carrozze costruite
 da primitive; su consiglio dei docenti è diventato un'**automotrice** letta da un modello 3D
-scaricato (Tappa 06), che viaggia da sola. Le tappe sono quindi 11.
+scaricato (Tappa 06), che viaggia da sola. Le tappe sono quindi 11, più una dodicesima, la
+cabina di guida, che ho aggiunto alla fine.
 
 ![Il risultato finale: il tracciato, la stazione con il treno fermo, il quartiere, le strade e i campi](docs/img/tappa11.png)
 
@@ -895,7 +897,87 @@ gli alberi sono tutti della stessa specie, e quelli dei boschetti a volte si toc
 
 ---
 
-## 14. Risorse esterne e codice non sviluppato autonomamente
+## 14. Tappa 12 – La cabina di guida
+
+Rivedendo il progetto finito mi sono accorto di un vuoto: dalla cabina della Tappa 09, davanti al
+macchinista c'era solo la parete grigia sotto il parabrezza, perché nel modello la cabina è vuota.
+Ho aggiunto il **banco di manovra** nelle due cabine, con un **tachimetro** la cui lancetta segna
+la velocità. La camera della cabina resta quella della Tappa 09, senza modifiche. Il banco è in
+`cab.hh` (classe `DriverDesk`).
+
+<!-- ![Tappa 12: il banco di manovra con il tachimetro, visto dalla cabina](docs/img/tappa12.png) -->
+
+### Scelta 1 – Un banco costruito, non scaricato
+
+| Strada | Problema |
+|---|---|
+| modello scaricato di un interno di cabina | quelli che ho trovato erano scompartimenti per i passeggeri o scansioni con pareti intere: andavano tagliati e adattati a una cabina che non è la loro |
+| **banco costruito con `append_box`** | nessuno: si adatta alle misure della cabina e ha lo stile semplice dell'interno del treno |
+
+Il banco ha quattro parti: la **cassa**, dal pavimento all'altezza della vita; il **leggio**, un
+piano inclinato che sale fino al davanzale del parabrezza; due **leve** ferme, il freno e la
+trazione; il **tachimetro**, una cassetta con il quadrante e la lancetta.
+
+### Scelta 2 – Le misure vengono dal modello e dalla camera
+
+Come per l'occhio del macchinista, ho misurato la cabina sul modello: il posto di guida è una
+nicchia larga 84 cm, la parete sotto il parabrezza è 1,05 m davanti all'occhio e il fondo del vetro
+è 37 cm sotto l'occhio. Il banco sta nella nicchia con 4 cm di margine per lato e non tocca mai
+il vetro.
+
+Poi ho controllato cosa vede la camera. Guarda 5° verso il basso e, con l'obiettivo grandangolare
+in una finestra 1280 × 720, vede fino a circa **27° sotto l'orizzonte**; il fondo del vetro è a
+**21°**. Del banco, quindi, senza abbassare lo sguardo si vede solo una fascia di 6°. Il tachimetro
+doveva stare lì: è una cassetta **verticale piantata nel leggio**, davanti all'occhio, che copre
+solo il bordo inferiore del vetro, dove si vedrebbe il prato a pochi metri dal muso. Il quadrante
+va da 16° a 25° sotto l'orizzonte. Cassa, leggio e leve si vedono abbassando lo sguardo. Abbassare
+la camera avrebbe mostrato tutto il banco, ma ho deciso di non toccarla: è già descritta e
+provata nella Tappa 09.
+
+Il leggio è un parallelepipedo ruotato attorno all'asse x. L'angolo viene dai due bordi che deve
+unire, quello della cassa (in basso, verso il macchinista) e il davanzale (in alto, contro la
+parete): sale di 30 cm in 59 cm, cioè atan2(0,30; 0,59) ≈ 27°. Perché la faccia superiore passi
+proprio per i due bordi, il centro della scatola scende di metà spessore lungo la normale ruotata.
+
+### Scelta 3 – La lancetta ruota attorno al suo perno
+
+Il **quadrante** è un'immagine generata con Pillow come il cartello della stazione: da 0 a
+100 km/h su 240°, con la zona rossa oltre i 75 km/h, il limite dei rettilinei. Sta su un quadrato
+2 mm davanti alla cassetta, che ha il colore dello sfondo dell'immagine, così sembrano un pezzo
+solo.
+
+La **lancetta** è una mesh a parte, costruita con il perno nell'origine e la punta verso +y. A
+ogni frame cambia solo la sua matrice, come per le ruote nella Tappa 07:
+
+```
+M_lancetta = M_cabina · T(centro del quadrante) · R_z(α)      α = 120° − 240° · v / 100
+```
+
+A 0 km/h la lancetta è girata di 120° in senso antiorario, a fondo scala di 120° in senso orario;
+la velocità oltre i 100 km/h è limitata, ma il treno non supera i 75. Quadrante e lancetta sono a
+pochi millimetri dalla cassetta: a un metro dalla camera il depth buffer distingue profondità
+molto più piccole, quindi non c'è *z-fighting*.
+
+### Scelta 4 – Due cabine, un solo banco
+
+Il banco è costruito nel sistema del modello, nella cabina anteriore. Per quella posteriore basta
+la stessa `R_y(180°)` che nella Tappa 09 porta la camera nell'altra cabina in marcia indietro. Prima
+di usarla ho verificato che le due cabine siano davvero uguali: i 290 vertici della nicchia
+anteriore, ruotati di 180°, coincidono con quelli della posteriore. Il treno fornisce le due
+matrici (`driving_cab` e `rear_cab`) e la scena disegna lo stesso banco due volte; la lancetta si
+muove solo nella cabina da cui si guida, nell'altra resta a zero, come in un treno vero.
+
+Il banco si disegna **prima del treno**: i vetri non scrivono nel depth buffer e si mescolano con
+quello che è già disegnato (Tappa 06). Disegnato dopo, il banco coprirebbe i vetri e da fuori si
+vedrebbe senza il riflesso del parabrezza.
+
+**Limiti consapevoli:** le leve sono ferme; senza ombre il sole illumina il banco come se fosse
+all'aperto, e quando il treno va verso il sole il quadrante è in ombra; il tachimetro copre una
+piccola parte del vetro.
+
+---
+
+## 15. Risorse esterne e codice non sviluppato autonomamente
 
 ### Librerie
 
@@ -938,6 +1020,7 @@ iniziale.
 | `risorse/models/aln663/` | [Simple Italian Train 3D model](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), Sketchfab; senza le *normal map* | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `risorse/models/fermata/` | [Fermata Galdo](https://sketchfab.com/3d-models/fermata-galdo-6f8b4289eea245a88df956bed04d5db8) di [brunotag](https://sketchfab.com/brunotag), Sketchfab; nella scena solo l'edificio; dalla 10/3 la scritta «GALDO» è cancellata dalla texture | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `risorse/textures/cartello_castellarquato.png` | generata per il progetto con Pillow (Python), carattere DejaVu Sans Condensed Bold | carattere: [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
+| `risorse/textures/tachimetro.png` | generata per il progetto con Pillow (Python), carattere DejaVu Sans Condensed Bold | carattere: [licenza DejaVu](https://dejavu-fonts.github.io/License.html) (libera) |
 
 ### Strumenti di intelligenza artificiale
 
