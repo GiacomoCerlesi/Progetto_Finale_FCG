@@ -26,13 +26,7 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 ## 1. Scopo del progetto
 
 Ho sviluppato un **simulatore 3D di un modellino di treno**, scritto in C++ con SFML 3.0
-(finestra e input), OpenGL 4.1 core con glad (grafica) e GLM (calcoli).
-
-L'idea nasce dal suggerimento dei docenti: un terreno, un sistema di rotaie, un treno che le
-percorre, dei comandi per guidarlo e due sistemi di camera, uno libero e uno legato al treno.
-Il piano concordato prevedeva un plastico piatto, un tracciato chiuso a forma di fagiolo senza
-scambi, un treno guidato a mano con inerzia, una piccola stazione, alcuni edifici come punti di
-riferimento, una camera libera e una dal treno.
+(finestra e input), OpenGL 4.1 core con glad (grafica) e GLM (calcoli)
 
 Il piano è cambiato in un punto: il treno doveva essere una locomotiva con due carrozze costruite
 da primitive; su consiglio dei docenti è diventato un'**automotrice** letta da un modello 3D
@@ -53,20 +47,13 @@ versione completa e autonoma del programma, nata come copia della precedente; la
 tappe con un unico comando. Alcune tappe sono divise in **sottotappe** (3/1, 3/2, …): passi
 successivi nella stessa cartella, ognuno con il suo commit.
 
-Sono partito dal codice del **Laboratorio 07** (`05_raw_mouse_input`): finestra e contesto
-OpenGL, caricamento degli shader, camera in prima persona, matrici e mesh sulla GPU. Ho scartato
-le parti legate agli esercizi (trackball, stanza con i tavoli, modelli `.off`, cambio di shader).
 
-Mi sono dato due regole:
 
-- **Uno shader già usato da una tappa non si modifica più.** La cartella `risorse/` è condivisa:
-  cambiando uno shader cambierei anche le tappe precedenti. Quando serve uno shader diverso ne
-  creo uno nuovo (`ground_textured`, `sun`, `lit`, `flat`).
-- **Codice diviso per responsabilità** (dalla Tappa 03): un solo `main.cpp` per tappa più header
-  `.hh`, come nei laboratori. `scene.hh` contiene il mondo, `input.hh` tastiera e mouse,
-  `camera.hh`, `mesh.hh`, `texture.hh`, `shaders.hh`, `matrices.hh` i componenti di base, e ogni
-  tappa aggiunge i suoi moduli (`sun.hh`, `lit.hh`, `track.hh`, `railway.hh`, `model.hh`,
-  `train.hh`, `station.hh`, `landscape.hh`).
+- La cartella `risorse/` è  condivisa, così da attingere allo stesso codice per ciasscuna tappa
+
+- Ogni tappa ha il proprio `main.cpp` più le novità che introduce qul punto (con chiaramente anche le componenti principali
+eredite dalle tappe precedenti)
+
 
 ---
 
@@ -215,13 +202,7 @@ Un **cubo** ruotato di 30° (facce piane con luce diversa, una in ombra) e una *
 continua e riflesso che si sposta con la camera), con materiali di lucentezza crescente: prato
 8, cubo 16, sfera 64. Sono temporanei e spariscono nella Tappa 04.
 
-Il cubo ha **24 vertici, non 8**: un vertice condiviso da tre facce avrebbe una normale "media" e
-gli spigoli sembrerebbero arrotondati. Le facce sono generate da un ciclo: dati la normale **n** e
-un asse **u**, ricavo **v = n × u**, e i vertici (−u−v), (+u−v), (+u+v), (−u+v) risultano sempre
-antiorari visti da fuori, come richiede il back-face culling.
-
-**Limite consapevole:** non ci sono ombre proiettate; servirebbe lo *shadow mapping*, oltre il
-programma del corso.
+**Limite consapevole:** non ci sono ombre proiettate; servirebbe lo *shadow mapping*.
 
 ---
 
@@ -255,11 +236,6 @@ garantite, e su macOS non esistono), sollevata di 10 cm per evitare lo *z-fighti
 
 #### Problemi riscontrati e soluzioni
 
-**Curve troppo strette.** La prima forma, disegnata a mano con 11 punti, aveva nella rientranza un
-raggio di **7,4 m**, impossibile per un treno: l'ho misurato con un programma di prova. Spostare i
-punti spostava solo il problema, perché Catmull-Rom con punti a distanze molto diverse crea
-"pieghe". Ho cambiato metodo: descrivo la forma con una **curva geometrica di cui conosco la
-curvatura** e ne prendo punti **equidistanti** come punti di controllo.
 
 **La revisione.** Arrivato ai binari, il tracciato sembrava compresso e mancava un tratto dritto
 per la stazione. L'ho riprogettato come una linea ferroviaria vera: due **rettilinei** di 200 m,
@@ -302,8 +278,6 @@ e lo stesso procedimento mi servirà per le rotaie.
   Nel punto di chiusura v salterebbe a 0: ritocco il lato della texture perché nel giro stia un
   **numero intero di copie**, e l'ultima sezione duplica la prima con v finale.
 
-**Limite consapevole:** v è misurato sull'asse, quindi nelle curve le pietre sono un po'
-schiacciate sul bordo interno (circa 6 %); su un pietrisco irregolare non si nota.
 
 ---
 
@@ -381,17 +355,14 @@ aprire le porte cambiando solo la matrice del nodo giusto.
 
 ### La scelta del modello
 
-Avrei voluto una diesel italiana: la mia prima idea era la **D.445** nella livrea verde e
-bianca, ma non ho trovato nessun modello di diesel FS scaricabile gratuitamente. Allargando la
-ricerca alle **automotrici** ho trovato *Simple Italian Train 3D model* di pasticcia su
+Allargando la ricerca alle **automotrici** ho trovato *Simple Italian Train 3D model* di pasticcia su
 Sketchfab, ispirato all'ALn 663 con la livrea regionale verde, bianca e blu: licenza CC BY 4.0,
 circa 24 500 triangoli, misure reali in metri (lungo 22,6 m), e carrelli, ruote e porte come nodi
 separati. Un'automotrice viaggia da sola: per questo le **carrozze** sono uscite dal piano.
 
 ### Il formato: glTF invece di OBJ
 
-Il professore aveva citato il formato **OBJ** come esempio di formato comune. Ho scelto
-**glTF 2.0** perché nel mio caso era più comodo:
+Ho scelto **glTF 2.0** perché nel mio caso era più comodo:
 
 | | OBJ + tinyobjloader | **glTF + cgltf** |
 |---|---|---|
@@ -488,8 +459,7 @@ Alla prima prova i carrelli ruotavano, ma restavano storti rispetto al binario. 
 dell'angolo era giusto; l'errore era nella matrice del sistema di riferimento, usata dalla
 Tappa 05. Le sue colonne erano **destra**, alto e avanti, ma destra × alto = *indietro*: il
 determinante valeva −1, cioè una **riflessione**. Il treno era specchiato, e in uno specchio una
-rotazione attorno alla verticale cambia verso. L'ho verificato con un programma di prova che
-ripete la catena di matrici e misura gli assi delle ruote lungo tutto il tracciato:
+rotazione attorno alla verticale cambia verso :
 
 | | Errore di direzione dei carrelli | Scostamento massimo dal binario |
 |---|---|---|
@@ -502,8 +472,6 @@ mostravano le facce interne, più scure, e nella 06 il treno, quasi simmetrico, 
 senza che si vedesse; l'ho corretto anche lì. La lezione: una matrice costruita dagli assi è una
 rotazione solo se la terna è destrorsa, e conviene controllarne il determinante.
 
-**Limiti consapevoli:** in curva la corda è un po' più corta dell'arco, quindi i perni sono
-spostati di 4–5 cm lungo il binario (invisibile); non c'è sopraelevazione in curva.
 
 ---
 
@@ -526,7 +494,7 @@ e l'inerzia, che era il requisito, c'è comunque.
 
 Ho scartato anche una "modalità guida" che trasformasse `W`/`S` in comandi del treno: non
 permetterebbe di guidare e muovere la camera insieme. I tasti di guida sono **dedicati e sempre
-attivi**, e sono lettere perché il MacBook di un docente non ha tastierino numerico. I comandi
+attivi**. I comandi
 seguono lo schema della camera: una struttura di flag (`Train::Controls`, come `Camera::Motion`)
 accesi e spenti dagli eventi dei tasti.
 
@@ -671,13 +639,10 @@ spegne il tasto in **entrambi** i significati.
 
 Fino alla Tappa 08 la scena muoveva prima la camera e poi il treno, e la posa del treno si
 calcolava in `draw`. Con la camera agganciata, avrebbe usato la posizione del frame precedente: a
-75 km/h il treno avanza di 35 cm per frame, e la cabina avrebbe tremato attorno all'occhio. L'ho
-previsto prima di scrivere il codice: ora si aggiorna prima il treno, che calcola la sua posa in
-`update`, e poi la camera. Ho verificato posizione e sguardo delle due camere, nei due versi di
-marcia, con un programma di prova senza finestra.
+75 km/h il treno avanza di 35 cm per frame, e la cabina avrebbe tremato attorno all'occhio.
 
 **Limiti consapevoli:** senza ombre l'interno della cabina è illuminato come l'esterno; il
-modello non ha banco di manovra, quindi il lato del posto di guida l'ho scelto io; la camera di
+modello non ha  banco di manovra, quindi il lato del posto di guida l'ho scelto io; la camera di
 inseguimento gira rigidamente con il treno e può attraversare gli oggetti.
 
 ---
@@ -690,7 +655,7 @@ fermo. Volevo che restasse il più semplice possibile: niente pensilina, panchin
 | Sottotappa | Contenuto |
 |---|---|
 | 10/1 | la banchina di calcestruzzo |
-| 10/2 | il fabbricato viaggiatori |
+| 10/2 | il fabbricato |
 | 10/3 | la linea gialla e il cartello «Castell'Arquato» |
 | 10/4 | l'apertura delle porte del treno fermo in stazione |
 
@@ -698,15 +663,13 @@ fermo. Volevo che restasse il più semplice possibile: niente pensilina, panchin
 
 ![Sottotappa 10/1: la banchina di calcestruzzo lungo il rettilineo sud, con il treno fermo](docs/img/tappa10_1.png)
 
-- **Posizione:** a metà del rettilineo sud (*s* = 598,5 m), sul lato **esterno**, cioè a sinistra
-  nel verso di marcia, lo stesso del posto di guida. La posizione della stazione è anche quella
+- **Posizione:** a metà del rettilineo sud (*s* = 598,5 m), sul lato **esterno**,lo stesso del posto di guida. La posizione della stazione è anche quella
   di partenza del treno, scritta una volta sola (`station.hh`).
-- **Misure:** lunga **40 m**, poco meno del doppio del treno, come avevo deciso; larga 4 m. Ho
+- **Misure:** lunga **40 m**, poco meno del doppio del treno; larga 4 m. Ho
   usato le misure delle banchine italiane: **55 cm sopra il piano del ferro** e bordo a **1,65 m
   dall'asse**, quindi tra la fiancata del treno e il bordo restano circa 20 cm.
-- **Costruzione:** la banchina sta tutta in rettilineo (ho verificato che la tangente resti
-  costante), quindi basta **un parallelepipedo** (`append_box`) posizionato con `track_frame`,
-  invece di un'estrusione lungo la curva. Il calcestruzzo è la texture **Concrete 034**, con un
+- **Costruzione:** la banchina sta tutta in rettilineo, quindi basta **un parallelepipedo** (`append_box`) posizionato con `track_frame`
+  . Il calcestruzzo è la texture **Concrete 034**, con un
   riflesso debole.
 
 ### Sottotappa 10/2 – Il fabbricato viaggiatori
@@ -714,11 +677,7 @@ fermo. Volevo che restasse il più semplice possibile: niente pensilina, panchin
 ![Sottotappa 10/2: il fabbricato viaggiatori sul suo basamento, dietro la banchina](docs/img/tappa10_2.png)
 
 **Modello scaricato.** Come per il treno, ho seguito il consiglio del professore: con le primitive
-porte e finestre sarebbero state solo dipinte, mentre il caricatore glTF c'era già. Le stazioni
-scaricabili erano polacche, russe o inglesi; ho trovato invece una serie di **fermate reali delle
-Ferrovie Calabro Lucane** di brunotag (CC BY), il classico casello italiano a due piani con
-intonaco ocra e tetto di coppi, e ho scelto la **Fermata Galdo**.
-
+porte e finestre sarebbero state solo dipinte, mentre il caricatore glTF c'era già.
 **Cosa tengo.** Il modello contiene anche il terreno attorno (295 × 214 m), una recinzione e due
 annessi. Ho aggiunto a `Model` un elenco di **nomi di nodi da saltare**: un nodo con quel nome
 viene ignorato con tutti i figli, e le sue mesh non arrivano alla GPU. Sono sei righe, e
@@ -743,9 +702,7 @@ place = track_frame(s, quota banchina) · T(5,65 + 4,62, 0, 0) · R_y(90°) · T
 
 **Problema riscontrato: l'edificio storto.** Nella prima versione l'edificio era leggermente
 storto rispetto alla banchina. Lo avevo misurato con il suo ingombro lungo gli assi (*bounding
-box*), senza accorgermi che nel file era ruotato. Per trovare di quanto ho calcolato la direzione
-delle normali delle pareti verticali, pesate con l'area dei triangoli: tutte formano con gli assi
-82° più un multiplo di 90°, quindi la rotazione è di 8°. Ora i due spigoli della facciata sono
+box*), senza accorgermi che nel file era ruotato. Ora i due spigoli della facciata sono
 alla stessa distanza dall'asse del binario (5,81 m).
 
 **Limite consapevole:** i coppi sono modellati uno per uno, circa 262 000 vertici, dieci volte il
@@ -756,18 +713,14 @@ treno; la scheda grafica li regge, ma il file pesa 20 MB.
 - **Linea gialla** a 1 m dal bordo, in rilievo di 2 cm per evitare lo *z-fighting*.
 - **Cartello «CASTELL'ARQUATO»** sulla facciata: la texture l'ho generata con uno script Python
   e la stendo una volta su un rettangolo di quattro vertici.
-- **«GALDO» cancellato:** le lettere fanno parte della mesh dell'edificio e non si possono saltare
-  per nome; ho ricolorato con il colore dell'intonaco i pixel della texture usati solo da loro. La
-  modifica è dichiarata, come chiede la licenza CC BY.
 
 ### Sottotappa 10/4 – Le porte
 
 ![Sottotappa 10/4: le porte si aprono verso l'interno, si richiudono e il treno riparte](docs/img/tappa10.gif)
 
 Con il tasto **O** il treno apre e chiude le porte sul lato della banchina. Si aprono solo **a
-treno fermo** e con **tutta la sagoma sulla banchina** (il centro del treno a non più di
-20 − 11,5 = 8,5 m dal centro della stazione); finché non sono chiuse la **trazione è bloccata**,
-come nei treni veri. Il treno conosce il tratto della banchina come due numeri, passati dalla
+treno fermo** e con **tutta la sagoma sulla banchina**; finché non sono chiuse la **trazione è bloccata**.
+Il treno conosce il tratto della banchina come due numeri, passati dalla
 scena all'avvio: così il codice della tastiera non deve conoscere la stazione.
 
 **Il movimento.** Ogni anta è un nodo separato, quindi uso la tecnica delle ruote: cambio la
@@ -794,19 +747,18 @@ matrice ai vertici delle ante: aperte, stanno dentro il vestibolo e tra gli stip
 finale del codice ho notato che, in marcia indietro oltre l'inizio del tracciato, *s* diventava
 negativo: `fmod` mantiene il segno del dividendo. Il controllo "treno sulla banchina" confronta *s*
 con i limiti della banchina, quindi falliva sempre. Ora, se *s* è negativo, gli aggiungo la
-lunghezza del giro; un programma di prova conferma che dopo un giro all'indietro il treno risulta
-di nuovo sulla banchina.
+lunghezza del giro.
 
 **Limiti consapevoli:** aperta, la parte bassa di un'anta finisce per 15 cm sotto il pavimento
-più interno, dove non si vede; se il tasto O viene ignorato non compare nessun avviso.
+più interno.
 
 ---
 
 ## 13. Tappa 11 – Il paesaggio
 
 L'obiettivo è riempire il prato, che finora era vuoto: otto condomini in un piccolo quartiere
-dietro la stazione, come un paese attorno alla sua fermata, due strade, i campi coltivati della
-pianura attorno a Castell'Arquato e, negli spazi rimasti liberi, gli alberi. Tutto sta in
+dietro la stazione, come un paese attorno alla sua fermata, due strade, i campi coltivati e,
+negli spazi rimasti liberi, gli alberi. Tutto sta in
 `landscape.hh` (classe `Landscape`), con otto texture CC0 di ambientCG.
 
 ![Tappa 11: il quartiere dietro la stazione, le strade e i campi](docs/img/tappa11.png)
@@ -819,15 +771,10 @@ pianura attorno a Castell'Arquato e, negli spazi rimasti liberi, gli alberi. Tut
 | parallelepipedo con una facciata disegnata da me | finestre su misura | resta un disegno |
 | **parallelepipedo con una foto di facciata ripetuta** | una primitiva già esistente, aspetto fotografico | niente rilievi; il tetto mostra la facciata |
 
-Ho scelto la terza strada, la stessa dei palazzi di un altro progetto del corso che ho analizzato,
-un simulatore di volo. Lì le coordinate della texture si calcolano nel fragment shader dalla
-posizione nel mondo, con uno shader dedicato e solo per scatole allineate agli assi. Nel mio
-progetto `append_box` assegna già a ogni faccia coordinate uv **in metri**: ottengo lo stesso
+Ho scelto la terza strada. 
+Qui `append_box` assegna già a ogni faccia coordinate uv **in metri**: ottengo lo stesso
 risultato con lo shader `lit`, anche per scatole ruotate come queste, che seguono il binario.
-
-Perché le finestre abbiano la grandezza giusta ho misurato il passo verticale delle finestre in
-ogni immagine (6 o 12 piani): con 3 m a piano una copia copre 18 o 36 m, e le altezze (da 5 a 8
-piani) sono multipli di 3 m, così l'ultimo piano è sempre intero.
+d
 
 I condomini sono descritti da una piccola **tabella nel sistema di riferimento della stazione**
 (`track_frame`): due file di quattro parallele al binario, la seconda sfalsata di mezzo passo così
@@ -844,7 +791,7 @@ strada (7,5 m), così le linee bianche cadono ai bordi giusti. La lunghezza si r
 del prato (metà corda √(r² − d²)), così le strade finiscono sul bordo e sembra che il mondo
 continui oltre.
 
-I **campi** di terra arata e di stoppie, 30 × 45 m, sono su una **griglia con esclusioni**: un
+I **campi**, sono su una **griglia con esclusioni**: un
 campo resta solo se è tutto dentro il prato e dista almeno 12 m da binario, quartiere e strade.
 Le posizioni scritte a mano sarebbero state 75 righe di numeri, quelle casuali avrebbero richiesto
 controlli sulle sovrapposizioni. Il tipo di campo viene da una formula fissa sugli indici,
@@ -868,8 +815,7 @@ come le facce del parallelepipedo, così resta sfaccettato come negli alberi di 
 L'ordine dei vertici, antiorario visto da fuori, l'ho verificato con il prodotto vettoriale come
 per la massicciata, e la normale di ogni faccia è proprio quel prodotto, calcolato sui vertici già
 nel mondo. La base, piana, condivide invece i suoi vertici: 33 vertici per cono invece di 48. La texture della chioma è
-un muschio scuro, **Moss 004**: ambientCG non ha texture di aghi, e da lontano un muschio fitto è
-indistinguibile da una chioma. Ogni albero ha una scala tra 0,8 e 1,3 (da 7 a 12 m) e una
+un muschio scuro, **Moss 004**. Ogni albero ha una scala tra 0,8 e 1,3 (da 7 a 12 m) e una
 rotazione propria, da un numero pseudo-casuale calcolato con interi, uguale su ogni sistema.
 
 Gli alberi sono disposti in due modi, entrambi con la stessa regola: un albero resta solo se cade
@@ -879,21 +825,14 @@ condomini, strade, campi e alberi già piantati.
 - **Filari** sui due lati delle strade, un albero ogni 15 m, come i viali della pianura.
 - **Boschetti** negli spazi rimasti vuoti: i centri stanno su una griglia di 40 m, uno su tre
   saltato perché non sembrino in fila, e un boschetto nasce solo dove c'è un cerchio libero di
-  12 m. I suoi 9 alberi sono disposti a **spirale con passo angolare aureo** (137,5°, raggio
-  proporzionale a √i), che riempie il cerchio in modo uniforme senza sovrapporli.
+  12 m.
 
 ### Efficienza e verifica
 
 Tutto il paesaggio è costruito una volta all'avvio, con i vertici già nel mondo come le
 traversine, in una mesh per texture: **nove chiamate di disegno** per circa 18 100 vertici, di cui
-circa 16 000 per i 282 alberi. Con un programma di prova, che costruisce il paesaggio senza
-OpenGL, ho verificato le distanze dal binario (minimo 26 m per i condomini, 8,3 m per gli alberi)
-e, disegnando la mappa dall'alto, che nessun campo o albero cada su binario, stazione, quartiere
-o strade.
-
-**Limiti consapevoli:** il tetto dei condomini mostra la facciata; le facciate sono di edifici di
-città, più alti delle case di un paese; strade e campi finiscono di netto sul bordo del prato;
-gli alberi sono tutti della stessa specie, e quelli dei boschetti a volte si toccano con la chioma.
+circa 16 000 per i 282 alberi.
+**Limiti consapevoli:** il tetto dei condomini mostra la facciata;
 
 ---
 
@@ -914,7 +853,7 @@ treno il suo **suono**.
 
 Il banco è in `cab.hh` (classe `DriverDesk`).
 
-<!-- ![Tappa 12: il banco di manovra con il tachimetro, visto dalla cabina](docs/img/tappa12.png) -->
+![Tappa 12: il banco di manovra con il tachimetro, visto dalla cabina](docs/img/tappa12.png)
 
 #### Scelta 1 – Un banco costruito, non scaricato
 
@@ -981,8 +920,7 @@ quello che è già disegnato (Tappa 06). Disegnato dopo, il banco coprirebbe i v
 vedrebbe senza il riflesso del parabrezza.
 
 **Limiti consapevoli:** le leve sono ferme; senza ombre il sole illumina il banco come se fosse
-all'aperto, e quando il treno va verso il sole il quadrante è in ombra; il tachimetro copre una
-piccola parte del vetro.
+all'aperto, e quando il treno va verso il sole il quadrante è in ombra.
 
 ### Sottotappa 12/2 – Il suono del treno
 
@@ -1056,9 +994,8 @@ Tappa 09. SFML riproduce i suoni in un suo thread: a ogni frame cambiano solo vo
 posizione, quindi il costo per il disegno è trascurabile.
 
 **Limiti consapevoli:** a pieni giri si sente il suono del minimo accelerato, non un motore sotto
-sforzo; la tromba è di una locomotiva australiana, e la registrazione originale è già saturata;
-nel freno si sentono anche le ruote; dalla cabina il motore suona come da fuori, senza
-l'attenuazione delle pareti; non c'è l'effetto Doppler.
+sforzo; dalla cabina il motore suona come da fuori, senza
+l'attenuazione delle pareti.
 
 ---
 
