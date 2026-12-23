@@ -28,7 +28,7 @@ namespace fcg
             exit (1);
         }
 
-        // Reserve space according to size
+        //Reserve space 
         std::string s;
         s.reserve (std::filesystem::file_size (filename));
 
