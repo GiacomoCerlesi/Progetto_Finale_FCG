@@ -26,7 +26,7 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 ## 1. Scopo del progetto
 
 Ho sviluppato un **simulatore 3D di un modellino di treno**, scritto in C++ con SFML 3.0
-(finestra e input), OpenGL 4.1 core con glad (grafica) e GLM (calcoli)
+(finestra e input), OpenGL 4.1 core con glad (grafica) e GLM (calcoli).
 
 Il piano è cambiato in un punto: il treno doveva essere una locomotiva con due carrozze costruite
 da primitive; su consiglio dei docenti è diventato un'**automotrice** letta da un modello 3D
@@ -49,10 +49,10 @@ successivi nella stessa cartella, ognuno con il suo commit.
 
 
 
-- La cartella `risorse/` è  condivisa, così da attingere allo stesso codice per ciasscuna tappa
+- La cartella `risorse/` è condivisa, così da attingere allo stesso codice per ciascuna tappa
 
-- Ogni tappa ha il proprio `main.cpp` più le novità che introduce qul punto (con chiaramente anche le componenti principali
-eredite dalle tappe precedenti)
+- Ogni tappa ha il proprio `main.cpp` più le novità che introduce quel punto (con chiaramente anche le componenti principali
+ereditate dalle tappe precedenti).
 
 
 ---
@@ -417,15 +417,11 @@ che ruotano per seguire il binario, e le ruote girano. La guida arriva nella Tap
 
 ![Tappa 07: il treno in movimento](docs/img/tappa07.gif)
 
-L'obiettivo era il meccanismo **più semplice ed efficiente** possibile: circa 50 righe in
-`train.hh` (classe `Train`), e a ogni frame quattro ricerche binarie nella tabella del tracciato.
 
 ### Scelta 1 – Lo stato del treno è un solo numero
 
 La posizione del treno è **s**, i metri percorsi lungo il tracciato: `s = (s + v · dt) mod
-lunghezza`. Ho scartato due alternative: far avanzare il parametro della spline (la velocità
-cambierebbe da un tratto all'altro) e integrare la fisica nello spazio (il treno andrebbe tenuto
-sul binario con dei vincoli). Con *s* il treno non può uscire dal binario per costruzione: il
+lunghezza`. Con *s* il treno non può uscire dal binario per costruzione: il
 merito è della **tabella della lunghezza d'arco** della Tappa 04, che qui diventa la base del
 movimento. Moltiplicare per *dt* rende la velocità indipendente dai frame al secondo; il modulo
 evita che *s* cresca senza limite e perda precisione.
@@ -438,8 +434,7 @@ raggio 50 m, più di metà dello scartamento. Ho fatto come nei treni veri:
 
 - i due **perni** dei carrelli sono i punti del tracciato a **s ± d**, con *d* = 8,3 m;
 - la **cassa** è la corda tra i perni: centro nel punto medio, direzione da un perno all'altro;
-- ogni **carrello** ruota attorno al suo perno fino ad allinearsi alla tangente sotto di lui, di
-  un angolo con segno `atan2((c × t)·y, c · t)` (circa 9,6° nelle curve di raggio 50 m).
+- ogni **carrello** ruota attorno al suo perno fino ad allinearsi alla tangente sotto di lui.
 
 Per la matrice della cassa ho generalizzato `track_frame` in **`frame_at`** (sistema di
 riferimento da un punto e una direzione qualsiasi). La distanza *d* e i nodi da muovere li leggo
@@ -450,8 +445,7 @@ dal modello, cercandoli per **nome** ("bogie…", "wheel…").
 Le ruote sono figlie dei carrelli: basta moltiplicare la loro matrice originale per una rotazione
 attorno al loro asse, `locale = originale · R_x(−θ)`. Il carrello porta con sé la ruota e la
 cassa porta il carrello: è l'esempio dell'auto e delle ruote delle slide, su un modello
-scaricato. L'angolo segue il **rotolamento senza strisciare** (Δs / *r*, con *r* = 0,43 m) e lo
-accumulo a parte: ricavato da *s*, che torna a zero a ogni giro, farebbe un salto di 2,24 radianti.
+scaricato.
 
 ### Problema riscontrato: una riflessione al posto di una rotazione
 
@@ -459,19 +453,12 @@ Alla prima prova i carrelli ruotavano, ma restavano storti rispetto al binario. 
 dell'angolo era giusto; l'errore era nella matrice del sistema di riferimento, usata dalla
 Tappa 05. Le sue colonne erano **destra**, alto e avanti, ma destra × alto = *indietro*: il
 determinante valeva −1, cioè una **riflessione**. Il treno era specchiato, e in uno specchio una
-rotazione attorno alla verticale cambia verso :
-
-| | Errore di direzione dei carrelli | Scostamento massimo dal binario |
-|---|---|---|
-| matrice con la destra (riflessione) | 19,4° | 43,5 cm |
-| **matrice con la sinistra** (rotazione) | **0,03°** | **2,5 cm** |
+rotazione attorno alla verticale cambia verso.
 
 La correzione è una riga: la prima colonna è la **sinistra**, e la terna diventa destrorsa (è
 anche la convenzione del glTF). Il difetto c'era già: nella Tappa 05 le traversine specchiate
 mostravano le facce interne, più scure, e nella 06 il treno, quasi simmetrico, era specchiato
-senza che si vedesse; l'ho corretto anche lì. La lezione: una matrice costruita dagli assi è una
-rotazione solo se la terna è destrorsa, e conviene controllarne il determinante.
-
+senza che si vedesse; l'ho corretto anche lì.
 
 ---
 
@@ -486,16 +473,13 @@ prima di un tratto più lento il treno frena da solo.
 
 ### Una guida semplificata, di proposito
 
-Una vera automotrice si guida con un **manipolatore**, una leva a più posizioni che resta dove la
-si lascia. Per non aumentare la complessità del progetto ho **semplificato** la guida e l'ho resa
+Per non aumentare la complessità del progetto ho **semplificato** la guida e l'ho resa
 simile a quella di un'auto, "a pedali": si tiene premuto un tasto per accelerare e uno per
-frenare, e lasciandoli il treno va per inerzia. Si capisce subito, il codice ha uno stato in meno,
-e l'inerzia, che era il requisito, c'è comunque.
+frenare, e lasciandoli il treno va per inerzia.
 
 Ho scartato anche una "modalità guida" che trasformasse `W`/`S` in comandi del treno: non
 permetterebbe di guidare e muovere la camera insieme. I tasti di guida sono **dedicati e sempre
-attivi**. I comandi
-seguono lo schema della camera: una struttura di flag (`Train::Controls`, come `Camera::Motion`)
+attivi**. I comandi seguono lo schema della camera: una struttura di flag (`Train::Controls`, come `Camera::Motion`)
 accesi e spenti dagli eventi dei tasti.
 
 ### Lo stato e la fisica
@@ -504,11 +488,6 @@ Alla posizione *s* si aggiungono la **velocità** *v* ≥ 0 e il **verso di marc
 separati fa sì che "frenare" voglia dire sempre diminuire *v*: tenendo premuto il freno il treno
 non riparte all'indietro. È il ruolo dell'**invertitore** dei treni veri, che si cambia da fermo.
 
-```
-a = trazione − frenatura − (0,05 + 0,0003 · v²)
-v = max(0, v + a · dt)
-s = s + verso · v · dt
-```
 
 La resistenza ha un termine costante (rotolamento) e uno con *v²* (aria): lasciando i comandi a
 75 km/h il treno scende a 69 km/h in 10 s. Trazione 1,2 m/s², frenatura 2 m/s², emergenza
@@ -522,16 +501,7 @@ La resistenza ha un termine costante (rotolamento) e uno con *v²* (aria): lasci
 | frenare appena il treno è in curva | il treno rallenta dentro la curva, in modo brusco |
 | **frenare prima della curva** | nessuno: è ciò che fanno i sistemi di sicurezza dei treni |
 
-Con il freno di servizio *b*, un limite *v*<sub>lim</sub> che si trova *d* metri più avanti si
-rispetta ancora se la velocità non supera
-
-```
-v_consentita = √(v_lim² + 2 · b · d)
-```
-
-cioè la distanza di frenata letta al contrario. A ogni frame il treno prende il minimo di questi
-valori davanti a sé, e anche il limite dei metri che occupa dalla coda al muso; se va più veloce,
-frena da solo. Ne risulta una **curva di frenata**: il treno arriva a ogni curva alla velocità
+Ne risulta una **curva di frenata**: il treno arriva a ogni curva alla velocità
 giusta e il limite resta finché la coda non ne è uscita. Il limite dipende dal **raggio**: 35 km/h
 sotto i 55 m, 50 km/h sotto i 150 m, 75 km/h altrove. Per non ricalcolare i raggi a ogni frame
 uso una **tabella** con un limite per ogni metro del tracciato, calcolata all'avvio.
@@ -544,9 +514,7 @@ profile 4.1, e gli sprite di tachimetro CC0 che ho trovato avevano scale non ada
 numero, oltre a richiedere uno shader nuovo. Ho scelto **stb_easy_font**, un header di pubblico
 dominio che trasforma una stringa in rettangolini, senza font né texture. Li disegno come
 triangoli con lo shader `flat` esistente e una **proiezione ortografica** in pixel,
-`T(−1, 1, 0) · S(2/larghezza, −2/altezza, 1)`, per ultimi e con il depth test spento. Il
-ribaltamento della y rende orari i rettangoli: ne inverto l'ordine dei vertici, altrimenti il
-back-face culling li scarterebbe.
+`T(−1, 1, 0) · S(2/larghezza, −2/altezza, 1)`, per ultimi e con il depth test spento.
 
 ![Tappa 08: la velocità a schermo, con il treno in curva a 33 km/h e il limite a 35](docs/img/tappa08_2.png)
 
@@ -579,61 +547,49 @@ docenti, e sulle camere del treno `W` e `S` accelerano e frenano.
 
 ### Scelta 1 – La camera è figlia del treno
 
-La matrice di vista è l'**inversa** della matrice che porta la camera nel mondo (slide 05). Per la
-cabina ho valutato due strade:
-
-| Strada | Problema |
-|---|---|
-| occhio e direzione presi dal tracciato, poi un *lookAt* | in curva tracciato e cassa non coincidono (la cassa è la corda tra i perni): la camera scivolerebbe rispetto alla cabina |
-| **camera agganciata alla cassa**, come un nodo del grafo della scena | nessuno: si muove esattamente come la cabina |
+La matrice di vista è l'**inversa** della matrice che porta la camera nel mondo (slide 05).
+Usando:
 
 ```
 M_cabina = M_cassa · R_y(0° o 180°) · T(occhio)
 V        = R_x(θ) · R_y(φ) · M_cabina⁻¹
 ```
 
-È la formula della camera libera, `R_x(θ) · R_y(φ) · T(−posizione)`, con la traslazione sostituita
-dall'inversa di `M_cabina`; θ e φ diventano la rotazione della testa, limitata a ±120° di lato e
-±60° in alto e in basso. La posizione dell'occhio, che serve alla luce, è l'ultima colonna di
-`V⁻¹`, per tutte e tre le camere. Il treno fornisce i suoi sistemi di riferimento (`cab`,
+È la formula della camera libera, con la traslazione sostituita dall'inversa di `M_cabina`; θ e φ
+diventano la rotazione della testa. Il treno fornisce i suoi sistemi di riferimento (`cab`,
 `middle`) e la camera li riceve a ogni frame (`follow`): nessuna delle due classi conosce l'altra.
 
 ### Scelta 2 – Dove sta il macchinista
 
 Ho misurato la cabina sul modello. Il parabrezza è fatto di **due vetri laterali** con la porta
 frontale nel mezzo: con l'occhio al centro si guardava attraverso la porta. Ho quindi messo
-l'occhio **al posto di guida sul lato sinistro**: 0,9 m a sinistra del centro, 1,55 m sopra il
-pavimento, 1,1 m dietro il parabrezza, con lo sguardo 5° verso il basso. In **marcia indietro** la
-camera passa nella cabina opposta, come il macchinista che cambia cabina: il modello è
-simmetrico, quindi basta la `R_y(180°)` della formula, che porta con sé anche il lato.
+l'occhio **al posto di guida sul lato sinistro**, con lo sguardo leggermente verso il basso. In
+**marcia indietro** la camera passa nella cabina opposta, come il macchinista che cambia cabina:
+il modello è simmetrico, quindi basta la `R_y(180°)` della formula, che porta con sé anche il lato.
 
 ![Tappa 09: la vista dalla cabina di guida; il binario si vede dal vetro sinistro del parabrezza](docs/img/tappa09_1.png)
 
 ### Scelta 3 – L'inseguimento è una camera orbitante
 
-Una camera fissa dietro il treno non permette di guardarsi intorno, e un punto del tracciato con
-un *lookAt* richiede una funzione in più e non si può ruotare. Ho scelto la **camera orbitante**
-delle slide 05:
+Per guardarsi intorno mentre il treno corre ho scelto la **camera orbitante** delle slide 05:
 
 ```
 V = T(0, 0, −ρ) · R_x(θ) · R_y(φ) · M_centro⁻¹
 ```
 
 Con ρ = 0 è la vista della cabina: le due camere del treno condividono lo stesso codice e cambiano
-solo sistema di riferimento, distanza e limiti. ρ = 30 m, poco più della lunghezza del treno; θ
-resta tra 5° e 80°, così la camera non scende mai sotto il treno, mentre φ fa tutto il giro.
+solo sistema di riferimento, distanza e limiti. La distanza è di 30 m, poco più della lunghezza
+del treno; θ è limitato, così la camera non scende mai sotto il treno, mentre φ fa tutto il giro.
 
 ### Scelta 4 – Un tasto per tre camere, e W/S guidano
 
-Un tasto solo che alterna le camere è più facile da ricordare di uno per camera. La camera libera
-ritrova la posizione che aveva; quelle del treno ripartono guardando avanti.
+Un tasto solo alterna le camere. La camera libera ritrova la posizione che aveva; quelle del treno
+ripartono guardando avanti.
 
-Sulle camere del treno `W`/`A`/`S`/`D` non avevano effetto: ho deciso che **`W` accelera e `S`
-frena**, come `I` e `K`, mentre `A` e `D` restano inattivi perché un treno non sterza. Non
-contraddice la scelta di non avere una "modalità guida": non c'è un tasto in più, è la camera
-attiva a dire cosa fa `W`. Il caso delicato è cambiare camera con il tasto premuto: il rilascio
-verrebbe letto come "camera avanti" e il treno continuerebbe ad accelerare. Per questo il rilascio
-spegne il tasto in **entrambi** i significati.
+Sulle camere del treno **`W` accelera e `S` frena**, come `I` e `K`, mentre `A` e `D` restano
+inattivi perché un treno non sterza. Il caso delicato è cambiare camera con il tasto premuto: il
+rilascio verrebbe letto come "camera avanti" e il treno continuerebbe ad accelerare. Per questo il
+rilascio spegne il tasto in **entrambi** i significati.
 
 ### Problema riscontrato: l'ordine dell'aggiornamento
 
@@ -642,8 +598,9 @@ calcolava in `draw`. Con la camera agganciata, avrebbe usato la posizione del fr
 75 km/h il treno avanza di 35 cm per frame, e la cabina avrebbe tremato attorno all'occhio.
 
 **Limiti consapevoli:** senza ombre l'interno della cabina è illuminato come l'esterno; il
-modello non ha  banco di manovra, quindi il lato del posto di guida l'ho scelto io; la camera di
-inseguimento gira rigidamente con il treno e può attraversare gli oggetti.
+modello non ha banco di manovra (l'ho aggiunto nella Tappa 12), quindi il lato del posto di guida
+l'ho scelto io; la camera di inseguimento gira rigidamente con il treno e può attraversare gli
+oggetti.
 
 ---
 
@@ -663,14 +620,15 @@ fermo. Volevo che restasse il più semplice possibile: niente pensilina, panchin
 
 ![Sottotappa 10/1: la banchina di calcestruzzo lungo il rettilineo sud, con il treno fermo](docs/img/tappa10_1.png)
 
-- **Posizione:** a metà del rettilineo sud (*s* = 598,5 m), sul lato **esterno**,lo stesso del posto di guida. La posizione della stazione è anche quella
-  di partenza del treno, scritta una volta sola (`station.hh`).
-- **Misure:** lunga **40 m**, poco meno del doppio del treno; larga 4 m. Ho
-  usato le misure delle banchine italiane: **55 cm sopra il piano del ferro** e bordo a **1,65 m
-  dall'asse**, quindi tra la fiancata del treno e il bordo restano circa 20 cm.
-- **Costruzione:** la banchina sta tutta in rettilineo, quindi basta **un parallelepipedo** (`append_box`) posizionato con `track_frame`
-  . Il calcestruzzo è la texture **Concrete 034**, con un
-  riflesso debole.
+- **Posizione:** a metà del rettilineo sud (*s* = 598,5 m), sul lato **esterno**, lo stesso del
+  posto di guida. La posizione della stazione è anche quella di partenza del treno, scritta una
+  volta sola (`station.hh`).
+- **Misure:** lunga **40 m**, poco meno del doppio del treno; larga 4 m. Ho usato le misure delle
+  banchine italiane: **55 cm sopra il piano del ferro** e bordo a **1,65 m dall'asse**, quindi tra
+  la fiancata del treno e il bordo restano circa 20 cm.
+- **Costruzione:** la banchina sta tutta in rettilineo, quindi basta **un parallelepipedo**
+  (`append_box`) posizionato con `track_frame`. Il calcestruzzo è la texture **Concrete 034**,
+  con un riflesso debole.
 
 ### Sottotappa 10/2 – Il fabbricato viaggiatori
 
@@ -678,32 +636,25 @@ fermo. Volevo che restasse il più semplice possibile: niente pensilina, panchin
 
 **Modello scaricato.** Come per il treno, ho seguito il consiglio del professore: con le primitive
 porte e finestre sarebbero state solo dipinte, mentre il caricatore glTF c'era già.
-**Cosa tengo.** Il modello contiene anche il terreno attorno (295 × 214 m), una recinzione e due
-annessi. Ho aggiunto a `Model` un elenco di **nomi di nodi da saltare**: un nodo con quel nome
-viene ignorato con tutti i figli, e le sue mesh non arrivano alla GPU. Sono sei righe, e
-l'alternativa era modificare il file con Blender, un passaggio esterno al progetto.
+
+**Cosa tengo.** Il modello contiene anche il terreno attorno, una recinzione e due annessi. Ho
+aggiunto a `Model` un elenco di **nomi di nodi da saltare**: un nodo con quel nome viene ignorato
+con tutti i figli, e le sue mesh non arrivano alla GPU.
 
 **Un basamento.** La banchina è alta 1,20 m sul prato: appoggiato sul prato l'edificio avrebbe la
 porta dietro un muretto, alla quota della banchina galleggerebbe. Sta quindi su un **basamento**,
 un secondo `append_box` nella stessa mesh della banchina: chi scende dal treno è già al livello
 della porta.
 
-**Orientamento.** La matrice che porta l'edificio nel mondo si legge da destra a sinistra:
-
-```
-place = track_frame(s, quota banchina) · T(5,65 + 4,62, 0, 0) · R_y(90°) · T(−6,94, 0, 0) · R_y(8°)
-```
-
-1. `R_y(8°)` raddrizza l'edificio;
-2. `T(−6,94, 0, 0)` lo centra lungo il lato lungo;
-3. `R_y(90°)` gira la facciata (verso −z nel modello) verso il binario;
-4. `T(5,65 + 4,62, 0, 0)` porta lo zoccolo della facciata sul bordo interno della banchina;
-5. `track_frame` porta tutto nel mondo, a metà della banchina.
+**Orientamento.** La matrice che porta l'edificio nel mondo è una catena di rotazioni e
+traslazioni, letta da destra a sinistra: raddrizza l'edificio, lo centra, gira la facciata verso
+il binario e la porta sul bordo della banchina; infine `track_frame` porta tutto nel mondo, a metà
+della banchina.
 
 **Problema riscontrato: l'edificio storto.** Nella prima versione l'edificio era leggermente
 storto rispetto alla banchina. Lo avevo misurato con il suo ingombro lungo gli assi (*bounding
-box*), senza accorgermi che nel file era ruotato. Ora i due spigoli della facciata sono
-alla stessa distanza dall'asse del binario (5,81 m).
+box*), senza accorgermi che nel file era ruotato di 8°. Ora i due spigoli della facciata sono
+alla stessa distanza dall'asse del binario.
 
 **Limite consapevole:** i coppi sono modellati uno per uno, circa 262 000 vertici, dieci volte il
 treno; la scheda grafica li regge, ma il file pesa 20 MB.
@@ -711,7 +662,7 @@ treno; la scheda grafica li regge, ma il file pesa 20 MB.
 ### Sottotappa 10/3 – I dettagli
 
 - **Linea gialla** a 1 m dal bordo, in rilievo di 2 cm per evitare lo *z-fighting*.
-- **Cartello «CASTELL'ARQUATO»** sulla facciata: la texture l'ho generata con uno script Python
+- **Cartello Castell'Arquato** sulla facciata: la texture l'ho generata con uno script Python
   e la stendo una volta su un rettangolo di quattro vertici.
 
 ### Sottotappa 10/4 – Le porte
@@ -719,29 +670,19 @@ treno; la scheda grafica li regge, ma il file pesa 20 MB.
 ![Sottotappa 10/4: le porte si aprono verso l'interno, si richiudono e il treno riparte](docs/img/tappa10.gif)
 
 Con il tasto **O** il treno apre e chiude le porte sul lato della banchina. Si aprono solo **a
-treno fermo** e con **tutta la sagoma sulla banchina**; finché non sono chiuse la **trazione è bloccata**.
-Il treno conosce il tratto della banchina come due numeri, passati dalla
-scena all'avvio: così il codice della tastiera non deve conoscere la stazione.
+treno fermo** e con **tutta la sagoma sulla banchina**; finché non sono chiuse la **trazione è
+bloccata**. Il treno conosce il tratto della banchina come due numeri, passati dalla scena
+all'avvio: così il codice della tastiera non deve conoscere la stazione.
 
 **Il movimento.** Ogni anta è un nodo separato, quindi uso la tecnica delle ruote: cambio la
-matrice locale del nodo. Nella prima versione le ante uscivano dal vano e scorrevano lungo la
-fiancata, come nei treni moderni, ma provandola si vedeva che non era il movimento giusto per
-questo modello, con due ante per porta. Ora **ogni anta ruota di 90° verso l'interno** attorno a
-una cerniera verticale sul suo bordo esterno, misurata con delle sezioni del modello; apertura e
-chiusura durano 2,5 s.
+matrice locale del nodo. **Ogni anta ruota di 90° verso l'interno** attorno a una cerniera
+verticale sul suo bordo esterno; apertura e chiusura durano 2,5 s.
 
-**La rotazione nel sistema del padre.** Ruotare attorno a una cerniera *h* che non passa per
-l'origine richiede `M = T(h) · R_y(α) · T(−h)`. La matrice di un nodo, però, è relativa al padre
-*P*, che qui contiene anche la rotazione da "z in alto" a "y in alto". Voglio che la matrice nel
-modello diventi M · P · L, con L quella a riposo; poiché nel modello vale sempre P · L', la nuova
-matrice locale è
-
-```
-L' = P⁻¹ · M · P · L
-```
-
-*P* e la sua inversa le calcolo una volta all'avvio. Con uno script ho applicato la stessa
-matrice ai vertici delle ante: aperte, stanno dentro il vestibolo e tra gli stipiti.
+**La rotazione nel sistema del padre.** Per ruotare attorno a una cerniera *h* che non passa per
+l'origine la si porta nell'origine, si ruota e la si riporta indietro: `M = T(h) · R_y(α) · T(−h)`.
+La matrice di un nodo, però, è relativa al padre *P*, che qui contiene anche la rotazione da "z in
+alto" a "y in alto": per questo la rotazione va riportata nel sistema del padre, `L' = P⁻¹ · M · P · L`,
+con *L* la matrice a riposo. *P* e la sua inversa le calcolo una volta all'avvio.
 
 **Problema riscontrato: dopo un giro all'indietro le porte non si aprivano.** Nella revisione
 finale del codice ho notato che, in marcia indietro oltre l'inizio del tracciato, *s* diventava
@@ -758,81 +699,65 @@ più interno.
 
 L'obiettivo è riempire il prato, che finora era vuoto: otto condomini in un piccolo quartiere
 dietro la stazione, come un paese attorno alla sua fermata, due strade, i campi coltivati e,
-negli spazi rimasti liberi, gli alberi. Tutto sta in
-`landscape.hh` (classe `Landscape`), con otto texture CC0 di ambientCG.
+negli spazi rimasti liberi, gli alberi. Tutto sta in `landscape.hh` (classe `Landscape`), con otto
+texture CC0 di ambientCG.
 
 ![Tappa 11: il quartiere dietro la stazione, le strade e i campi](docs/img/tappa11.png)
 
 ### I condomini
 
-| Strada | Pro | Contro |
-|---|---|---|
-| modello scaricato | balconi e rilievi veri | stile diverso dal resto della scena, 10 000 poligoni per una scatola |
-| parallelepipedo con una facciata disegnata da me | finestre su misura | resta un disegno |
-| **parallelepipedo con una foto di facciata ripetuta** | una primitiva già esistente, aspetto fotografico | niente rilievi; il tetto mostra la facciata |
-
-Ho scelto la terza strada. 
-Qui `append_box` assegna già a ogni faccia coordinate uv **in metri**: ottengo lo stesso
-risultato con lo shader `lit`, anche per scatole ruotate come queste, che seguono il binario.
-d
+Ogni condominio è un **parallelepipedo con una foto di facciata ripetuta**: una primitiva già
+esistente, con un aspetto fotografico. `append_box` assegna già a ogni faccia coordinate uv **in
+metri**, quindi la facciata si ripete con le sue misure vere anche su scatole ruotate come
+queste, che seguono il binario, con lo shader `lit` già esistente.
 
 I condomini sono descritti da una piccola **tabella nel sistema di riferimento della stazione**
 (`track_frame`): due file di quattro parallele al binario, la seconda sfalsata di mezzo passo così
 gli edifici non formano un muro. Per otto edifici una tabella è più semplice da leggere e
 correggere di una disposizione casuale. Attorno a ognuno c'è un **marciapiede** di 4 m con il
-calcestruzzo della banchina, alto 15 cm: un piano sottile sul prato avrebbe dato *z-fighting*,
-perché a 300 m il depth buffer distingue solo profondità che differiscono di circa 5 cm.
+calcestruzzo della banchina, alto 15 cm: un piano sottile sul prato avrebbe dato *z-fighting*.
 
 ### Strade e campi
 
 Con i soli condomini il resto del prato sembrava ancora vuoto. Le **strade** sono parallelepipedi
 alti 10 cm con la texture Road007, una carreggiata a due corsie: una copia è larga quanto la
-strada (7,5 m), così le linee bianche cadono ai bordi giusti. La lunghezza si ricava dal cerchio
-del prato (metà corda √(r² − d²)), così le strade finiscono sul bordo e sembra che il mondo
-continui oltre.
+strada (7,5 m), così le linee bianche cadono ai bordi giusti. Le strade finiscono sul bordo del
+prato, così sembra che il mondo continui oltre.
 
-I **campi**, sono su una **griglia con esclusioni**: un
-campo resta solo se è tutto dentro il prato e dista almeno 12 m da binario, quartiere e strade.
-Le posizioni scritte a mano sarebbero state 75 righe di numeri, quelle casuali avrebbero richiesto
-controlli sulle sovrapposizioni. Il tipo di campo viene da una formula fissa sugli indici,
-(7i + 11j + 3ij) mod 5: sembra casuale ma è uguale a ogni avvio.
+I **campi** sono su una **griglia con esclusioni**: un campo resta solo se è tutto dentro il prato
+e dista almeno 12 m da binario, quartiere e strade. Il tipo di campo viene da una formula fissa
+sugli indici della griglia: sembra casuale ma è uguale a ogni avvio.
 
 ### Gli alberi
 
 Il prato restava vuoto tra i campi, dentro l'ovale del tracciato e lungo il bordo. Per riempirlo
 ho preso l'idea dei primi simulatori di guida, dove gli alberi erano abeti essenziali: nessun
-dettaglio, ma riempiono lo spazio e danno il senso della distanza. Ho valutato tre strade:
-
-| Strada | Problema |
-|---|---|
-| modello scaricato | le foglie sono texture ritagliate dalla trasparenza, che lo shader `lit` non gestisce: serviva uno shader nuovo |
-| due rettangoli incrociati con la sagoma di un albero | stesso problema: la sagoma è una texture trasparente |
-| **un tronco e una chioma a cono, generati nel codice** | nessuno: solo geometria, come i condomini |
+dettaglio, ma riempiono lo spazio e danno il senso della distanza. Li genero nel codice, con un
+tronco e una chioma a cono: le foglie dei modelli scaricati sono texture ritagliate dalla
+trasparenza, che lo shader `lit` non gestisce.
 
 Il tronco è un `append_box` con la corteccia **Bark 014**. Per la chioma ho scritto
 **`append_cone`** in `mesh.hh`: un cono di 8 facce, ognuna con i suoi vertici e la sua normale,
 come le facce del parallelepipedo, così resta sfaccettato come negli alberi di quei simulatori.
-L'ordine dei vertici, antiorario visto da fuori, l'ho verificato con il prodotto vettoriale come
-per la massicciata, e la normale di ogni faccia è proprio quel prodotto, calcolato sui vertici già
-nel mondo. La base, piana, condivide invece i suoi vertici: 33 vertici per cono invece di 48. La texture della chioma è
-un muschio scuro, **Moss 004**. Ogni albero ha una scala tra 0,8 e 1,3 (da 7 a 12 m) e una
-rotazione propria, da un numero pseudo-casuale calcolato con interi, uguale su ogni sistema.
+La texture della chioma è un muschio scuro, **Moss 004**. Ogni albero ha una scala tra 0,8 e 1,3
+(da 7 a 12 m) e una rotazione propria, da un numero pseudo-casuale calcolato con interi, uguale
+su ogni sistema.
 
 Gli alberi sono disposti in due modi, entrambi con la stessa regola: un albero resta solo se cade
 in un punto libero, cioè dentro il prato, ad almeno 8 m dal binario e a 3 m da stazione,
 condomini, strade, campi e alberi già piantati.
 
 - **Filari** sui due lati delle strade, un albero ogni 15 m, come i viali della pianura.
-- **Boschetti** negli spazi rimasti vuoti: i centri stanno su una griglia di 40 m, uno su tre
-  saltato perché non sembrino in fila, e un boschetto nasce solo dove c'è un cerchio libero di
-  12 m.
+- **Boschetti** negli spazi rimasti vuoti: i centri stanno su una griglia, uno su tre saltato
+  perché non sembrino in fila, e un boschetto nasce solo dove c'è abbastanza spazio libero.
 
-### Efficienza e verifica
+### Efficienza
 
 Tutto il paesaggio è costruito una volta all'avvio, con i vertici già nel mondo come le
 traversine, in una mesh per texture: **nove chiamate di disegno** per circa 18 100 vertici, di cui
 circa 16 000 per i 282 alberi.
-**Limiti consapevoli:** il tetto dei condomini mostra la facciata;
+
+**Limite consapevole:** il tetto dei condomini mostra la facciata.
 
 ---
 
@@ -857,10 +782,9 @@ Il banco è in `cab.hh` (classe `DriverDesk`).
 
 #### Scelta 1 – Un banco costruito, non scaricato
 
-| Strada | Problema |
-|---|---|
-| modello scaricato di un interno di cabina | quelli che ho trovato erano scompartimenti per i passeggeri o scansioni con pareti intere: andavano tagliati e adattati a una cabina che non è la loro |
-| **banco costruito con `append_box`** | nessuno: si adatta alle misure della cabina e ha lo stile semplice dell'interno del treno |
+Ho costruito il banco con `append_box`: i modelli di interni di cabina che ho trovato erano
+scompartimenti per i passeggeri o scansioni con pareti intere, da tagliare e adattare. Costruito,
+si adatta alle misure della cabina e ha lo stile semplice dell'interno del treno.
 
 Il banco ha quattro parti: la **cassa**, dal pavimento all'altezza della vita; il **leggio**, un
 piano inclinato che sale fino al davanzale del parabrezza; due **leve** ferme, il freno e la
@@ -868,52 +792,36 @@ trazione; il **tachimetro**, una cassetta con il quadrante e la lancetta.
 
 #### Scelta 2 – Le misure vengono dal modello e dalla camera
 
-Come per l'occhio del macchinista, ho misurato la cabina sul modello: il posto di guida è una
-nicchia larga 84 cm, la parete sotto il parabrezza è 1,05 m davanti all'occhio e il fondo del vetro
-è 37 cm sotto l'occhio. Il banco sta nella nicchia con 4 cm di margine per lato e non tocca mai
-il vetro.
+Come per l'occhio del macchinista, ho misurato la cabina sul modello: il banco sta nella nicchia
+del posto di guida e non tocca mai il vetro.
 
-Poi ho controllato cosa vede la camera. Guarda 5° verso il basso e, con l'obiettivo grandangolare
-in una finestra 1280 × 720, vede fino a circa **27° sotto l'orizzonte**; il fondo del vetro è a
-**21°**. Del banco, quindi, senza abbassare lo sguardo si vede solo una fascia di 6°. Il tachimetro
-doveva stare lì: è una cassetta **verticale piantata nel leggio**, davanti all'occhio, che copre
-solo il bordo inferiore del vetro, dove si vedrebbe il prato a pochi metri dal muso. Il quadrante
-va da 16° a 25° sotto l'orizzonte. Cassa, leggio e leve si vedono abbassando lo sguardo. Abbassare
-la camera avrebbe mostrato tutto il banco, ma ho deciso di non toccarla: è già descritta e
-provata nella Tappa 09.
+Poi ho controllato cosa vede la camera: senza abbassare lo sguardo, del banco si vede solo una
+fascia stretta sotto il fondo del vetro. Il tachimetro doveva stare lì: è una cassetta
+**verticale piantata nel leggio**, davanti all'occhio, che copre solo il bordo inferiore del
+vetro, dove si vedrebbe il prato a pochi metri dal muso. Cassa, leggio e leve si vedono
+abbassando lo sguardo. Abbassare la camera avrebbe mostrato tutto il banco, ma ho deciso di non
+toccarla: è già descritta e provata nella Tappa 09.
 
-Il leggio è un parallelepipedo ruotato attorno all'asse x. L'angolo viene dai due bordi che deve
-unire, quello della cassa (in basso, verso il macchinista) e il davanzale (in alto, contro la
-parete): sale di 30 cm in 59 cm, cioè atan2(0,30; 0,59) ≈ 27°. Perché la faccia superiore passi
-proprio per i due bordi, il centro della scatola scende di metà spessore lungo la normale ruotata.
+Il leggio è un parallelepipedo ruotato attorno all'asse x, con l'angolo ricavato dai due bordi
+che deve unire: quello della cassa e il davanzale del parabrezza.
 
 #### Scelta 3 – La lancetta ruota attorno al suo perno
 
 Il **quadrante** è un'immagine generata con Pillow come il cartello della stazione: da 0 a
-100 km/h su 240°, con la zona rossa oltre i 75 km/h, il limite dei rettilinei. Sta su un quadrato
-2 mm davanti alla cassetta, che ha il colore dello sfondo dell'immagine, così sembrano un pezzo
-solo.
+100 km/h su 240°, con la zona rossa oltre i 75 km/h, il limite dei rettilinei.
 
 La **lancetta** è una mesh a parte, costruita con il perno nell'origine e la punta verso +y. A
 ogni frame cambia solo la sua matrice, come per le ruote nella Tappa 07:
-
-```
-M_lancetta = M_cabina · T(centro del quadrante) · R_z(α)      α = 120° − 240° · v / 100
-```
-
-A 0 km/h la lancetta è girata di 120° in senso antiorario, a fondo scala di 120° in senso orario;
-la velocità oltre i 100 km/h è limitata, ma il treno non supera i 75. Quadrante e lancetta sono a
-pochi millimetri dalla cassetta: a un metro dalla camera il depth buffer distingue profondità
-molto più piccole, quindi non c'è *z-fighting*.
+`M_lancetta = M_cabina · T(centro del quadrante) · R_z(α)`, con l'angolo α che dipende dalla
+velocità.
 
 #### Scelta 4 – Due cabine, un solo banco
 
 Il banco è costruito nel sistema del modello, nella cabina anteriore. Per quella posteriore basta
-la stessa `R_y(180°)` che nella Tappa 09 porta la camera nell'altra cabina in marcia indietro. Prima
-di usarla ho verificato che le due cabine siano davvero uguali: i 290 vertici della nicchia
-anteriore, ruotati di 180°, coincidono con quelli della posteriore. Il treno fornisce le due
-matrici (`driving_cab` e `rear_cab`) e la scena disegna lo stesso banco due volte; la lancetta si
-muove solo nella cabina da cui si guida, nell'altra resta a zero, come in un treno vero.
+la stessa `R_y(180°)` che nella Tappa 09 porta la camera nell'altra cabina in marcia indietro. Il
+treno fornisce le due matrici (`driving_cab` e `rear_cab`) e la scena disegna lo stesso banco due
+volte; la lancetta si muove solo nella cabina da cui si guida, nell'altra resta a zero, come in un
+treno vero.
 
 Il banco si disegna **prima del treno**: i vetri non scrivono nel depth buffer e si mescolano con
 quello che è già disegnato (Tappa 06). Disegnato dopo, il banco coprirebbe i vetri e da fuori si
@@ -937,65 +845,41 @@ montagna a Taiwan, l'arrivo di un treno in una stazione olandese e la tromba di 
 diesel. Le ho preparate con uno script Python:
 
 - **taglio:** del motore ho tolto i primi 10 s, dove si sente una persona parlare; del freno ho
-  tenuto la frenata vera e propria, tra i secondi 20 e 31;
+  tenuto solo la frenata vera e propria;
 - **mono:** SFML colloca nello spazio solo i suoni mono;
-- **ricampionamento** a 24 e 22 kHz: dall'analisi dello spettro, motore e freno non hanno quasi
-  energia sopra i 5 kHz, quindi la metà dei campioni basta;
-- **loop senza clic:** l'ultimo secondo sfuma nel primo con una dissolvenza a potenza costante (seno
-  e coseno), così la ripetizione non ha salti. Ho controllato che alla giunzione la differenza tra
-  due campioni sia quella tipica del suono.
-
-Dai 24 MB delle registrazioni originali si passa a 1,4 MB.
+- **loop senza clic:** l'ultimo secondo sfuma nel primo, così la ripetizione non ha salti.
 
 #### Scelta 1 – Il motore segue la trazione, non la velocità
 
-| Strada | Problema |
-|---|---|
-| tono legato alla velocità, come un'auto con una marcia sola | in un'automotrice diesel il motore non segue la velocità: lanciato e senza trazione, il treno va veloce con il motore al minimo |
-| **tono legato alla trazione** | nessuno: il motore sale di giri quando c'è trazione e torna al minimo quando si molla |
+In un'automotrice diesel il motore non segue la velocità: lanciato e senza trazione, il treno va
+veloce con il motore al minimo. Per questo il tono del motore segue la **trazione**.
 
 Il treno ora dice se in quel frame la trazione è **davvero applicata** (`pulling`): quando il treno
 raggiunge il limite di velocità o ha le porte aperte, il motore torna al minimo anche con il tasto
 premuto. La registrazione è solo al minimo, quindi i giri si ottengono alzando il tono, fino al
-35 % in più (oltre, il suono sembra accelerato), e il volume. I giri seguono il comando con un
-ritardo, come un motore vero:
-
-```
-giri ← giri + (obiettivo − giri) · (1 − e^(−dt/τ))      τ = 1,5 s in salita, 2,5 s in discesa
-```
-
-Con un fattore fisso per frame la salita dipenderebbe dal numero di frame al secondo; con
-l'esponenziale il risultato è lo stesso a qualunque frequenza.
+35 % in più, e il volume. I giri seguono il comando con un ritardo, come un motore vero, calcolato
+in modo che il risultato non dipenda dal numero di frame al secondo.
 
 #### Scelta 2 – Freni e tromba
 
 Il freno suona in loop con il freno di servizio (70 %) e con l'emergenza (100 %), a qualunque
-velocità, e si smorza negli ultimi 18 km/h prima dell'arresto. Anche il livello del freno cambia
-con un ritardo di 0,3 s, così il suono non parte e non si ferma di colpo; a fine frenata va in
-pausa, e alla frenata successiva riprende da dove era. La tromba è un colpo di 0,87 s a ogni
-pressione di `T`, che ricomincia se il precedente non è finito.
+velocità, e si smorza negli ultimi chilometri orari prima dell'arresto; il suono non parte e non
+si ferma di colpo. La tromba è un colpo a ogni pressione di `T`, che ricomincia se il precedente
+non è finito.
 
 #### Scelta 3 – L'ascoltatore è la camera
 
-| Strada | Problema |
-|---|---|
-| volume fisso | da lontano il treno sembrerebbe vicino |
-| **audio 3D** | nessuno: le posizioni servono già per il disegno |
-
-L'ascoltatore sta nell'occhio della camera. Direzione di vista e "alto" vengono dalla matrice di
-vista: le righe della sua parte 3×3 sono gli assi della camera nel mondo, perché per una
-rotazione l'inversa è la trasposta, e la camera guarda verso −z. I suoni stanno sul treno: motore
-e freni sotto il pavimento, al centro, la tromba sul muso della cabina da cui si guida; le loro
-posizioni sono punti del modello portati nel mondo con la matrice della cabina, come il banco.
-Il volume è pieno entro una distanza minima e poi cala come `min / (min + (d − min))`: con 12 m il
-motore è pieno dalla cabina, a 10 m dal centro del treno, e a 300 m scende al 4 %; la tromba, con
-25 m, arriva più lontano. Il suono si aggiorna dopo treno e camera, per la stessa ragione della
-Tappa 09. SFML riproduce i suoni in un suo thread: a ogni frame cambiano solo volume, tono e
-posizione, quindi il costo per il disegno è trascurabile.
+Il suono è in **3D**: l'ascoltatore sta nell'occhio della camera, orientato con la matrice di
+vista, e i suoni stanno sul treno. Motore e freni sono sotto il pavimento, al centro, la tromba sul
+muso della cabina da cui si guida; le loro posizioni sono punti del modello portati nel mondo con
+la matrice della cabina, come il banco. Il volume è pieno vicino al treno e poi cala con la
+distanza: a 300 m il motore scende al 4 %, mentre la tromba arriva più lontano. Il suono si
+aggiorna dopo treno e camera, per la stessa ragione della Tappa 09. SFML riproduce i suoni in un
+suo thread: a ogni frame cambiano solo volume, tono e posizione, quindi il costo per il disegno è
+trascurabile.
 
 **Limiti consapevoli:** a pieni giri si sente il suono del minimo accelerato, non un motore sotto
-sforzo; dalla cabina il motore suona come da fuori, senza
-l'attenuazione delle pareti.
+sforzo; dalla cabina il motore suona come da fuori, senza l'attenuazione delle pareti.
 
 ---
 
