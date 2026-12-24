@@ -141,6 +141,25 @@ L'obiettivo è illuminare il plastico con un **sole**, visibile nel cielo e sorg
 | 3/2 | il sole diventa la luce della scena (modello di Phong) |
 | 3/3 | un cubo e una sfera per verificare l'illuminazione |
 
+### Il codice diviso in tre file
+
+Con la luce `main.cpp` sarebbe diventato troppo lungo (nella Tappa 02 aveva già 276 righe), quindi
+in questa tappa l'ho diviso in tre file, che da qui in poi hanno lo stesso ruolo in ogni tappa:
+
+- **`scene.hh`**: cosa c'è nel mondo e come si disegna. Crea gli oggetti e a ogni frame li disegna
+  nell'ordine giusto. Nelle tappe successive riceve gli oggetti nuovi (il tracciato nella 04, i
+  binari nella 05, il treno nella 06, ...), che stanno ciascuno nel proprio header (`track.hh`,
+  `railway.hh`, `train.hh`, ...): `scene.hh` li mette insieme. Dalla Tappa 07 ha anche `update`,
+  che a ogni frame fa avanzare il treno e la camera.
+- **`input.hh`**: tastiera e mouse che diventano comandi. All'inizio solo per la camera, poi con i
+  tasti nuovi delle tappe: G nella 04, la guida del treno nella 08, C nella 09, O nella 10, T e M
+  nella 12.
+- **`main.cpp`**: l'avvio e il ciclo dei frame. Crea la finestra e la scena, poi a ogni frame passa
+  gli eventi a `input.hh`, aggiorna la scena e la disegna. Resta tra le 71 e le 77 righe fino alla
+  Tappa 12.
+
+Il codice spostato è quello delle Tappe 01 e 02: cambia solo il file in cui si trova.
+
 ### Sottotappa 3/1 – Il sole nel cielo
 
 ![Sottotappa 3/1](docs/img/tappa03_1.png)
