@@ -1,17 +1,6 @@
 #ifndef LIT_HH
 #define LIT_HH
 
-// Programma di shading generico con illuminazione di Phong (dalla Tappa 03).
-//
-// Lo usano tutti gli oggetti opachi della scena: il prato oggi, poi binari, treno, case.
-// Cosa cambia da un oggetto all'altro è descritto da un Material (colore o texture,
-// riflesso speculare), mentre la luce (il sole) e la camera sono le stesse per tutti
-// e si inviano una sola volta per frame.
-//
-// Il modello di illuminazione è quello dello shader shader_phong del Lab07, con due
-// differenze: la luce è direzionale (il sole) invece che puntiforme, e il colore di base
-// può venire da una texture.
-
 #include "glad/gl.h"
 
 #include <glm/glm.hpp>

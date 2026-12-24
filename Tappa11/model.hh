@@ -1,23 +1,6 @@
 #ifndef MODEL_HH
 #define MODEL_HH
 
-// Modello 3D letto da un file glTF 2.0 (dalla Tappa 06).
-//
-// Il file è letto da cgltf, una libreria esterna in un solo header (licenza MIT). Questo
-// file fa la conversione dal formato glTF a quello del progetto:
-// - ogni "primitive" del glTF (una mesh con un solo materiale) diventa una GPUMesh con i
-//   vertici nel formato di sempre: posizione, normale, coordinate texture (8 float);
-// - ogni materiale diventa un Material del modello di Phong, con la sua texture;
-// - i nodi del glTF formano un grafo della scena: ogni nodo ha una matrice relativa al
-//   padre, e la matrice di un pezzo nel mondo è il prodotto delle matrici lungo il ramo.
-//
-// Del glTF uso solo quello che serve al progetto: posizioni, normali, prime coordinate
-// texture, la texture del colore di base e la ruvidità dei materiali. Normal map e
-// animazioni sono ignorate.
-//
-// Dalla Tappa 10 si possono escludere dei nodi per nome (con tutti i loro figli): il modello
-// della stazione contiene anche il terreno attorno all'edificio, che nella scena non serve.
-
 // cgltf è un "single header": con CGLTF_IMPLEMENTATION l'header contiene anche il codice
 // delle funzioni, non solo le dichiarazioni. Va definito in un solo file .cpp del programma:
 // ogni tappa ne ha uno solo (main.cpp), che include questo header una volta.

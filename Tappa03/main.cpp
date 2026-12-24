@@ -1,19 +1,3 @@
-// Progetto Finale FCG - Tappa 03: la luce
-//
-// Sottotappa 3/1: il sole compare nel cielo, come sfera dai bordi sfumati con un alone.
-// Sottotappa 3/2: il sole diventa la sorgente di luce della scena. Luce direzionale con il
-// modello di Phong (ambiente + diffusa + speculare), calcolato per ogni pixel da uno shader
-// generico che useranno tutti gli oggetti opachi.
-// Sottotappa 3/3: un cubo e una sfera di prova mostrano lato illuminato, lato in ombra
-// e riflesso, per verificare che l'illuminazione sia corretta.
-//
-// Da questa tappa il codice è diviso per responsabilità:
-//   main.cpp  avvio e ciclo principale
-//   scene.hh  contenuto della scena e disegno
-//   input.hh  tastiera e mouse
-//   lit.hh    shader generico con illuminazione, materiali, luce direzionale
-//   sun.hh    il sole (oggetto nel cielo e sorgente di luce)
-
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h
 // e la parte di implementazione di glad non è protetta contro le inclusioni multiple.

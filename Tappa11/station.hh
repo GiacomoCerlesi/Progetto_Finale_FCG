@@ -1,35 +1,6 @@
 #ifndef STATION_HH
 #define STATION_HH
 
-// La stazione (dalla Tappa 10): una fermata di campagna a metà del rettilineo sud, dove il
-// treno parte fermo. Sta sul lato esterno del tracciato, cioè a sinistra nel verso di marcia:
-// lo stesso lato del posto di guida (Tappa 09).
-//
-// Sottotappa 10/1: la banchina, un parallelepipedo di calcestruzzo lungo il binario, con le
-// misure delle banchine italiane: 55 cm sopra il piano del ferro (la cima delle rotaie) e il
-// bordo a 1,65 m dall'asse del binario. Il treno è largo 2,9 m: tra fiancata e banchina
-// restano circa 20 cm.
-//
-// Sottotappa 10/2: il fabbricato viaggiatori, dal modello "Fermata Galdo" (vedi la relazione).
-// Del modello carico solo l'edificio: terreno, recinzione e annessi restano fuori. La banchina
-// è alta 1,20 m sul prato, quindi l'edificio poggia su un basamento di calcestruzzo alla stessa
-// quota, attaccato al bordo interno della banchina: la porta è al livello di chi scende dal
-// treno. Il basamento fa parte della stessa mesh della banchina.
-//
-// Sottotappa 10/3: i dettagli. La linea gialla di sicurezza, una striscia sottile sulla
-// banchina a un metro dal bordo, e il cartello blu con il nome della stazione, sulla facciata
-// al posto della scritta originale (cancellata dalla texture del modello).
-//
-//   sezione trasversale (vista nel verso di marcia), quote dal prato:
-//
-//           banchina (4 m)
-//   +---------------------------+                              <- 1,20  rotaie + 0,55
-//   |                           |       _I_     _I_            <- 0,65  cima delle rotaie
-//   |                           |  ____/___________\____       massicciata
-//  -+---------------------------+--------------------------    <- 0     prato
-//                               |<- 1,65 m ->|
-//                                            asse del binario
-
 #include <glm/glm.hpp>
 
 #include <string>

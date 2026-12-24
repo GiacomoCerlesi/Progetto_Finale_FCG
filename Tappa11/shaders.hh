@@ -1,10 +1,7 @@
 #ifndef SHADERS_HH
 #define SHADERS_HH
 
-// Caricamento, compilazione e collegamento degli shader (dal Lab07, hotshaders.hh).
-// Rispetto al Lab07: include scritti tutti esplicitamente (richiesto da Apple Clang); la classe
-// non si copia e, se la compilazione fallisce, libera gli oggetti OpenGL già creati. Tolte la
-// ricarica degli shader (reload) e il costruttore senza file, che il progetto non usa.
+// Dal Lab07 (hotshaders.hh): vedi RELAZIONE.md, sezione 15.
 
 #include "glad/gl.h"
 

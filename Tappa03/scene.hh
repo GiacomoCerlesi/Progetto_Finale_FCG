@@ -1,16 +1,6 @@
 #ifndef SCENE_HH
 #define SCENE_HH
 
-// La scena: cosa c'è nel mondo e come si disegna (dalla Tappa 03 in un file separato).
-//
-// Contenuto:
-// - il prato della Tappa 02, dalla sottotappa 3/2 illuminato dal sole con lo shader
-//   generico (lit.hh);
-// - il sole nel cielo, che è anche la sorgente di luce;
-// - dalla sottotappa 3/3, due solidi di prova (un cubo e una sfera), che servono solo a
-//   verificare l'illuminazione: sul terreno piatto la luce è uniforme e non si vedrebbero
-//   né il lato in ombra né il riflesso. Verranno tolti quando arriveranno i binari e il treno.
-
 #include "glad/gl.h"
 
 #include <glm/glm.hpp>

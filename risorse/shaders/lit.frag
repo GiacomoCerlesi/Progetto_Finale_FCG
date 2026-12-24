@@ -1,14 +1,6 @@
 #version 410 core
 
-// Shader generico con illuminazione (dalla Tappa 03): fragment shader.
-//
-// Modello di Phong calcolato per ogni frammento (pixel):
-//   colore = ambiente + diffusa + speculare
-// - ambiente:  luce che arriva da tutte le direzioni (il cielo), anche nelle zone in ombra;
-// - diffusa:   legge di Lambert, proporzionale al coseno tra normale e direzione della luce;
-// - speculare: il riflesso del sole, visibile quando la direzione di vista è vicina
-//              a quella del raggio riflesso.
-// La luce è direzionale (il sole): la direzione verso la sorgente è la stessa in ogni punto.
+// Dal Lab07 (shader_phong.frag): vedi RELAZIONE.md, sezione 15.
 
 struct Light {
     vec3 to_light;  // direzione (unitaria) verso il sole

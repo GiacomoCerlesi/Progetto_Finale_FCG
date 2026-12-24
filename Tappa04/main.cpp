@@ -1,22 +1,3 @@
-// Progetto Finale FCG - Tappa 04: il tracciato
-//
-// Sottotappa 4/1: la curva chiusa a forma di fagiolo su cui correrà il treno. È una spline
-// di Catmull-Rom chiusa, interrogata per lunghezza d'arco (metri percorsi), disegnata come
-// linea guida gialla sul prato; i suoi punti di controllo sono segnati da sfere arancioni.
-// I solidi di prova della Tappa 03 sono stati tolti.
-// Sottotappa 4/2: la massicciata, un letto di pietrisco a sezione trapezoidale che segue la
-// curva, con una texture di ghiaia. Linea guida e punti di controllo diventano guide che si
-// mostrano e nascondono con il tasto G.
-
-// Dalla Tappa 03 il codice è diviso per responsabilità:
-//   main.cpp  avvio e ciclo principale
-//   scene.hh  contenuto della scena e disegno
-//   input.hh  tastiera e mouse
-//   lit.hh    shader generico con illuminazione, materiali, luce direzionale
-//   sun.hh    il sole (oggetto nel cielo e sorgente di luce)
-//   flat.hh   shader a tinta unita, per gli elementi di aiuto (dalla Tappa 04)
-//   track.hh  il tracciato: curva, lunghezza d'arco, linea guida (dalla Tappa 04)
-
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h
 // e la parte di implementazione di glad non è protetta contro le inclusioni multiple.

@@ -1,22 +1,3 @@
-// Progetto Finale FCG - Tappa 05: i binari
-//
-// Sulla massicciata della Tappa 04 si posano le traversine di legno e le due rotaie.
-// - Le rotaie sono "estrusi", come la massicciata: una sezione a doppio T (piede, anima e
-//   fungo) che scorre lungo la curva, spostata di mezzo scartamento a destra e a sinistra.
-// - Le traversine sono parallelepipedi messi ogni 60 cm, perpendicolari alla direzione di
-//   marcia. Non si muovono mai: sono calcolate una volta sola all'avvio e riunite in
-//   un'unica mesh, che si disegna con una sola chiamata.
-
-// Dalla Tappa 03 il codice è diviso per responsabilità:
-//   main.cpp  avvio e ciclo principale
-//   scene.hh  contenuto della scena e disegno
-//   input.hh  tastiera e mouse
-//   lit.hh    shader generico con illuminazione, materiali, luce direzionale
-//   sun.hh    il sole (oggetto nel cielo e sorgente di luce)
-//   flat.hh   shader a tinta unita, per gli elementi di aiuto (dalla Tappa 04)
-//   track.hh  il tracciato: curva, lunghezza d'arco, linea guida, estrusione (dalla Tappa 04)
-//   railway.hh  massicciata, traversine e rotaie (dalla Tappa 05)
-
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h
 // e la parte di implementazione di glad non è protetta contro le inclusioni multiple.

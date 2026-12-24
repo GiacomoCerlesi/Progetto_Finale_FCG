@@ -1,13 +1,6 @@
 #ifndef TEXTURE_HH
 #define TEXTURE_HH
 
-// Texture 2D caricata da un file immagine (PNG, JPG, ...).
-//
-// La lettura del file è affidata a sf::Image di SFML, già usata dal progetto:
-// restituisce i pixel come RGBA, 8 bit per canale.
-// La texture è pensata per essere ripetuta su superfici grandi (GL_REPEAT) e usa
-// le mipmap con filtro trilineare, così in lontananza non tremola.
-
 #include "glad/gl.h"
 
 #include <SFML/Graphics/Image.hpp>

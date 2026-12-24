@@ -1,15 +1,5 @@
 #version 410 core
 
-// Sole (dalla Tappa 03): fragment shader.
-//
-// Il sole non è illuminato: emette luce, quindi ha un colore proprio.
-// Per sfumarne il bordo si usa il coseno tra la normale e la direzione verso l'osservatore
-// ("facing"): vale 1 al centro del disco visto dalla camera e scende a 0 sul contorno della
-// sfera. L'opacità passa in modo graduale (smoothstep) da 0 sul contorno al valore pieno
-// quando facing raggiunge "softness":
-//   - softness piccola (disco): pieno quasi ovunque, sfumato solo vicino al bordo;
-//   - softness = 1 (alone): sfuma con continuità dal centro fino al bordo.
-
 uniform vec3 camera_pos;
 uniform vec3 color;
 uniform float intensity; // opacità massima

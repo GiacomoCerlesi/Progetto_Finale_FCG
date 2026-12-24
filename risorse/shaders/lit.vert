@@ -1,8 +1,6 @@
 #version 410 core
 
-// Shader generico con illuminazione (dalla Tappa 03): vertex shader.
-// Porta posizione e normale nello spazio del mondo, dove sono espresse anche la luce
-// e la posizione della camera: tutti i calcoli della luce si fanno in un unico spazio.
+// Dal Lab07 (shader_phong.vert): vedi RELAZIONE.md, sezione 15.
 
 layout(location = 0) in vec3 pos;
 layout(location = 1) in vec3 normal;

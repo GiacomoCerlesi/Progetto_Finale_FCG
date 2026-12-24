@@ -1,13 +1,7 @@
 #ifndef MESH_HH
 #define MESH_HH
 
-// Mesh sulla GPU (dalla classe GPUMesh del Lab07).
-// Differenza: i vertici non arrivano da un file .off ma sono generati nel codice,
-// quindi il costruttore riceve direttamente gli array di vertici e indici.
-//
-// Formato dei vertici: 3 float per vertice
-//   attributo 0: posizione (x, y, z)
-// Nel Lab07 ogni vertice aveva anche la normale: qui arriva nella Tappa 03, con la luce.
+// Dal Lab07 (classe GPUMesh): vedi RELAZIONE.md, sezione 15.
 
 #include "glad/gl.h"
 

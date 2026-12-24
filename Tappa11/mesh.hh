@@ -1,21 +1,7 @@
 #ifndef MESH_HH
 #define MESH_HH
 
-// Mesh sulla GPU (dalla classe GPUMesh del Lab07).
-// Differenza: i vertici non arrivano da un file .off ma sono generati nel codice,
-// quindi il costruttore riceve direttamente gli array di vertici e indici.
-//
-// Formato dei vertici: 8 float per vertice
-//   attributo 0: posizione            (x, y, z)
-//   attributo 1: normale              (nx, ny, nz)  <- aggiunto nella Tappa 03
-//   attributo 2: coordinate texture   (u, v)        <- aggiunto nella Tappa 02
-//
-// Dalla Tappa 03: generatori di un cubo e di una sfera (make_box, make_sphere).
-// Dalla Tappa 05: make_box diventa append_box, che aggiunge un parallelepipedo già
-// posizionato a una mesh esistente (per le traversine).
-// Dalla Tappa 04: il tipo di primitiva è un parametro (triangoli, oppure linee per il
-// tracciato), con GL_TRIANGLES come valore predefinito.
-// Dalla Tappa 11: append_cone, un cono a facce piane (la chioma degli alberi).
+// Dal Lab07 (classe GPUMesh): vedi RELAZIONE.md, sezione 15.
 
 #include "glad/gl.h"
 

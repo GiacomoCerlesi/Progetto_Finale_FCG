@@ -1,19 +1,6 @@
 #ifndef TRACK_HH
 #define TRACK_HH
 
-// Il tracciato (dalla Tappa 04): una curva chiusa a forma di fagiolo sul piano del terreno.
-//
-// La curva è una spline di Catmull-Rom chiusa: passa esattamente per i punti di controllo,
-// e tra due punti consecutivi è un polinomio di terzo grado che dipende anche dai due punti
-// vicini. Così la curva è liscia (tangente continua) anche nei punti di controllo.
-//
-// Il parametro "naturale" della spline (segmento + t in [0, 1]) non è proporzionale alla
-// distanza percorsa: i segmenti hanno lunghezze diverse e anche dentro un segmento la
-// velocità cambia. Per questo la curva si interroga con la lunghezza d'arco "s", cioè i metri
-// percorsi dall'inizio del tracciato: una tabella costruita una volta sola traduce s nel
-// parametro della spline. Servirà per far muovere il treno a velocità costante (Tappa 07)
-// e serve già ora per campionare il tracciato a passi regolari.
-
 #include <glm/glm.hpp>
 
 #include <algorithm>

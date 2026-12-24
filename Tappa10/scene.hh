@@ -1,29 +1,6 @@
 #ifndef SCENE_HH
 #define SCENE_HH
 
-// La scena: cosa c'è nel mondo e come si disegna.
-//
-// Contenuto:
-// - il prato, illuminato dal sole (Tappa 03);
-// - il sole nel cielo, che è anche la sorgente di luce (Tappa 03);
-// - dalla sottotappa 4/1, il tracciato: la curva a fagiolo disegnata come linea guida sul
-//   prato, e i suoi punti di controllo segnati da piccole sfere;
-// - dalla sottotappa 4/2, la massicciata di pietrisco lungo la curva. Linea guida e punti
-//   di controllo diventano "guide" che si mostrano e nascondono con il tasto G.
-// - dalla Tappa 05, il binario: sulla massicciata poggiano le traversine di legno e sulle
-//   traversine le due rotaie d'acciaio (railway.hh);
-// - dalla Tappa 06, il treno: un'automotrice diesel ispirata all'ALn 663, letta da un
-//   modello glTF scaricato (model.hh);
-// - dalla Tappa 07, il treno percorre il tracciato (train.hh), partendo da metà del
-//   rettilineo sud, dove andrà la stazione; dalla Tappa 08 è guidato dall'utente, con la
-//   velocità scritta in basso a sinistra (stb_easy_font);
-// - dalla Tappa 09, le camere del treno: dalla cabina di guida e all'inseguimento;
-// - dalla Tappa 10, la stazione (station.hh) a metà del rettilineo sud: dalla sottotappa
-//   10/1 la banchina di calcestruzzo, dalla 10/2 il fabbricato viaggiatori (modello glTF),
-//   dalla 10/3 la linea gialla e il cartello con il nome, dalla 10/4 le porte del treno.
-// I solidi di prova della sottotappa 3/3 sono stati tolti: avevano solo il compito di
-// verificare l'illuminazione.
-
 #include "glad/gl.h"
 
 #include <stb_easy_font.h>

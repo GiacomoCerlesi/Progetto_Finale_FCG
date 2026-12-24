@@ -1,22 +1,3 @@
-// Progetto Finale FCG - Tappa 06: il treno
-//
-// Sul binario arriva il treno: un'automotrice diesel ispirata all'ALn 663, scaricata come
-// modello glTF (risorse/models/aln663) e letta con la libreria cgltf. Il modello ha 45 mesh
-// e 9 materiali con texture, organizzati in un grafo della scena (cassa, carrelli, ruote,
-// porte). È fermo a metà del rettilineo sud, appoggiato sulle rotaie, e la camera parte lì
-// vicino.
-
-// Dalla Tappa 03 il codice è diviso per responsabilità:
-//   main.cpp  avvio e ciclo principale
-//   scene.hh  contenuto della scena e disegno
-//   input.hh  tastiera e mouse
-//   lit.hh    shader generico con illuminazione, materiali, luce direzionale
-//   sun.hh    il sole (oggetto nel cielo e sorgente di luce)
-//   flat.hh   shader a tinta unita, per gli elementi di aiuto (dalla Tappa 04)
-//   track.hh  il tracciato: curva, lunghezza d'arco, linea guida, estrusione (dalla Tappa 04)
-//   railway.hh  massicciata, traversine e rotaie (dalla Tappa 05)
-//   model.hh    modelli 3D letti da file glTF (dalla Tappa 06)
-
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h
 // e la parte di implementazione di glad non è protetta contro le inclusioni multiple.

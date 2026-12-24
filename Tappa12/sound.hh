@@ -1,21 +1,6 @@
 #ifndef SOUND_HH
 #define SOUND_HH
 
-// Il suono del treno (dalla sottotappa 12/2), con il modulo audio di SFML.
-//
-// Tre suoni, registrazioni CC0 di Freesound preparate per il progetto (risorse/sounds/):
-// - il motore diesel, in loop: al minimo quando non c'è trazione, su di giri quando c'è;
-// - lo stridio dei freni, in loop finché si frena con il freno di servizio o di emergenza;
-// - la tromba, un colpo a ogni pressione del tasto T.
-//
-// Audio 3D: l'ascoltatore è la camera e i suoni stanno sul treno, quindi si sentono più piano
-// da lontano e arrivano dalla direzione giusta. Le posizioni sono quelle che la scena calcola
-// già per il disegno: l'occhio e la matrice di vista della camera, le matrici del treno. SFML
-// colloca nello spazio solo i suoni mono: per questo i file sono mono.
-//
-// I suoni li riproduce SFML in un suo thread. A ogni frame cambiano solo volume, tono e
-// posizione: il costo per il disegno è trascurabile.
-
 #include <SFML/Audio.hpp>
 
 #include <glm/glm.hpp>

@@ -1,23 +1,7 @@
 #ifndef CAMERA_HH
 #define CAMERA_HH
 
-// Camera libera in prima persona (dalla Camera del Lab07, 05_raw_mouse_input).
-//
-// Differenze rispetto al Lab07:
-// - i piani di ritaglio sono fissi (0.1 m e 1000 m) invece di dipendere dalla distanza
-//   dall'origine: il mondo ora è grande e si deve vedere tutto da qualunque punto;
-// - movimento sul piano orizzontale con W/A/S/D e verticale con E/Q, come un osservatore
-//   che cammina sopra il plastico, invece del solo avanzamento lungo la direzione di vista;
-// - la vista si ruota trascinando con il tasto sinistro del mouse (o con le frecce),
-//   invece che con il movimento "grezzo" del mouse a cursore bloccato del Lab07, che
-//   richiedeva CoreGraphics su macOS e non funzionava sotto WSL;
-// - lo zoom ha i suoi comandi (rotella) e non condivide più il flag "forward" del dolly;
-// - la camera non scende sotto il terreno;
-// - la camera non conosce gli shader: calcola solo le matrici, la scena le invia.
-//
-// Dalla Tappa 09 ci sono anche due camere agganciate al treno, che si alternano a quella
-// libera con il tasto C: la cabina di guida e l'inseguimento. Il treno fornisce il loro
-// sistema di riferimento nel mondo (follow); la vista ne è l'inversa.
+// Dal Lab07 (classe Camera di 05_raw_mouse_input): vedi RELAZIONE.md, sezione 15.
 
 #include <glm/glm.hpp>
 

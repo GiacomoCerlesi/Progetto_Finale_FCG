@@ -1,22 +1,6 @@
 #ifndef TRAIN_HH
 #define TRAIN_HH
 
-// Il treno in movimento (dalla Tappa 07): il modello glTF della Tappa 06 percorre il
-// tracciato a velocità costante.
-//
-// La posizione è un solo numero, "s": i metri percorsi lungo il tracciato dal suo inizio.
-// Il tracciato è parametrizzato per lunghezza d'arco (Tappa 04), quindi a ogni frame basta
-// s += velocità * dt per avere un moto uniforme, uguale in curva e in rettilineo.
-//
-// Come in un treno vero, la cassa non segue la curva da sola: poggia su due carrelli, ognuno
-// con un perno sull'asse del binario.
-// - I due perni stanno sul tracciato a s + d e s - d (d = distanza del perno dal centro).
-// - La cassa è la corda tra i due perni: centro nel punto medio, direzione da un perno
-//   all'altro. Se invece la orientassi con la tangente nel suo centro, in curva i carrelli
-//   uscirebbero dalle rotaie di circa 0,7 m.
-// - Ogni carrello ruota attorno al suo perno fino a seguire la tangente del binario sotto
-//   di lui; le ruote, figlie dei carrelli nel grafo della scena, girano attorno al loro asse.
-
 #include <glm/glm.hpp>
 
 #include <cmath>

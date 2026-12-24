@@ -1,7 +1,5 @@
 #version 410 core
 
-// Terreno della Tappa 01: passa al fragment shader la posizione nel mondo.
-
 layout(location = 0) in vec3 pos;
 
 uniform mat4 model;

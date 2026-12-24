@@ -1,7 +1,7 @@
 #ifndef SETUP_HH
 #define SETUP_HH
 
-// Creazione della finestra SFML e del contesto OpenGL 4.1 core (dal Lab07).
+// Dal Lab07 (classe Setup): vedi RELAZIONE.md, sezione 15.
 
 #include "glad/gl.h"
 

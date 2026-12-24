@@ -1,35 +1,6 @@
 #ifndef TRAIN_HH
 #define TRAIN_HH
 
-// Il treno in movimento (dalla Tappa 07): il modello glTF della Tappa 06 percorre il
-// tracciato. Dalla Tappa 08 è guidato dall'utente con una guida "a pedali", come un'auto:
-// un tasto accelera, uno frena, lasciandoli il treno va per inerzia.
-//
-// La posizione è un solo numero, "s": i metri percorsi lungo il tracciato dal suo inizio.
-// Il tracciato è parametrizzato per lunghezza d'arco (Tappa 04), quindi a ogni frame basta
-// s += velocità * dt per avere un moto uniforme, uguale in curva e in rettilineo.
-//
-// Guida (dalla Tappa 08): la velocità è un modulo (mai negativo) più un verso di marcia,
-// che l'invertitore cambia solo a treno fermo. A ogni frame
-//   velocità += (trazione - frenatura - resistenza) * dt
-// con la resistenza (attrito + aria) che cresce con il quadrato della velocità. In curva
-// il limite scende da 75 km/h a 50 o 35 km/h e il treno frena da solo in anticipo (vedi
-// limit_ahead).
-//
-// Come in un treno vero, la cassa non segue la curva da sola: poggia su due carrelli, ognuno
-// con un perno sull'asse del binario.
-// - I due perni stanno sul tracciato a s + d e s - d (d = distanza del perno dal centro).
-// - La cassa è la corda tra i due perni: centro nel punto medio, direzione da un perno
-//   all'altro. Se invece la orientassi con la tangente nel suo centro, in curva i carrelli
-//   uscirebbero dalle rotaie di circa 0,7 m.
-// - Ogni carrello ruota attorno al suo perno fino a seguire la tangente del binario sotto
-//   di lui; le ruote, figlie dei carrelli nel grafo della scena, girano attorno al loro asse.
-//
-// Camere del treno (dalla Tappa 09): il treno fornisce due sistemi di riferimento solidali
-// con la cassa, l'occhio del macchinista (cab) e il centro del treno (middle), a cui la
-// camera si aggancia. Per averli già aggiornati prima del disegno, la posa del treno (cassa,
-// carrelli, ruote) si calcola in update invece che in draw.
-
 #include <glm/glm.hpp>
 
 #include <cmath>

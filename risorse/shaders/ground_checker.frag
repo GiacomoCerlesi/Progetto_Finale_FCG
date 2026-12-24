@@ -1,10 +1,5 @@
 #version 410 core
 
-// Terreno della Tappa 01: scacchiera di due verdi calcolata dalla posizione nel mondo.
-// Senza luce e senza texture un terreno di un solo colore sembrerebbe una macchia piatta:
-// i riquadri danno il senso della distanza e del movimento della camera.
-// Dalla Tappa 02 il colore arriverà da una texture.
-
 in vec3 world_pos;
 
 out vec4 fragment_color;

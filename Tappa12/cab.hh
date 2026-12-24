@@ -1,25 +1,6 @@
 #ifndef CAB_HH
 #define CAB_HH
 
-// Il banco di manovra della cabina di guida (dalla Tappa 12).
-//
-// Nel modello del treno la cabina è vuota: davanti al macchinista c'è solo la parete sotto il
-// parabrezza. Il banco è costruito con le primitive del progetto (append_box), nel sistema di
-// riferimento del modello, dove la cabina anteriore guarda verso -z e il posto di guida è sul
-// lato sinistro (-x). È fatto di:
-// - la cassa, dal pavimento all'altezza della vita;
-// - il leggio, un piano inclinato che sale dalla cassa fino al davanzale del parabrezza;
-// - due leve (freno a sinistra, trazione a destra), ferme: sono solo d'arredo;
-// - il tachimetro, una cassetta con il quadrante (una texture) e la lancetta, che gira con la
-//   velocità del treno: la sola parte che cambia a ogni frame.
-//
-// Misure prese sul modello: pavimento a y = -0,64; parete sotto il parabrezza a z = -11,05;
-// fondo del vetro a y = 0,53; il posto di guida è una nicchia tra x = -1,37 e x = -0,53, e
-// l'occhio del macchinista (Tappa 09) è a (-0,9; 0,9; -10). La camera della cabina guarda
-// appena verso il basso e vede fino a circa 27 gradi sotto l'orizzonte, mentre il fondo del
-// vetro è a 21 gradi: il quadrante è nella fascia tra i due, davanti all'occhio, e copre solo
-// il bordo inferiore del vetro.
-
 #include <glm/glm.hpp>
 
 #include <algorithm>

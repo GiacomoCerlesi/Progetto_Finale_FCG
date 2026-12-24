@@ -1,7 +1,4 @@
-// Progetto Finale FCG - Tappa 01: la tela
-//
-// Finestra con il cielo, un terreno piatto e una camera libera per muoversi sopra di esso.
-// È la base su cui verranno aggiunti, tappa dopo tappa, binari, treno e paesaggio.
+// Gestori degli eventi dal Lab07 (05_raw_mouse_input.cc): vedi RELAZIONE.md, sezione 15.
 
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h

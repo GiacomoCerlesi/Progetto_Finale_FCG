@@ -1,8 +1,7 @@
 #ifndef INPUT_HH
 #define INPUT_HH
 
-// Gestione dell'input: tastiera e mouse -> comandi della camera (dalla Tappa 03 in un file
-// separato; il codice è quello delle tappe precedenti, prima contenuto in main.cpp).
+// Gestori degli eventi dal Lab07 (05_raw_mouse_input.cc): vedi RELAZIONE.md, sezione 15.
 
 #include "glad/gl.h"
 

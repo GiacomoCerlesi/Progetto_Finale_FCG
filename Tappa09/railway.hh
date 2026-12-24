@@ -1,24 +1,6 @@
 #ifndef RAILWAY_HH
 #define RAILWAY_HH
 
-// Il binario (dalla Tappa 05): massicciata, traversine e rotaie lungo il tracciato.
-// Tutte le misure sono in metri e in scala reale, come la massicciata della Tappa 04
-// (le rotaie hanno lo scartamento normale europeo, 1,435 m).
-//
-//   sezione trasversale (vista nella direzione di marcia), quote dal prato:
-//
-//                    rotaia             rotaia
-//                     _I_                _I_          <- 0,65  cima delle rotaie
-//         +==========================================+  <- 0,50  cima della traversina
-//        /|              traversina (2,6 m)          |\  <- 0,35  cima della massicciata
-//       / +------------------------------------------+ \ <- 0,30  base della traversina
-//      /                   massicciata                  \    (pietrisco)
-//   --+--------------------------------------------------+-- <- 0  prato
-//
-// La massicciata, le rotaie e le traversine sono tutte geometria FISSA: si calcolano una
-// volta sola all'avvio, già nelle coordinate del mondo, e si disegnano con la matrice di
-// modello identità.
-
 #include <glm/glm.hpp>
 
 #include <cmath>

@@ -1,7 +1,5 @@
 #version 410 core
 
-// Terreno dalla Tappa 02: passa al fragment shader le coordinate della texture.
-
 layout(location = 0) in vec3 pos;
 layout(location = 2) in vec2 uv;
 

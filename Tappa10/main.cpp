@@ -1,23 +1,3 @@
-// Progetto Finale FCG - Tappa 10: la stazione
-//
-// Una fermata di campagna a metà del rettilineo sud, dove il treno parte fermo.
-// Sottotappa 10/1: la banchina; 10/2: il fabbricato viaggiatori, da un modello glTF;
-// 10/3: la linea gialla e il cartello con il nome; 10/4: le porte del treno (tasto O).
-// Camere e guida sono quelle delle Tappe 08 e 09.
-
-// Dalla Tappa 03 il codice è diviso per responsabilità:
-//   main.cpp  avvio e ciclo principale
-//   scene.hh  contenuto della scena e disegno
-//   input.hh  tastiera e mouse
-//   lit.hh    shader generico con illuminazione, materiali, luce direzionale
-//   sun.hh    il sole (oggetto nel cielo e sorgente di luce)
-//   flat.hh   shader a tinta unita, per gli elementi di aiuto (dalla Tappa 04)
-//   track.hh  il tracciato: curva, lunghezza d'arco, linea guida, estrusione (dalla Tappa 04)
-//   railway.hh  massicciata, traversine e rotaie (dalla Tappa 05)
-//   model.hh    modelli 3D letti da file glTF (dalla Tappa 06)
-//   train.hh    il treno in movimento (dalla Tappa 07)
-//   station.hh  la stazione (dalla Tappa 10)
-
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h
 // e la parte di implementazione di glad non è protetta contro le inclusioni multiple.

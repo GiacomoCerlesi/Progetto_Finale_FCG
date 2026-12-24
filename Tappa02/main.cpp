@@ -1,9 +1,4 @@
-// Progetto Finale FCG - Tappa 02: il prato
-//
-// Il terreno piatto della Tappa 01 non è più una scacchiera calcolata nello shader:
-// è ricoperto da una texture d'erba, ripetuta ogni 4 metri.
-// Novità: classe Texture (texture.hh), coordinate uv nei vertici (mesh.hh),
-// shader ground_textured.*
+// Gestori degli eventi dal Lab07 (05_raw_mouse_input.cc): vedi RELAZIONE.md, sezione 15.
 
 // glad: le funzioni OpenGL vanno definite una sola volta, qui.
 // La macro si annulla subito, perché anche gli header del progetto includono glad/gl.h

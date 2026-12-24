@@ -1,10 +1,7 @@
 #ifndef INPUT_HH
 #define INPUT_HH
 
-// Gestione dell'input: tastiera e mouse -> comandi della camera (dalla Tappa 03 in un file
-// separato; il codice è quello delle tappe precedenti, prima contenuto in main.cpp).
-// Dalla Tappa 08 anche i comandi di guida del treno, dalla Tappa 09 il cambio di camera,
-// dalla Tappa 10 le porte del treno, dalla sottotappa 12/2 tromba e audio.
+// Gestori degli eventi dal Lab07 (05_raw_mouse_input.cc): vedi RELAZIONE.md, sezione 15.
 
 #include "glad/gl.h"
 

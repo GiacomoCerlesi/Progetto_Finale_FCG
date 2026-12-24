@@ -1,19 +1,6 @@
 #ifndef SUN_HH
 #define SUN_HH
 
-// Il sole (dalla Tappa 03): è insieme un oggetto visibile nel cielo (sottotappa 3/1) e la
-// sorgente di luce della scena (sottotappa 3/2).
-//
-// Come oggetto è una sfera emissiva (ha un colore proprio, non è illuminata da nulla) dai
-// bordi sfumati, circondata da un alone. La sua posizione nel cielo è data da una
-// direzione, ricavata da due angoli come in astronomia: l'elevazione sopra l'orizzonte e
-// l'azimut. Il sole vero è così lontano da sembrare all'infinito: per imitarlo la sfera
-// viene disegnata sempre alla stessa distanza dalla camera, in quella direzione.
-//
-// Come sorgente è una luce direzionale: per la stessa ragione i suoi raggi arrivano
-// paralleli, e la direzione della luce è la stessa in ogni punto del plastico. È la stessa
-// direzione in cui si vede il sole, così luce e sfera sono sempre coerenti.
-
 #include "glad/gl.h"
 
 #include <glm/glm.hpp>

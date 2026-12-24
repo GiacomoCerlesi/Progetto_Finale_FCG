@@ -1,9 +1,5 @@
 #version 410 core
 
-// Sole (dalla Tappa 03): vertex shader.
-// La sfera del sole è solo traslata e scalata in modo uniforme, quindi le normali si
-// possono trasformare con la parte 3x3 della matrice di modello.
-
 layout(location = 0) in vec3 pos;
 layout(location = 1) in vec3 normal;
 

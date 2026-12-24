@@ -1,32 +1,6 @@
 #ifndef LANDSCAPE_HH
 #define LANDSCAPE_HH
 
-// Il paesaggio (dalla Tappa 11): attorno alla stazione un piccolo quartiere di otto condomini
-// con i marciapiedi, due strade che lo collegano al bordo del prato, nel resto del prato
-// campi coltivati e, negli spazi liberi, alberi: filari lungo le strade e boschetti.
-//
-// Tutto è descritto nel sistema di riferimento della stazione (track_frame: x verso l'esterno
-// del tracciato, z nel verso di marcia) e costruito una volta all'avvio con i vertici già nel
-// mondo: una mesh per ogni texture, quindi una chiamata di disegno per texture.
-//
-// Ogni oggetto è un parallelepipedo (append_box), che ripete la texture in metri su ogni
-// faccia. Per i condomini è una sola fotografia di facciata ripetuta su tutta la superficie,
-// con v verso l'alto sulle pareti: i piani partono da terra.
-//
-//   pianta (vista dall'alto), nel sistema della stazione:
-//
-//        z (verso di marcia)
-//        ^                                    |      [B]
-//        |                          [A]       |  strada
-//        |   [binario] [stazione]             +--------------> fino al bordo
-//        |                          [A]       |      [B]
-//        +---------------------------------------------------> x: distanza dal binario
-//            0          1,65 ... 14,4  30-42  54-61  73-87       (verso l'esterno)
-//
-// I campi riempiono il resto del prato, lontano da binario, quartiere e strade. Gli alberi sono
-// abeti essenziali, come quelli dei primi simulatori di guida: un tronco (append_box) e una
-// chioma a cono di poche facce (append_cone).
-
 #include <glm/glm.hpp>
 
 #include <algorithm>

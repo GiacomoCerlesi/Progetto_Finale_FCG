@@ -1,10 +1,7 @@
 #ifndef MATRICES_HH
 #define MATRICES_HH
 
-// Matrici di trasformazione 4x4 (in GLM le matrici si scrivono per colonne).
-// Rispetto al Lab07: tutte le funzioni sono "inline" (così l'header si può includere
-// da più file .cpp senza errori di simboli duplicati). Ci sono solo le funzioni che la tappa
-// usa: rotation_z, corretta, arriva nella Tappa 12.
+// Dal Lab07 (matrices.hh): vedi RELAZIONE.md, sezione 15.
 
 #include <glm/mat4x4.hpp>
 #include <glm/trigonometric.hpp>

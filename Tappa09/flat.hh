@@ -1,11 +1,6 @@
 #ifndef FLAT_HH
 #define FLAT_HH
 
-// Programma di shading "a tinta unita" (dalla Tappa 04): disegna una mesh con un solo
-// colore, senza luce e senza texture.
-// Serve per gli elementi di aiuto, come la linea guida del tracciato: una linea non ha una
-// superficie, quindi non ha una normale con cui calcolare l'illuminazione.
-
 #include "glad/gl.h"
 
 #include <glm/glm.hpp>
