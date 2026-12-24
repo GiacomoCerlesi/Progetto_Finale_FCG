@@ -122,7 +122,7 @@ private:
         glUniform3fv (color_loc, 1, &color[0]);
         glUniform1f (intensity_loc, intensity);
         glUniform1f (softness_loc, softness);
-        sphere.draw ();
+        sphere.draw (); 
     }
 };
 
