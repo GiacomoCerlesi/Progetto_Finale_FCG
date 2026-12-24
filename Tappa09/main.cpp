@@ -1,4 +1,4 @@
-// Progetto Finale FCG - Tappa 09: la camera del treno
+// Progetto Finale FCG - Tappa 09: le camere del treno
 //
 // Il tasto C alterna tre camere: quella libera delle tappe precedenti, la cabina di guida
 // (la testa del macchinista si gira con il mouse e le frecce) e l'inseguimento, che gira

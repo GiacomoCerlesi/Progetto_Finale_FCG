@@ -10,7 +10,7 @@ dall'utente, ferma alla stazione di «Castell'Arquato», dietro la quale c'è un
 circondato da strade, campi coltivati e alberi. La scena si osserva con una camera libera, dalla cabina
 di guida, dove c'è il banco di manovra con il tachimetro, o con una camera che insegue il treno.
 
-Librerie: **SFML 3.0** (finestra, input e immagini), **OpenGL 4.1 core** con **glad** (grafica),
+Librerie: **SFML 3.0** (finestra, input, immagini e audio), **OpenGL 4.1 core** con **glad** (grafica),
 **GLM** (calcoli), **cgltf** (modelli 3D in formato glTF), **stb_easy_font** (scritte a schermo).
 
 ## Funzionalità principali
@@ -54,7 +54,7 @@ Progetto_Finale_FCG/
 Ogni cartella `TappaXX` contiene una versione completa e autonoma del progetto; ogni tappa
 parte da una copia della precedente e aggiunge una funzionalità. Alcune tappe sono divise in
 sottotappe (per esempio 3/1, 3/2, 3/3): sono passi successivi nella stessa cartella, salvati
-ciascuno con un proprio commit.
+di volta in volta con un commit.
 
 ## Tappe di sviluppo
 
@@ -70,7 +70,7 @@ ciascuno con un proprio commit.
 | 08 | La guida | guida "a pedali" con inerzia, invertitore di marcia, 75 km/h in rettilineo, 50 e 35 in curva con frenata automatica anticipata |
 | 09 | Le camere del treno | tre camere alternate con `C`: libera, dalla cabina di guida (in marcia indietro da quella opposta), all'inseguimento attorno al treno |
 | 10 | La stazione | banchina (10/1), fabbricato viaggiatori (10/2), linea gialla e cartello «Castell'Arquato» (10/3), apertura delle porte del treno (10/4) |
-| 11 | Il paesaggio | otto condomini dietro la stazione, due strade, i campi coltivati e gli alberi |
+| 11 | Il paesaggio | otto condomini dietro la stazione, due strade e i campi coltivati (11/1), alberi in filari e boschetti (11/2) |
 | 12 | La cabina di guida | banco di manovra nelle due cabine, con il tachimetro che segna la velocità (12/1); suono del treno: motore, freni e tromba (12/2) |
 
 ## Compilazione

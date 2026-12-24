@@ -26,12 +26,23 @@ Per compilare ed eseguire il progetto e per l'elenco dei comandi vedere il [READ
 ## 1. Scopo del progetto
 
 Ho sviluppato un **simulatore 3D di un modellino di treno**, scritto in C++ con SFML 3.0
-(finestra e input), OpenGL 4.1 core con glad (grafica) e GLM (calcoli).
+(finestra, input e audio), OpenGL 4.1 core con glad (grafica) e GLM (calcoli).
 
-Il piano è cambiato in un punto: il treno doveva essere una locomotiva con due carrozze costruite
-da primitive; su consiglio dei docenti è diventato un'**automotrice** letta da un modello 3D
-scaricato (Tappa 06), che viaggia da sola. Le tappe sono quindi 11, più una dodicesima, la
-cabina di guida, che ho aggiunto alla fine.
+Il progetto segue il suggerimento dei docenti: un **terreno**, un **sistema di rotaie** su cui
+corre un **treno**, dei **comandi** per guidarlo e due sistemi di **camera**, uno libero per
+muoversi sopra il terreno e uno legato al treno. Il piano concordato prevedeva un plastico piatto,
+un tracciato chiuso a forma di fagiolo, un treno guidato a mano con inerzia, una piccola stazione
+e alcuni edifici come punti di riferimento.
+
+Durante lo sviluppo il piano è cambiato in alcuni punti:
+
+- il treno doveva essere una locomotiva con due carrozze costruite da primitive; su consiglio dei
+  docenti è diventato un'**automotrice** letta da un modello 3D scaricato (Tappa 06), che viaggia
+  da sola, e le carrozze sono uscite dal piano;
+- per lo stesso motivo anche il **fabbricato della stazione** è un modello scaricato (Tappa 10);
+- le camere del treno sono due, la **cabina di guida** e l'**inseguimento** (Tappa 09);
+- alla fine ho aggiunto una dodicesima tappa, con il **banco di manovra** in cabina e il
+  **suono** del treno.
 
 ![Il risultato finale: il tracciato, la stazione con il treno fermo, il quartiere, le strade e i campi](docs/img/tappa11.png)
 
@@ -45,15 +56,10 @@ versione completa e autonoma del programma, nata come copia della precedente; la
 `risorse/` (shader, texture e modelli) è comune e i programmi la cercano con il percorso relativo
 `../risorse/`; un solo `CMakeLists.txt`, ricavato da quello dei laboratori, compila tutte le
 tappe con un unico comando. Alcune tappe sono divise in **sottotappe** (3/1, 3/2, …): passi
-successivi nella stessa cartella, ognuno con il suo commit.
+successivi nella stessa cartella, salvati di volta in volta con un commit.
 
-
-
-- La cartella `risorse/` è condivisa, così da attingere allo stesso codice per ciascuna tappa
-
-- Ogni tappa ha il proprio `main.cpp` più le novità che introduce quel punto (con chiaramente anche le componenti principali
-ereditate dalle tappe precedenti).
-
+Ogni tappa ha il proprio `main.cpp` più gli header delle novità che introduce, insieme alle
+componenti principali ereditate dalle tappe precedenti.
 
 ---
 
@@ -702,9 +708,16 @@ dietro la stazione, come un paese attorno alla sua fermata, due strade, i campi 
 negli spazi rimasti liberi, gli alberi. Tutto sta in `landscape.hh` (classe `Landscape`), con otto
 texture CC0 di ambientCG.
 
+| Sottotappa | Contenuto |
+|---|---|
+| 11/1 | i condomini, le strade e i campi coltivati |
+| 11/2 | gli alberi in filari e boschetti |
+
 ![Tappa 11: il quartiere dietro la stazione, le strade e i campi](docs/img/tappa11.png)
 
-### I condomini
+### Sottotappa 11/1 – Condomini, strade e campi
+
+#### I condomini
 
 Ogni condominio è un **parallelepipedo con una foto di facciata ripetuta**: una primitiva già
 esistente, con un aspetto fotografico. `append_box` assegna già a ogni faccia coordinate uv **in
@@ -717,7 +730,7 @@ gli edifici non formano un muro. Per otto edifici una tabella è più semplice d
 correggere di una disposizione casuale. Attorno a ognuno c'è un **marciapiede** di 4 m con il
 calcestruzzo della banchina, alto 15 cm: un piano sottile sul prato avrebbe dato *z-fighting*.
 
-### Strade e campi
+#### Strade e campi
 
 Con i soli condomini il resto del prato sembrava ancora vuoto. Le **strade** sono parallelepipedi
 alti 10 cm con la texture Road007, una carreggiata a due corsie: una copia è larga quanto la
@@ -728,7 +741,7 @@ I **campi** sono su una **griglia con esclusioni**: un campo resta solo se è tu
 e dista almeno 12 m da binario, quartiere e strade. Il tipo di campo viene da una formula fissa
 sugli indici della griglia: sembra casuale ma è uguale a ogni avvio.
 
-### Gli alberi
+### Sottotappa 11/2 – Gli alberi
 
 Il prato restava vuoto tra i campi, dentro l'ovale del tracciato e lungo il bordo. Per riempirlo
 ho preso l'idea dei primi simulatori di guida, dove gli alberi erano abeti essenziali: nessun
