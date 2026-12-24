@@ -30,13 +30,11 @@ Ho sviluppato un **simulatore 3D di un modellino di treno**, scritto in C++ con 
 
 Il progetto segue il suggerimento dei docenti: un **terreno**, un **sistema di rotaie** su cui
 corre un **treno**, dei **comandi** per guidarlo e due sistemi di **camera**, uno libero per
-muoversi sopra il terreno e uno legato al treno. Il piano concordato prevedeva un plastico piatto,
-un tracciato chiuso a forma di fagiolo, un treno guidato a mano con inerzia, una piccola stazione
-e alcuni edifici come punti di riferimento.
+muoversi sopra il terreno e uno legato al treno.
 
 Durante lo sviluppo il piano è cambiato in alcuni punti:
 
-- il treno doveva essere una locomotiva con due carrozze costruite da primitive; su consiglio dei
+- il treno doveva essere una locomotiva con due carrozze; su consiglio dei
   docenti è diventato un'**automotrice** letta da un modello 3D scaricato (Tappa 06), che viaggia
   da sola, e le carrozze sono uscite dal piano;
 - per lo stesso motivo anche il **fabbricato della stazione** è un modello scaricato (Tappa 10);
@@ -106,8 +104,8 @@ muoversi in un mondo ampio:
 | shader cercati nella cartella di lancio | percorsi relativi `../risorse/` |
 
 **La rotazione con il mouse.** Il metodo del Lab07 bloccava e nascondeva il cursore e leggeva il
-movimento "grezzo" del mouse; sotto WSL, dove sviluppo, la vista diventava incontrollabile, e su
-macOS serviva una libreria di sistema in più. La soluzione finale è **ruotare trascinando con il
+movimento "grezzo" del mouse; sotto WSL, dove sviluppo, la vista diventava incontrollabile.
+La soluzione finale è **ruotare trascinando con il
 tasto sinistro**, come nei programmi di modellazione: uso il normale evento `MouseMoved` e la
 differenza tra due posizioni del cursore, che resta visibile e libero. Funziona allo stesso modo
 su tutti i sistemi e lascia la tastiera libera per guidare il treno.
@@ -154,7 +152,7 @@ verso_il_sole = ( cos(elev)·sin(az),  sin(elev),  cos(elev)·cos(az) )
 ```
 
 Il sole vero è così lontano da sembrare all'infinito: se avessi messo la sfera in un punto fisso,
-camminando l'avrei vista spostarsi. La disegno invece a ogni frame a 600 m dalla camera lungo
+muovendomi l'avrei vista spostarsi. La disegno invece a ogni frame a 600 m dalla camera lungo
 quella direzione, così resta sempre nello stesso punto del cielo; il raggio dà una dimensione
 apparente di 2,5°.
 
@@ -184,8 +182,7 @@ colore = colore_base · luce_ambiente
        + coeff_speculare · max(R·V, 0)^lucentezza · luce_sole
 ```
 
-La luce ambiente, leggermente azzurra, evita facce in ombra nere; il riflesso speculare lo calcolo
-solo sulle facce illuminate. Le slide presentano la variante di Blinn-Phong; ho tenuto Phong
+Le slide presentano la variante di Blinn-Phong; ho tenuto Phong
 perché il progetto parte dal Lab07 e per questa scena il risultato è equivalente.
 
 - **Luce per pixel, non per vertice:** il terreno ha triangoli enormi (dal centro al bordo, a
@@ -244,8 +241,8 @@ garantite, e su macOS non esistono), sollevata di 10 cm per evitare lo *z-fighti
 
 
 **La revisione.** Arrivato ai binari, il tracciato sembrava compresso e mancava un tratto dritto
-per la stazione. L'ho riprogettato come una linea ferroviaria vera: due **rettilinei** di 200 m,
-**curve di raggio 50 m** alle estremità, **raccordi a clotoide** di 40 m in cui la curvatura
+per la stazione. L'ho riprogettato: due **rettilinei** di 200 m,
+**curve di raggio 50 m** alle estremità, **raccordi** di 40 m in cui la curvatura
 cresce gradualmente, e una rientranza dolce sul lato nord. I raccordi non sono un vezzo: con
 semicerchi attaccati ai rettilinei la spline "strozzava" la curva proprio nel punto di attacco,
 dove la curvatura salta da 0 a 1/R. È lo stesso motivo per cui le ferrovie usano le clotoidi.
@@ -328,9 +325,6 @@ Perché non sembrino copie identiche, ogni traversina usa una striscia diversa d
 spostata della parte frazionaria di *k* · 0,618: con la sezione aurea gli spostamenti non si
 ripetono a breve distanza. Le rotaie hanno un colore grigio-bruno con un riflesso netto.
 
-**Limiti consapevoli:** un solo materiale per le rotaie (il fungo vero è più lucido), nessuna
-piastra di attacco, il pietrisco non riempie lo spazio tra le traversine.
-
 ---
 
 ## 8. Tappa 06 – Il treno
@@ -352,7 +346,7 @@ metà del rettilineo sud, dove andrà la stazione. La camera parte a pochi metri
 
 ### Modello costruito o scaricato?
 
-L'idea è che, seguendo anche il consiglio dei professori, per evitare di perdere tempo nella costruzione dell'oggetto tramite le primitive ho cercato un modello che mi potesse piacere
+Per evitare di perdere tempo nella costruzione dell'oggetto tramite le primitive ho cercato un modello che mi potesse piacere.
 
 Il **grafo della scena** non va perso, perché il glTF ne contiene già uno: ogni nodo ha una
 matrice relativa al padre. Nel modello scelto i carrelli, le ruote, le porte e i tergicristalli
