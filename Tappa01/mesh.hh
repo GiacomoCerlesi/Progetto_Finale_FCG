@@ -5,9 +5,9 @@
 // Differenza: i vertici non arrivano da un file .off ma sono generati nel codice,
 // quindi il costruttore riceve direttamente gli array di vertici e indici.
 //
-// Formato dei vertici (come nel Lab07): 6 float per vertice
+// Formato dei vertici: 3 float per vertice
 //   attributo 0: posizione (x, y, z)
-//   attributo 1: normale   (nx, ny, nz)
+// Nel Lab07 ogni vertice aveva anche la normale: qui arriva nella Tappa 03, con la luce.
 
 #include "glad/gl.h"
 
@@ -28,7 +28,7 @@ public:
     GPUMesh (const std::vector<float>& vertices, const std::vector<unsigned int>& indices)
     {
         index_count = (GLsizei) indices.size ();
-        send_arrays_2a3f (vertices, indices);
+        send_arrays (vertices, indices);
     }
 
     ~GPUMesh ()
@@ -49,7 +49,7 @@ public:
     }
 
 private:
-    void send_arrays_2a3f (const std::vector<float>& vertices, const std::vector<unsigned int>& indices)
+    void send_arrays (const std::vector<float>& vertices, const std::vector<unsigned int>& indices)
     {
         glGenBuffers (1, &vbo);
         glBindBuffer (GL_ARRAY_BUFFER, vbo);
@@ -62,12 +62,8 @@ private:
         glBindVertexArray (vao);
 
         // Attributo 0: posizione
-        glVertexAttribPointer (0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof (float), (void*) 0);
+        glVertexAttribPointer (0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof (float), (void*) 0);
         glEnableVertexAttribArray (0);
-
-        // Attributo 1: normale
-        glVertexAttribPointer (1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof (float), (void*) (3 * sizeof (float)));
-        glEnableVertexAttribArray (1);
 
         // il buffer degli indici va collegato DOPO il VAO, così il VAO lo ricorda
         glGenBuffers (1, &ebo);
@@ -94,13 +90,12 @@ private:
 // due vertici del bordo con l'angolo decrescente (centro, punto i+1, punto i).
 inline GPUMesh make_ground (float radius, unsigned int segments = 128)
 {
-    std::vector<float> vertices = {0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f}; // centro
+    std::vector<float> vertices = {0.0f, 0.0f, 0.0f}; // centro
     std::vector<unsigned int> indices;
     for (unsigned int i = 0; i < segments; ++i) {
         float a = 6.2831853f * (float) i / (float) segments;
-        // posizione sul bordo, normale verso l'alto
-        vertices.insert (vertices.end (), {radius * std::cos (a), 0.0f, radius * std::sin (a),
-                                           0.0f, 1.0f, 0.0f});
+        // posizione sul bordo
+        vertices.insert (vertices.end (), {radius * std::cos (a), 0.0f, radius * std::sin (a)});
         indices.insert (indices.end (), {0, 1 + (i + 1) % segments, 1 + i});
     }
     return GPUMesh (vertices, indices);

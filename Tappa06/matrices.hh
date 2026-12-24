@@ -3,9 +3,9 @@
 
 // Matrici di trasformazione 4x4 (in GLM le matrici si scrivono per colonne).
 // Rispetto al Lab07: tutte le funzioni sono "inline" (così l'header si può includere
-// da più file .cpp senza errori di simboli duplicati) e rotation_z è corretta.
+// da più file .cpp senza errori di simboli duplicati). Ci sono solo le funzioni che la tappa
+// usa: rotation_z, corretta, arriva nella Tappa 12.
 
-#include <glm/mat3x3.hpp>
 #include <glm/mat4x4.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/vec3.hpp>
@@ -24,15 +24,6 @@ namespace fcg
                          0, 1, 0, 0,
                          0, 0, 1, 0,
                          0, 0, 0, 1
-                         );
-    }
-
-    inline glm::mat3 identity3 ()
-    {
-        return glm::mat3(
-                         1, 0, 0,
-                         0, 1, 0,
-                         0, 0, 1
                          );
     }
 
@@ -60,18 +51,6 @@ namespace fcg
                          0, 1, 0, 0,
                          s, 0, c, 0,
                          0, 0, 0, 1
-                         );
-    }
-
-    inline glm::mat4 rotation_z (float a)
-    {
-        float s = glm::sin (glm::radians (a));
-        float c = glm::cos (glm::radians (a));
-        return glm::mat4(
-                          c, s, 0, 0,
-                         -s, c, 0, 0,
-                          0, 0, 1, 0,
-                          0, 0, 0, 1
                          );
     }
 
@@ -104,11 +83,6 @@ namespace fcg
                          0,  0, sz,  0,
                          0,  0,  0,  1
                          );
-    }
-
-    inline glm::mat4 scaling (glm::vec3 s)
-    {
-        return scaling (s.x, s.y, s.z);
     }
 
     inline glm::mat4 scaling (float s)

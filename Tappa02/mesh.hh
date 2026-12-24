@@ -5,10 +5,11 @@
 // Differenza: i vertici non arrivano da un file .off ma sono generati nel codice,
 // quindi il costruttore riceve direttamente gli array di vertici e indici.
 //
-// Formato dei vertici: 8 float per vertice
+// Formato dei vertici: 5 float per vertice
 //   attributo 0: posizione            (x, y, z)
-//   attributo 1: normale              (nx, ny, nz)
 //   attributo 2: coordinate texture   (u, v)      <- aggiunto nella Tappa 02
+// L'attributo 1 sarà la normale, che arriva nella Tappa 03 con la luce: le coordinate texture
+// hanno già il numero che avranno da lì in poi.
 
 #include "glad/gl.h"
 
@@ -62,18 +63,14 @@ private:
         glGenVertexArrays (1, &vao);
         glBindVertexArray (vao);
 
-        const GLsizei stride = 8 * sizeof (float);
+        const GLsizei stride = 5 * sizeof (float);
 
         // Attributo 0: posizione
         glVertexAttribPointer (0, 3, GL_FLOAT, GL_FALSE, stride, (void*) 0);
         glEnableVertexAttribArray (0);
 
-        // Attributo 1: normale
-        glVertexAttribPointer (1, 3, GL_FLOAT, GL_FALSE, stride, (void*) (3 * sizeof (float)));
-        glEnableVertexAttribArray (1);
-
         // Attributo 2: coordinate texture
-        glVertexAttribPointer (2, 2, GL_FLOAT, GL_FALSE, stride, (void*) (6 * sizeof (float)));
+        glVertexAttribPointer (2, 2, GL_FLOAT, GL_FALSE, stride, (void*) (3 * sizeof (float)));
         glEnableVertexAttribArray (2);
 
         // il buffer degli indici va collegato DOPO il VAO, così il VAO lo ricorda
@@ -103,15 +100,14 @@ private:
 // di tile_size metri e, grazie a GL_REPEAT, si ripete su tutto il terreno.
 inline GPUMesh make_ground (float radius, float tile_size, unsigned int segments = 128)
 {
-    // centro: posizione, normale verso l'alto, uv
-    std::vector<float> vertices = {0.0f, 0.0f, 0.0f,   0.0f, 1.0f, 0.0f,   0.0f, 0.0f};
+    // centro: posizione, uv
+    std::vector<float> vertices = {0.0f, 0.0f, 0.0f,   0.0f, 0.0f};
     std::vector<unsigned int> indices;
     for (unsigned int i = 0; i < segments; ++i) {
         float a = 6.2831853f * (float) i / (float) segments;
         float x = radius * std::cos (a);
         float z = radius * std::sin (a);
-        vertices.insert (vertices.end (), {x, 0.0f, z,   0.0f, 1.0f, 0.0f,
-                                           x / tile_size, -z / tile_size});
+        vertices.insert (vertices.end (), {x, 0.0f, z,   x / tile_size, -z / tile_size});
         indices.insert (indices.end (), {0, 1 + (i + 1) % segments, 1 + i});
     }
     return GPUMesh (vertices, indices);

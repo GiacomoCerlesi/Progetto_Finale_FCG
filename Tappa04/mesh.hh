@@ -7,10 +7,11 @@
 //
 // Formato dei vertici: 8 float per vertice
 //   attributo 0: posizione            (x, y, z)
-//   attributo 1: normale              (nx, ny, nz)
-//   attributo 2: coordinate texture   (u, v)      <- aggiunto nella Tappa 02
+//   attributo 1: normale              (nx, ny, nz)  <- aggiunto nella Tappa 03
+//   attributo 2: coordinate texture   (u, v)        <- aggiunto nella Tappa 02
 //
-// Dalla Tappa 03: generatori di un cubo e di una sfera (make_box, make_sphere).
+// Dalla Tappa 03: generatore di una sfera (make_sphere). Il cubo della Tappa 03 (make_box)
+// serviva solo ai solidi di prova, tolti in questa tappa.
 // Dalla Tappa 04: il tipo di primitiva è un parametro (triangoli, oppure linee per il
 // tracciato), con GL_TRIANGLES come valore predefinito.
 
@@ -122,45 +123,6 @@ inline GPUMesh make_ground (float radius, float tile_size, unsigned int segments
         vertices.insert (vertices.end (), {x, 0.0f, z,   0.0f, 1.0f, 0.0f,
                                            x / tile_size, -z / tile_size});
         indices.insert (indices.end (), {0, 1 + (i + 1) % segments, 1 + i});
-    }
-    return GPUMesh (vertices, indices);
-}
-
-
-
-// Cubo di lato 1 centrato nell'origine (si porta alla dimensione voluta con la matrice
-// di modello). Ogni faccia ha i suoi 4 vertici: in uno spigolo si incontrano tre facce con
-// normali diverse, quindi i vertici non si possono condividere tra facce.
-inline GPUMesh make_box ()
-{
-    // per ogni faccia: la normale n e un asse u sul piano della faccia;
-    // il secondo asse è v = n x u, così (u, v, n) è una terna destrorsa e i vertici
-    // presi nell'ordine (-u-v), (+u-v), (+u+v), (-u+v) sono antiorari visti da fuori
-    const glm::vec3 faces[6][2] = {
-        {{ 1, 0, 0}, { 0, 0,-1}},
-        {{-1, 0, 0}, { 0, 0, 1}},
-        {{ 0, 1, 0}, { 1, 0, 0}},
-        {{ 0,-1, 0}, { 1, 0, 0}},
-        {{ 0, 0, 1}, { 1, 0, 0}},
-        {{ 0, 0,-1}, {-1, 0, 0}},
-    };
-    const float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
-
-    std::vector<float> vertices;
-    std::vector<unsigned int> indices;
-    for (const auto& face : faces) {
-        glm::vec3 n = face[0];
-        glm::vec3 u = face[1];
-        glm::vec3 v = glm::cross (n, u);
-        unsigned int first = (unsigned int) (vertices.size () / 8);
-        for (const auto& c : corners) {
-            glm::vec3 p = 0.5f * (n + c[0] * u + c[1] * v);
-            float tex_u = (c[0] + 1.0f) * 0.5f;
-            float tex_v = (c[1] + 1.0f) * 0.5f;
-            vertices.insert (vertices.end (), {p.x, p.y, p.z, n.x, n.y, n.z, tex_u, tex_v});
-        }
-        indices.insert (indices.end (), {first, first + 1, first + 2,
-                                         first, first + 2, first + 3});
     }
     return GPUMesh (vertices, indices);
 }

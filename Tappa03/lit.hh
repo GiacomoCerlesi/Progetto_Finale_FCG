@@ -18,7 +18,6 @@
 
 #include <string>
 
-#include "matrices.hh"
 #include "mesh.hh"
 #include "setup.hh"
 #include "shaders.hh"

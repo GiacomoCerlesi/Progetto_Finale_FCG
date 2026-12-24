@@ -124,15 +124,6 @@ public:
         glEnable (GL_CULL_FACE);
     }
 
-    // indice del nodo con il nome dato, -1 se non c'è
-    int find_node (const std::string& name) const
-    {
-        for (size_t i = 0; i < nodes.size (); ++i)
-            if (nodes[i].name == name)
-                return (int) i;
-        return -1;
-    }
-
 private:
     // matrice nel mondo di ogni nodo: quella del padre per quella del nodo
     std::vector<glm::mat4> world_matrices (const glm::mat4& place) const

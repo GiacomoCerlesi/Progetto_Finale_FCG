@@ -2,7 +2,8 @@
 #define SHADERS_HH
 
 // Caricamento, compilazione e collegamento degli shader (dal Lab07, hotshaders.hh).
-// Rispetto al Lab07: include scritti tutti esplicitamente (richiesto da Apple Clang).
+// Rispetto al Lab07: include scritti tutti esplicitamente (richiesto da Apple Clang); tolte la
+// ricarica degli shader (reload) e il costruttore senza file, che il progetto non usa.
 
 #include "glad/gl.h"
 
@@ -76,11 +77,6 @@ namespace fcg
     public:
         GLuint program;
 
-        Shaders () {
-            load ();
-        }
-
-
         Shaders (const std::string vertex_file, const std::string fragment_file) {
             load (vertex_file, fragment_file);
         }
@@ -128,13 +124,6 @@ namespace fcg
         void clean ()
         {
             glDeleteProgram (program);
-        }
-
-
-        void reload (const std::string vertex_file, const std::string fragment_file)
-        {
-            clean ();
-            load (vertex_file, fragment_file);
         }
 
 
@@ -195,12 +184,6 @@ namespace fcg
         {
             glUseProgram (program);
         }
-
-        // if the need to stop the program arises, this is how to do it
-        // void stop ()
-        // {
-        //     glUseProgram (0);
-        // }
     };
 
 }

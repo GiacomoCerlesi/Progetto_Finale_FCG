@@ -7,8 +7,8 @@
 //
 // Formato dei vertici: 8 float per vertice
 //   attributo 0: posizione            (x, y, z)
-//   attributo 1: normale              (nx, ny, nz)
-//   attributo 2: coordinate texture   (u, v)      <- aggiunto nella Tappa 02
+//   attributo 1: normale              (nx, ny, nz)  <- aggiunto nella Tappa 03
+//   attributo 2: coordinate texture   (u, v)        <- aggiunto nella Tappa 02
 //
 // Dalla Tappa 03: generatori di un cubo e di una sfera (make_box, make_sphere).
 

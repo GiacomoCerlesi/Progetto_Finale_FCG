@@ -135,7 +135,7 @@ public:
         return rest_world[node];
     }
 
-    // indice del nodo con il nome dato, -1 se non c'è
+    // indice del nodo con il nome dato, -1 se non c'è (dalla Tappa 10, per le porte)
     int find_node (const std::string& name) const
     {
         for (size_t i = 0; i < nodes.size (); ++i)

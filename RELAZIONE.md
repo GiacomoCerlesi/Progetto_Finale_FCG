@@ -98,7 +98,6 @@ muoversi in un mondo ampio:
 | Problema nel Lab07 | Come l'ho risolto |
 |---|---|
 | piani di ritaglio legati alla distanza dall'origine (il vicino scendeva a 0,0001), con perdita di precisione della profondità | piani fissi a 0,1 m e 1000 m |
-| `rotation_z` deformava invece di ruotare | formula corretta |
 | funzioni di `matrices.hh` non `inline`: con più file inclusi, "duplicate symbol" | tutte `inline` |
 | lo stesso indicatore comandava zoom e avanzamento | comandi separati |
 | shader cercati nella cartella di lancio | percorsi relativi `../risorse/` |
@@ -204,6 +203,8 @@ colore = colore_base · luce_ambiente
 Le slide presentano la variante di Blinn-Phong; ho tenuto Phong
 perché il progetto parte dal Lab07 e per questa scena il risultato è equivalente.
 
+- **La normale nei vertici:** da questa tappa ogni vertice ha anche la sua normale (attributo 1),
+  che serve solo alla luce: nelle Tappe 01 e 02 non c'era.
 - **Luce per pixel, non per vertice:** il terreno ha triangoli enormi (dal centro al bordo, a
   300 m), e con Gouraud un riflesso in mezzo a un triangolo andrebbe perso.
 - **Tutto nello spazio del mondo**, con la **matrice delle normali** (inversa trasposta della
@@ -839,7 +840,8 @@ Il **quadrante** è un'immagine generata con Pillow come il cartello della stazi
 La **lancetta** è una mesh a parte, costruita con il perno nell'origine e la punta verso +y. A
 ogni frame cambia solo la sua matrice, come per le ruote nella Tappa 07:
 `M_lancetta = M_cabina · T(centro del quadrante) · R_z(α)`, con l'angolo α che dipende dalla
-velocità.
+velocità. È la prima rotazione attorno a z del progetto: la `rotation_z` del Lab07 deformava invece
+di ruotare, e l'ho corretta qui, dove serve per la prima volta.
 
 #### Scelta 4 – Due cabine, un solo banco
 
@@ -930,10 +932,10 @@ iniziale.
 | File del progetto | Origine | Modifiche principali |
 |---|---|---|
 | `setup.hh` | classe `Setup` | titolo della finestra; percorso delle risorse (Tappa 03) |
-| `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang |
-| `matrices.hh` | `matrices.hh` | funzioni `inline`, `rotation_z` corretta |
+| `shaders.hh` | `hotshaders.hh` | `#include` espliciti per Apple Clang; tolti la ricarica degli shader (`reload`) e il costruttore senza file, non usati |
+| `matrices.hh` | `matrices.hh` | funzioni `inline`; in ogni tappa solo quelle che usa; `rotation_z` corretta (Tappa 12) |
 | `camera.hh` | classe `Camera` (vista in prima persona) | piani di ritaglio fissi, movimento WASD/EQ, rotazione con trascinamento del mouse e frecce, zoom separato, altezza minima, posizione dell'occhio (Tappa 03), camere del treno (Tappa 09) |
-| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv; generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04); il cubo diventa `append_box`, che aggiunge un parallelepipedo a una mesh esistente (Tappa 05); `append_cone` per la chioma degli alberi (Tappa 11) |
+| `mesh.hh` | classe `GPUMesh` | vertici generati nel codice invece che letti da file `.off`; coordinate uv (Tappa 02); normale nei vertici (Tappa 03); generatori della sfera e del cubo (Tappa 03); tipo di primitiva come parametro (Tappa 04); il cubo diventa `append_box`, che aggiunge un parallelepipedo a una mesh esistente (Tappa 05); `append_cone` per la chioma degli alberi (Tappa 11) |
 | `input.hh` | gestori degli eventi di `05_raw_mouse_input.cc` | rotazione con trascinamento del mouse, tasti per posizione fisica; spostati in un file a parte nella Tappa 03 |
 | `risorse/shaders/lit.*` | `shader_phong.vert` / `shader_phong.frag` | luce direzionale invece che puntiforme, colore di base da texture o da colore fisso (Tappa 03) |
 
